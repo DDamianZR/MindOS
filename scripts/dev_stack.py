@@ -63,9 +63,14 @@ def service_env(service: str) -> dict[str, str]:
             # Lista separada por comas; se respeta la del entorno para servir la consola desde otro
             # dominio (p.ej. el despliegue en Vercel) sin perder el local.
             "DASHBOARD_URL": os.environ.get("DASHBOARD_URL", "http://localhost:3000"),
-            "MINDOS_API_KEY": DEV_API_KEY, "JWT_SECRET": DEV_JWT_SECRET,
-            "MINDOS_ADMIN_USERNAME": DEV_USERNAME,
-            "MINDOS_ADMIN_PASSWORD_HASH": hash_password(DEV_PASSWORD),
+            # Si el entorno trae credenciales propias (p.ej. para usar esta máquina como servidor de
+            # pruebas expuesto), se usan esas; los valores de desarrollo son públicos en el repo.
+            "MINDOS_API_KEY": os.environ.get("MINDOS_API_KEY") or DEV_API_KEY,
+            "JWT_SECRET": os.environ.get("JWT_SECRET") or DEV_JWT_SECRET,
+            "MINDOS_ADMIN_USERNAME": os.environ.get("MINDOS_ADMIN_USERNAME") or DEV_USERNAME,
+            "MINDOS_ADMIN_PASSWORD_HASH": (
+                os.environ.get("MINDOS_ADMIN_PASSWORD_HASH") or hash_password(DEV_PASSWORD)
+            ),
         })
     return env
 
