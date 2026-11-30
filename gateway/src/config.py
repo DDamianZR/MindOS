@@ -13,9 +13,15 @@ class Settings(BaseSettings):
 
     # F4-T1: el Dashboard corre en su propio origen y llama al Gateway directo desde el
     # navegador — sin CORS, el navegador bloquea la respuesta aunque la petición esté
-    # correctamente autenticada. Un solo origen explícito (no "*"): no hace falta más para un
-    # sistema mono-usuario, y evita abrir el Gateway a cualquier origen arbitrario.
+    # correctamente autenticada. Orígenes explícitos (nunca "*"), separados por comas: el local
+    # y, si la consola también se sirve desde otro dominio (p.ej. Vercel), ese. Así no se abre el
+    # Gateway a cualquier origen arbitrario.
     DASHBOARD_URL: str = "http://localhost:3000"
+
+    @property
+    def dashboard_origins(self) -> list[str]:
+        # Sin barra final: el navegador manda el origen sin ella y CORS compara texto exacto.
+        return [origin.strip().rstrip("/") for origin in self.DASHBOARD_URL.split(",") if origin.strip()]
 
     # Event Bus (rate-limit usa Redis directamente, no CloudEvents)
     REDIS_URL: str = "redis://localhost:6379/0"

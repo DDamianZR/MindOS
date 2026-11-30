@@ -59,7 +59,10 @@ def service_env(service: str) -> dict[str, str]:
         from gateway.src.application.services.security import hash_password
 
         env.update({
-            "RATE_LIMITER_TYPE": "in_memory", "DASHBOARD_URL": "http://localhost:3000",
+            "RATE_LIMITER_TYPE": "in_memory",
+            # Lista separada por comas; se respeta la del entorno para servir la consola desde otro
+            # dominio (p.ej. el despliegue en Vercel) sin perder el local.
+            "DASHBOARD_URL": os.environ.get("DASHBOARD_URL", "http://localhost:3000"),
             "MINDOS_API_KEY": DEV_API_KEY, "JWT_SECRET": DEV_JWT_SECRET,
             "MINDOS_ADMIN_USERNAME": DEV_USERNAME,
             "MINDOS_ADMIN_PASSWORD_HASH": hash_password(DEV_PASSWORD),
