@@ -303,16 +303,34 @@ export function Skeleton({ className }: { className?: string }) {
 
 const NUMBER = new Intl.NumberFormat("es");
 const COMPACT = new Intl.NumberFormat("es", { notation: "compact", maximumFractionDigits: 1 });
+const USD_WHOLE = new Intl.NumberFormat("es", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const USD_CENTS = new Intl.NumberFormat("es", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const USD_MILS = new Intl.NumberFormat("es", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
 
 export function formatNumber(value: number, compact = false): string {
   return compact && Math.abs(value) >= 10_000 ? COMPACT.format(value) : NUMBER.format(value);
 }
 
+/**
+ * Cero se lee sin decimales. Por debajo de una milésima, tres decimales salen 0,000
+ * y esconden que sí hubo gasto: se muestra el umbral.
+ */
 export function formatUsd(value: number): string {
-  return new Intl.NumberFormat("es", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: value < 1 ? 3 : 2,
-    maximumFractionDigits: value < 1 ? 3 : 2,
-  }).format(value);
+  if (value === 0) return USD_WHOLE.format(0);
+  if (value > 0 && value < 0.001) return `< ${USD_MILS.format(0.001)}`;
+  return (value < 1 ? USD_MILS : USD_CENTS).format(value);
 }

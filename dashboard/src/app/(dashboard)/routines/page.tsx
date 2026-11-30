@@ -12,6 +12,7 @@ import {
   SectionTitle,
   Skeleton,
   formatNumber,
+  formatUsd,
 } from "@/components/ui";
 import {
   type Routine,
@@ -103,7 +104,7 @@ function formatWhen(iso: string, timeZone: string): { relative: string; absolute
 function WhenLine({ label, iso, timeZone, empty }: { label: string; iso: string | null; timeZone: string; empty: string }) {
   const when = iso ? formatWhen(iso, timeZone) : null;
   return (
-    <div>
+    <div className="min-w-0">
       <p className="font-mono text-mono-sm text-muted">{label}</p>
       {when ? (
         <>
@@ -119,6 +120,66 @@ function WhenLine({ label, iso, timeZone, empty }: { label: string; iso: string 
 
 function runsLabel(count: number): string {
   return count === 1 ? "1 ejecución" : `${formatNumber(count)} ejecuciones`;
+}
+
+function roundedMonthlyRuns(value: number | null | undefined): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
+  return Math.round(value);
+}
+
+function costedDetail(count: number): string {
+  if (count <= 0) return "Aún sin ejecuciones con costo";
+  return count === 1 ? "en 1 ejecución" : `en ${formatNumber(count)} ejecuciones`;
+}
+
+function monthlyEstimateValue(routine: Routine): string {
+  if (routine.estimated_monthly_usd != null) return formatUsd(routine.estimated_monthly_usd);
+  if (routine.runs_per_month != null) return "Se calcula tras la primera ejecución";
+  return "Aún sin estimación";
+}
+
+function monthlyEstimateDetail(routine: Routine): string | undefined {
+  const count = roundedMonthlyRuns(routine.runs_per_month);
+  if (count === null) return undefined;
+  return count === 1 ? "≈ 1 ejecución al mes" : `≈ ${formatNumber(count)} ejecuciones al mes`;
+}
+
+function cadenceText(runsPerMonth: number | null | undefined): string | null {
+  const count = roundedMonthlyRuns(runsPerMonth);
+  if (count === null) return null;
+  return count === 1 ? "Correría una vez al mes." : `Correría unas ${formatNumber(count)} veces al mes.`;
+}
+
+function FactLine({
+  label,
+  value,
+  detail,
+  empty = false,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  empty?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="font-mono text-mono-sm text-muted">{label}</p>
+      <p className={`mt-1 text-body-sm break-words tabular-nums ${empty ? "text-slate" : "text-obsidian"}`}>{value}</p>
+      {detail && <p className="font-mono text-mono-sm break-words text-muted tabular-nums">{detail}</p>}
+    </div>
+  );
+}
+
+function FrequencyNotice({ routine }: { routine: Routine }) {
+  const runs = routine.runs_per_month;
+  if (typeof runs !== "number" || !Number.isFinite(runs) || !(runs > 1000)) return null;
+  const monthly = routine.estimated_monthly_usd;
+  return (
+    <p className="mt-4 rounded-md border border-hairline px-3 py-3 text-caption break-words text-slate tabular-nums">
+      Este horario corre muy seguido: unas {formatNumber(Math.round(runs))} veces al mes.
+      {monthly != null && <> Con lo que cuesta cada ejecución, serían unos {formatUsd(monthly)} al mes.</>}
+    </p>
+  );
 }
 
 function replaceRoutine(list: Routine[], next: Routine): Routine[] {
@@ -168,6 +229,32 @@ const RUN_STATUS: Record<RoutineRun["status"], string> = {
   ok: "Completada",
   error: "Con un problema",
 };
+
+function formatRunDuration(seconds: number): string {
+  if (seconds < 60) {
+    const digits = seconds < 10 ? 1 : 0;
+    const text = new Intl.NumberFormat("es", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(seconds);
+    return `${text} s`;
+  }
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  if (rest === 0) return `${formatNumber(minutes)} min`;
+  return `${formatNumber(minutes)} min ${rest} s`;
+}
+
+function runSummary(run: RoutineRun): string {
+  const parts = [RUN_STATUS[run.status]];
+  if (run.duration_seconds != null) parts.push(formatRunDuration(run.duration_seconds));
+  if (run.input_tokens != null && run.output_tokens != null) {
+    parts.push(`${formatNumber(run.input_tokens + run.output_tokens)} tokens`);
+  }
+  if (run.cost_usd != null) parts.push(formatUsd(run.cost_usd));
+  return parts.join(" · ");
+}
 
 function RoutineRuns({ routineId, timeZone, refreshKey }: { routineId: string; timeZone: string; refreshKey: number }) {
   const [runs, setRuns] = useState<RoutineRun[] | null>(null);
@@ -229,7 +316,7 @@ function RoutineRuns({ routineId, timeZone, refreshKey }: { routineId: string; t
                 <li key={run.id} className="border-t border-hairline pt-3 first:border-t-0 first:pt-0">
                   <p className="text-body-sm text-obsidian">{when ? when.relative : "Fecha no disponible"}</p>
                   {when && <p className="font-mono text-mono-sm text-muted">{when.absolute}</p>}
-                  <p className="mt-1 font-mono text-mono-sm text-slate">{RUN_STATUS[run.status]}</p>
+                  <p className="mt-1 font-mono text-mono-sm break-words text-slate tabular-nums">{runSummary(run)}</p>
                   <div className="mt-2">
                     <RunOutput output={run.output} />
                   </div>
@@ -662,6 +749,7 @@ export default function RoutinesPage() {
           <ul className="space-y-4">
             {pending.map((routine) => {
               const cardBusy = busy?.id === routine.id ? busy.action : null;
+              const cadence = cadenceText(routine.runs_per_month);
               return (
                 <Card key={routine.id} as="li" className="relative overflow-hidden">
                   <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-peach" />
@@ -672,6 +760,10 @@ export default function RoutinesPage() {
                   <p className="mt-3 whitespace-pre-wrap text-body-sm break-words text-obsidian">{routine.prompt}</p>
                   <p className="mt-3 text-body-sm text-slate">{routine.schedule_description}</p>
                   <p className="font-mono text-mono-sm text-muted">{routine.timezone}</p>
+                  {cadence && (
+                    <p className="mt-2 text-body-sm break-words text-slate tabular-nums">{cadence}</p>
+                  )}
+                  <FrequencyNotice routine={routine} />
                   {cardErrors[routine.id] && (
                     <div className="mt-3">
                       <ErrorNotice>{cardErrors[routine.id]}</ErrorNotice>
@@ -736,7 +828,7 @@ export default function RoutinesPage() {
                   </div>
                   <p className="mt-3 text-body-sm text-slate">{routine.schedule_description}</p>
                   <p className="font-mono text-mono-sm text-muted">{routine.timezone}</p>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <WhenLine
                       label="Próxima ejecución"
                       iso={routine.next_run_at}
@@ -749,8 +841,20 @@ export default function RoutinesPage() {
                       timeZone={routine.timezone}
                       empty="Todavía no se ha ejecutado"
                     />
+                    <FactLine
+                      label="Costo hasta ahora"
+                      value={formatUsd(routine.cost_usd ?? 0)}
+                      detail={costedDetail(routine.costed_runs ?? 0)}
+                    />
+                    <FactLine
+                      label="Al mes, estimado"
+                      value={monthlyEstimateValue(routine)}
+                      detail={monthlyEstimateDetail(routine)}
+                      empty={routine.estimated_monthly_usd == null}
+                    />
                   </div>
                   <p className="mt-4 font-mono text-mono-sm text-muted">{runsLabel(routine.runs_count)}</p>
+                  <FrequencyNotice routine={routine} />
                   {notices[routine.id] && (
                     <p role="status" className="mt-3 text-caption text-slate">
                       {notices[routine.id]}

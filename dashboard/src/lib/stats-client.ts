@@ -54,17 +54,28 @@ export interface AssistantDayCount {
   turns: number;
 }
 
+/** Reparto de `estimated_cost_usd`. `chat_usd + routines_usd` es el total. */
+export interface AssistantCostBreakdown {
+  chat_usd: number;
+  routines_usd: number;
+  /** Parte del total gastada en turnos que fallaron. */
+  failed_usd: number;
+}
+
 export interface AssistantStatsResponse {
   provider: "anthropic" | "demo";
   model: string;
   since: string;
   conversations: number;
   turns: number;
+  /** Cuántos de `turns` fueron ejecuciones de rutinas; `conversations` cuenta solo el chat. */
+  routine_turns: number;
   failed_turns: number;
   tool_calls: AssistantCountItem[];
   usage: AssistantUsageTotals;
   cache_hit_ratio: number | null;
   estimated_cost_usd: number;
+  cost_breakdown: AssistantCostBreakdown;
   avg_turn_seconds: number | null;
   turns_by_day: AssistantDayCount[];
 }

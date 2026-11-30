@@ -16,6 +16,13 @@ export interface Routine {
   next_run_at: string | null;
   last_run_at: string | null;
   runs_count: number;
+  cost_usd: number;
+  /** Ejecuciones con uso registrado; las anteriores al registro de costo no cuentan. */
+  costed_runs: number;
+  /** Cuántas veces dispara el horario en 30 días. */
+  runs_per_month: number | null;
+  /** Costo medio por ejecución × runs_per_month; nulo sin ejecuciones con costo o en demostración. */
+  estimated_monthly_usd: number | null;
 }
 
 export interface RoutineRun {
@@ -25,6 +32,11 @@ export interface RoutineRun {
   finished_at: string | null;
   status: "running" | "ok" | "error";
   output: string;
+  // Nulos en ejecuciones anteriores al registro de uso.
+  duration_seconds: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cost_usd: number | null;
 }
 
 export interface CreateRoutineInput {

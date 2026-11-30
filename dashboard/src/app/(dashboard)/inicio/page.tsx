@@ -126,6 +126,30 @@ function formatCache(ratio: number | null | undefined): string {
   return PERCENT_FORMAT.format(ratio);
 }
 
+/** Los dos tramos suman 100. Redondear cada uno por separado a veces da 101. */
+function splitPercents(chat: number, routines: number): { chat: string; routines: string } {
+  const whole = chat + routines;
+  if (!(whole > 0)) {
+    const zero = PERCENT_FORMAT.format(0);
+    return { chat: zero, routines: zero };
+  }
+  const chatPercent = Math.min(100, Math.max(0, Math.round((chat / whole) * 100)));
+  return {
+    chat: PERCENT_FORMAT.format(chatPercent / 100),
+    routines: PERCENT_FORMAT.format((100 - chatPercent) / 100),
+  };
+}
+
+function costBarLabel(total: number, chat: number, routines: number, turns: number): string {
+  const headline = `Costo estimado ${formatUsd(total)}.`;
+  if (!(chat > 0) && !(routines > 0)) {
+    return `${headline} Sin gasto en el chat ni en las rutinas.`;
+  }
+  const percents = splitPercents(chat, routines);
+  const runs = countPhrase(turns, "ejecución", "ejecuciones");
+  return `${headline} Chat ${formatUsd(chat)} (${percents.chat}). Rutinas ${formatUsd(routines)} (${percents.routines}), en ${runs}.`;
+}
+
 function activityLine(activeDays: number): string {
   if (activeDays === 0) return "Ningún día tuvo actividad.";
   if (activeDays === 1) return "1 día tuvo actividad.";
@@ -573,6 +597,71 @@ export default function InicioPage() {
   );
 }
 
+function CostBreakdown({ stats }: { stats: AssistantStatsResponse }) {
+  const chat = stats.cost_breakdown?.chat_usd ?? 0;
+  const routines = stats.cost_breakdown?.routines_usd ?? 0;
+  const failed = stats.cost_breakdown?.failed_usd ?? 0;
+  const turns = stats.routine_turns ?? 0;
+  const whole = chat + routines;
+  const percents = splitPercents(chat, routines);
+
+  // El melocotón sobre el papel casi no se distingue: el tramo de rutinas lleva borde.
+  return (
+    <div className="mb-10 border-b border-hairline pb-8">
+      <h3 className="mono-label mb-4 text-slate">Costo estimado</h3>
+      {stats.provider === "demo" ? (
+        <p className="text-body-sm text-slate">En modo demostración no hay gasto.</p>
+      ) : (
+        <>
+          <p className="text-heading font-medium break-words text-obsidian tabular-nums">
+            {formatUsd(stats.estimated_cost_usd)}
+          </p>
+          <div
+            role="img"
+            aria-label={costBarLabel(stats.estimated_cost_usd, chat, routines, turns)}
+            className="mt-4 flex h-3 w-full overflow-hidden rounded-sm bg-wash"
+          >
+            {chat > 0 && whole > 0 && (
+              <span aria-hidden="true" className="h-full shrink-0 bg-obsidian" style={{ width: `${(chat / whole) * 100}%` }} />
+            )}
+            {routines > 0 && whole > 0 && (
+              <span
+                aria-hidden="true"
+                className="h-full shrink-0 border border-obsidian bg-peach"
+                style={{ width: `${(routines / whole) * 100}%` }}
+              />
+            )}
+          </div>
+          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <dt className="mono-label text-slate">Chat</dt>
+              <dd className="mt-1 text-body-sm break-words text-obsidian tabular-nums">
+                {formatUsd(chat)}
+                <span className="text-slate"> · {percents.chat}</span>
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="mono-label text-slate">Rutinas</dt>
+              <dd className="mt-1 break-words">
+                <p className="text-body-sm text-obsidian tabular-nums">
+                  {formatUsd(routines)}
+                  <span className="text-slate"> · {percents.routines}</span>
+                </p>
+                <p className="font-mono text-mono-sm text-muted tabular-nums">
+                  en {countPhrase(turns, "ejecución", "ejecuciones")}
+                </p>
+              </dd>
+            </div>
+          </dl>
+          {failed > 0 && (
+            <p className="mt-4 text-caption text-slate tabular-nums">{formatUsd(failed)} en turnos que fallaron</p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function AgentPanel({ stats }: { stats: AssistantStatsResponse }) {
   const turns = (stats.turns_by_day ?? []).map((day) => ({
     label: formatDay(day.date),
@@ -588,6 +677,7 @@ function AgentPanel({ stats }: { stats: AssistantStatsResponse }) {
 
   return (
     <Card className="min-w-0">
+      <CostBreakdown stats={stats} />
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 className="mono-label mb-4 text-slate">Turnos por día</h3>
