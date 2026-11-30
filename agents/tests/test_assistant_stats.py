@@ -70,6 +70,8 @@ def test_two_turns_in_the_same_conversation_show_up_in_stats(client):
     }
     assert body["cache_hit_ratio"] is None
     assert body["estimated_cost_usd"] == 0
+    assert body["routine_turns"] == 0
+    assert body["cost_breakdown"] == {"chat_usd": 0.0, "routines_usd": 0.0, "failed_usd": 0.0}
     assert body["avg_turn_seconds"] >= 0
     dates = [day["date"] for day in body["turns_by_day"]]
     assert len(body["turns_by_day"]) == 14
@@ -122,6 +124,10 @@ def test_a_failed_turn_counts_the_tokens_it_already_spent(client):
     assert body["usage"]["input_tokens"] == 100
     assert body["usage"]["output_tokens"] == 20
     assert body["estimated_cost_usd"] > 0
+    assert body["routine_turns"] == 0
+    assert body["cost_breakdown"]["chat_usd"] == body["estimated_cost_usd"]
+    assert body["cost_breakdown"]["routines_usd"] == 0
+    assert body["cost_breakdown"]["failed_usd"] == body["estimated_cost_usd"]
 
 
 def test_an_unexpected_stream_error_is_a_failed_turn(client):
@@ -150,6 +156,48 @@ def test_a_rejected_message_is_not_a_turn(client):
     )
     assert resp.status_code == 404
     assert client.get("/api/v1/agents/assistant/stats").json()["turns"] == 0
+
+
+async def test_stats_response_includes_routine_turns_and_cost_breakdown(client):
+    recorder = InMemoryUsageRecorder()
+    agents_main.app.dependency_overrides[agents_main.get_usage_recorder] = lambda: recorder
+
+    class SonnetAgent(DemoPersonalAgent):
+        model_name = "claude-sonnet-5-5"
+
+    agents_main.app.dependency_overrides[agents_main.get_personal_agent] = (
+        lambda: SonnetAgent(AssistantToolbox(FakeMemoryGateway()), chunk_delay=0)
+    )
+    await recorder.record_turn(
+        "chat",
+        ok=True,
+        duration_seconds=1,
+        tools=[],
+        usage={"input_tokens": 1_000_000},
+    )
+    await recorder.record_turn(
+        "routine-conv",
+        ok=False,
+        duration_seconds=1,
+        tools=[],
+        usage={"output_tokens": 100_000},
+        routine_id="r1",
+        run_id="run-1",
+    )
+
+    body = client.get("/api/v1/agents/assistant/stats").json()
+    rates = settings.ASSISTANT_PRICING["claude-sonnet-5-5"]
+    chat = round(1_000_000 * rates["input"] / 1_000_000, 6)
+    routines = round(100_000 * rates["output"] / 1_000_000, 6)
+
+    assert body["turns"] == 2
+    assert body["conversations"] == 1
+    assert body["routine_turns"] == 1
+    assert body["failed_turns"] == 1
+    assert body["cost_breakdown"]["chat_usd"] == chat
+    assert body["cost_breakdown"]["routines_usd"] == routines
+    assert body["cost_breakdown"]["failed_usd"] == routines
+    assert body["estimated_cost_usd"] == pytest.approx(chat + routines, abs=1e-6)
 
 
 def test_provider_follows_the_injected_agent(client):

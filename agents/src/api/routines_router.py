@@ -3,6 +3,7 @@ Rutinas programadas (Fase 8). Las que crea la persona desde aquí nacen activas;
 propone el asistente nacen pendientes y solo corren después de activarlas.
 """
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+from mindos_common.logging import get_logger
 from mindos_schemas.api.v1.routine_dto import (
     CreateRoutineRequest,
     RoutineDto,
@@ -12,9 +13,17 @@ from mindos_schemas.api.v1.routine_dto import (
 )
 
 from agents.src import main as agents_main
-from agents.src.application.assistant.routines import RoutineRunner, ScheduleError, register_routine
+from agents.src.application.assistant.routines import (
+    RoutineRunner,
+    ScheduleError,
+    register_routine,
+    runs_per_month,
+)
 from agents.src.application.ports.routine_store import Routine, RoutineRun, RoutineStatusName
+from agents.src.application.ports.usage_recorder import RoutineCost, RunCost
 from agents.src.config import settings
+
+logger = get_logger("routines_router")
 
 router = APIRouter(prefix="/api/v1/agents/routines", tags=["routines"])
 
@@ -23,8 +32,74 @@ def _routine_dto(routine: Routine) -> RoutineDto:
     return RoutineDto.model_validate(routine, from_attributes=True)
 
 
+def _with_monthly_rate(routine: Routine) -> RoutineDto:
+    return _routine_dto(routine).model_copy(update={
+        "runs_per_month": runs_per_month(routine.schedule, routine.timezone),
+    })
+
+
+def _monthly_estimate(
+    cost_usd: float, costed_runs: int, per_month: float | None, model: str,
+) -> float | None:
+    if model == "demo" or costed_runs == 0 or per_month is None:
+        return None
+    return round(cost_usd / costed_runs * per_month, 6)
+
+
+def _priced_routine(routine: Routine, cost: RoutineCost | None, model: str) -> RoutineDto:
+    per_month = runs_per_month(routine.schedule, routine.timezone)
+    cost_usd = 0.0 if cost is None else cost.cost_usd
+    costed_runs = 0 if cost is None else cost.runs
+    return _routine_dto(routine).model_copy(update={
+        "cost_usd": cost_usd,
+        "costed_runs": costed_runs,
+        "runs_per_month": per_month,
+        "estimated_monthly_usd": _monthly_estimate(cost_usd, costed_runs, per_month, model),
+    })
+
+
 def _run_dto(run: RoutineRun) -> RoutineRunDto:
     return RoutineRunDto.model_validate(run, from_attributes=True)
+
+
+def _priced_run(run: RoutineRun, cost: RunCost | None) -> RoutineRunDto:
+    dto = _run_dto(run)
+    if cost is None:
+        return dto
+    return dto.model_copy(update={
+        "duration_seconds": cost.duration_seconds,
+        "input_tokens": cost.input_tokens,
+        "output_tokens": cost.output_tokens,
+        "cost_usd": cost.cost_usd,
+    })
+
+
+def _pricing_model() -> str:
+    agent = agents_main.get_personal_agent(agents_main.get_assistant_http_client())
+    return agent.model_name
+
+
+async def _routine_costs() -> tuple[str, dict[str, RoutineCost]]:
+    model = "demo"
+    try:
+        model = _pricing_model()
+        return model, await agents_main.get_usage_recorder().routine_costs(model)
+    except Exception as exc:
+        # El listado sale igual: el costo es un dato de más, no la rutina en sí.
+        logger.warning("No se pudo consultar el costo de las rutinas", error=str(exc))
+        return model, {}
+
+
+async def _run_costs(routine_id: str) -> dict[str, RunCost]:
+    try:
+        return await agents_main.get_usage_recorder().run_costs(_pricing_model(), routine_id)
+    except Exception as exc:
+        logger.warning(
+            "No se pudo consultar el costo de las ejecuciones",
+            routine_id=routine_id,
+            error=str(exc),
+        )
+        return {}
 
 
 async def _get_or_404(routine_id: str) -> Routine:
@@ -50,7 +125,10 @@ async def _run_in_background(routine_id: str) -> None:
 @router.get("", response_model=RoutineListResponse)
 async def list_routines():
     routines = await agents_main.get_routine_store().list_routines()
-    return RoutineListResponse(routines=[_routine_dto(routine) for routine in routines])
+    model, costs = await _routine_costs()
+    return RoutineListResponse(
+        routines=[_priced_routine(routine, costs.get(routine.id), model) for routine in routines]
+    )
 
 
 @router.post("", response_model=RoutineDto, status_code=status.HTTP_201_CREATED)
@@ -68,7 +146,7 @@ async def create_routine(body: CreateRoutineRequest):
         )
     except ScheduleError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
-    return _routine_dto(routine)
+    return _with_monthly_rate(routine)
 
 
 @router.post("/{routine_id}/activate", response_model=RoutineDto)
@@ -110,7 +188,8 @@ async def run_routine_now(routine_id: str, background: BackgroundTasks):
 async def list_routine_runs(routine_id: str):
     await _get_or_404(routine_id)
     runs = await agents_main.get_routine_store().list_runs(routine_id)
-    return RoutineRunsResponse(runs=[_run_dto(run) for run in runs])
+    costs = await _run_costs(routine_id)
+    return RoutineRunsResponse(runs=[_priced_run(run, costs.get(run.id)) for run in runs])
 
 
 async def _set_status(routine_id: str, target: RoutineStatusName) -> RoutineDto:
@@ -126,4 +205,4 @@ async def _set_status(routine_id: str, target: RoutineStatusName) -> RoutineDto:
         updated = await agents_main.get_routine_store().set_status(routine_id, target)
         if updated is not None:
             routine = updated
-    return _routine_dto(routine)
+    return _with_monthly_rate(routine)

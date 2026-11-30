@@ -99,5 +99,11 @@ class DbUsageTurn(Base):
     output_tokens = Column(Integer, nullable=False, server_default=text("0"))
     cache_read_input_tokens = Column(Integer, nullable=False, server_default=text("0"))
     cache_creation_input_tokens = Column(Integer, nullable=False, server_default=text("0"))
+    # Sin clave foránea, igual que conversation_id: el turno se anota aunque la rutina no esté en esta base.
+    routine_id = Column(String(36), nullable=True)
+    run_id = Column(String(36), nullable=True)
 
-    __table_args__ = (Index("ix_agent_usage_turns_at", "at"),)
+    __table_args__ = (
+        Index("ix_agent_usage_turns_at", "at"),
+        Index("ix_agent_usage_turns_routine_id", "routine_id"),
+    )

@@ -16,6 +16,7 @@ from mindos_common.logging import get_logger
 from mindos_schemas.api.v1.assistant_dto import (
     AssistantChatRequest,
     AssistantConversationResponse,
+    AssistantCostBreakdown,
     AssistantCountItem,
     AssistantDayCount,
     AssistantStatsResponse,
@@ -156,6 +157,7 @@ async def assistant_stats(
         since=snap.since,
         conversations=snap.conversations,
         turns=snap.turns,
+        routine_turns=snap.routine_turns,
         failed_turns=snap.failed_turns,
         tool_calls=[AssistantCountItem(key=item.key, count=item.count) for item in snap.tool_calls],
         usage=AssistantUsageTotals(
@@ -166,6 +168,11 @@ async def assistant_stats(
         ),
         cache_hit_ratio=snap.cache_hit_ratio,
         estimated_cost_usd=snap.estimated_cost_usd,
+        cost_breakdown=AssistantCostBreakdown(
+            chat_usd=snap.cost_breakdown.chat_usd,
+            routines_usd=snap.cost_breakdown.routines_usd,
+            failed_usd=snap.cost_breakdown.failed_usd,
+        ),
         avg_turn_seconds=snap.avg_turn_seconds,
         turns_by_day=[AssistantDayCount(date=day.date, turns=day.turns) for day in snap.turns_by_day],
     )

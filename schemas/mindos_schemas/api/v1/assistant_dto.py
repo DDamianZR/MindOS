@@ -75,6 +75,13 @@ class AssistantDayCount(BaseModel):
     turns: int
 
 
+class AssistantCostBreakdown(BaseModel):
+    """Reparto del costo estimado. `chat_usd + routines_usd == estimated_cost_usd`."""
+    chat_usd: float = 0.0
+    routines_usd: float = 0.0
+    failed_usd: float = Field(0.0, description="Parte del total (chat y rutinas) gastada en turnos que fallaron")
+
+
 class AssistantStatsResponse(BaseModel):
     """
     `GET /api/v1/agents/assistant/stats` (Fase 8): uso del asistente desde que arrancó el
@@ -83,8 +90,9 @@ class AssistantStatsResponse(BaseModel):
     provider: Literal["anthropic", "demo"]
     model: str
     since: str = Field(..., description="ISO 8601 del arranque del registro")
-    conversations: int
-    turns: int
+    conversations: int = Field(..., description="Conversaciones del chat; no cuenta las de las rutinas")
+    turns: int = Field(..., description="Todos los turnos, del chat y de las rutinas")
+    routine_turns: int = Field(0, description="Cuántos de `turns` fueron ejecuciones de rutinas")
     failed_turns: int
     tool_calls: list[AssistantCountItem] = Field(default_factory=list, description="Por herramienta, de mayor a menor")
     usage: AssistantUsageTotals
@@ -93,6 +101,7 @@ class AssistantStatsResponse(BaseModel):
         description="cache_read / (input + cache_read + cache_creation); nulo si no hubo tokens",
     )
     estimated_cost_usd: float = Field(..., description="Según ASSISTANT_PRICING de config; 0 en demo")
+    cost_breakdown: AssistantCostBreakdown = Field(default_factory=AssistantCostBreakdown)
     avg_turn_seconds: float | None = None
     turns_by_day: list[AssistantDayCount] = Field(
         default_factory=list, description="Últimos 14 días incluido hoy, uno por día aunque sea cero, ascendente"
