@@ -39,6 +39,7 @@ def _runner() -> RoutineRunner:
         agents_main.get_routine_store(),
         agents_main.get_conversation_store(),
         agents_main.get_personal_agent(agents_main.get_assistant_http_client()),
+        usage=agents_main.get_usage_recorder(),
     )
 
 

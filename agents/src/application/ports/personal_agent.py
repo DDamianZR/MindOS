@@ -70,7 +70,9 @@ class TurnFinished:
 
 @dataclass
 class TurnFailed:
+    """`usage` trae los tokens ya consumidos por las rondas completas del turno."""
     message: str
+    usage: dict[str, int] = field(default_factory=dict)
     type: str = "error"
 
 

@@ -101,6 +101,29 @@ def test_a_failed_turn_is_counted_without_tokens(client):
     assert assistant_router._busy_conversations == set()
 
 
+def test_a_failed_turn_counts_the_tokens_it_already_spent(client):
+    class FailingAgent(DemoPersonalAgent):
+        model_name = "claude-sonnet-5-5"
+
+        async def stream_reply(self, conversation, user_text):
+            yield TurnFailed(
+                "No pude completar la respuesta.",
+                usage={"input_tokens": 100, "output_tokens": 20},
+            )
+
+    agents_main.app.dependency_overrides[agents_main.get_personal_agent] = (
+        lambda: FailingAgent(AssistantToolbox(FakeMemoryGateway()))
+    )
+    client.post("/api/v1/agents/assistant/chat", json={"message": "Hola"})
+
+    body = client.get("/api/v1/agents/assistant/stats").json()
+    assert body["turns"] == 1
+    assert body["failed_turns"] == 1
+    assert body["usage"]["input_tokens"] == 100
+    assert body["usage"]["output_tokens"] == 20
+    assert body["estimated_cost_usd"] > 0
+
+
 def test_an_unexpected_stream_error_is_a_failed_turn(client):
     class ExplodingAgent(DemoPersonalAgent):
         async def stream_reply(self, conversation, user_text):

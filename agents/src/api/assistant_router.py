@@ -28,6 +28,7 @@ from agents.src.application.ports.conversation_store import ConversationStorePor
 from agents.src.application.ports.personal_agent import (
     PersonalAgentPort,
     ToolFinished,
+    TurnFailed,
     TurnFinished,
     event_to_dict,
 )
@@ -94,6 +95,8 @@ async def assistant_chat(
                     tools.append(event.name)
                 elif isinstance(event, TurnFinished):
                     ok = True
+                    usage = dict(event.usage)
+                elif isinstance(event, TurnFailed):
                     usage = dict(event.usage)
                 yield _sse(event.type, event_to_dict(event))
         except Exception as e:  # el stream ya empezó: el error solo puede viajar como evento

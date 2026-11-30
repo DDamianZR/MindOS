@@ -30,6 +30,7 @@ from agents.src.infrastructure.adapters.in_memory_conversation_store import (
     InMemoryConversationStore,
 )
 from agents.src.infrastructure.adapters.in_memory_routine_store import InMemoryRoutineStore
+from agents.src.infrastructure.adapters.in_memory_usage_recorder import InMemoryUsageRecorder
 from agents.tests.test_assistant_toolbox import FakeMemoryGateway
 
 _PAST = datetime(2020, 1, 1, tzinfo=timezone.utc)
@@ -198,6 +199,79 @@ async def test_a_failed_turn_is_stored_and_the_routine_stays_active_with_a_new_t
     assert saved.runs_count == 1
     assert saved.next_run_at is not None
     assert saved.next_run_at > datetime.now(timezone.utc)
+
+
+async def test_a_successful_routine_records_one_ok_turn():
+    store = InMemoryRoutineStore()
+    recorder = InMemoryUsageRecorder()
+    routine = await _routine(store)
+
+    run = await RoutineRunner(store, InMemoryConversationStore(), _demo(), usage=recorder).run(routine.id)
+
+    assert run is not None and run.status == "ok"
+    snap = await recorder.snapshot("demo")
+    assert snap.turns == 1
+    assert snap.failed_turns == 0
+    assert [(item.key, item.count) for item in snap.tool_calls] == [("search_memory", 1)]
+
+
+async def test_a_failed_routine_turn_records_its_tokens():
+    store = InMemoryRoutineStore()
+    recorder = InMemoryUsageRecorder()
+    routine = await _routine(store)
+
+    class FailingAgent(PersonalAgentPort):
+        model_name = "fallo"
+
+        async def stream_reply(self, conversation, user_text):
+            yield TurnFailed(
+                "No se pudo completar la respuesta.",
+                usage={"input_tokens": 100, "output_tokens": 20},
+            )
+
+    run = await RoutineRunner(store, InMemoryConversationStore(), FailingAgent(), usage=recorder).run(routine.id)
+
+    assert run is not None and run.status == "error"
+    snap = await recorder.snapshot("demo")
+    assert snap.turns == 1
+    assert snap.failed_turns == 1
+    assert snap.usage.input_tokens == 100
+    assert snap.usage.output_tokens == 20
+
+
+async def test_an_agent_exception_records_a_failed_turn_and_the_run_errors():
+    store = InMemoryRoutineStore()
+    recorder = InMemoryUsageRecorder()
+    routine = await _routine(store)
+
+    class ExplodingAgent(PersonalAgentPort):
+        model_name = "fallo"
+
+        async def stream_reply(self, conversation, user_text):
+            raise RuntimeError("se rompió")
+            yield  # pragma: no cover
+
+    run = await RoutineRunner(store, InMemoryConversationStore(), ExplodingAgent(), usage=recorder).run(routine.id)
+
+    assert run is not None and run.status == "error"
+    assert run.output == "No se pudo completar la rutina."
+    snap = await recorder.snapshot("demo")
+    assert snap.turns == 1
+    assert snap.failed_turns == 1
+
+
+async def test_a_recorder_failure_does_not_stop_a_successful_routine():
+    store = InMemoryRoutineStore()
+    routine = await _routine(store)
+
+    class BrokenRecorder(InMemoryUsageRecorder):
+        async def record_turn(self, *args, **kwargs):
+            raise RuntimeError("no se pudo anotar")
+
+    run = await RoutineRunner(store, InMemoryConversationStore(), _demo(), usage=BrokenRecorder()).run(routine.id)
+
+    assert run is not None and run.status == "ok"
+    assert "Modo demostración" in run.output
 
 
 async def test_archive_hides_the_routine_from_the_list():

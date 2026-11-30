@@ -378,14 +378,18 @@ class ClaudePersonalAgent(PersonalAgentPort):
                     json_retries += 1
                     if json_retries > _MAX_JSON_RETRIES:
                         rollback()
-                        yield TurnFailed("El modelo generó una llamada a herramienta ilegible varias veces seguidas.")
+                        yield TurnFailed(
+                            "El modelo generó una llamada a herramienta ilegible varias veces seguidas.",
+                            usage=dict(usage),
+                        )
                         return
                     yield TurnRestarted()
                     continue
                 except anthropic.AnthropicError as e:
                     logger.error("Fallo llamando a la API de Claude", error=str(e), error_type=type(e).__name__)
                     rollback()
-                    yield TurnFailed(_friendly_error(e))
+                    # La petición que falló no devuelve uso: el acumulado son solo las rondas anteriores.
+                    yield TurnFailed(_friendly_error(e), usage=dict(usage))
                     return
 
                 served_by = message.model or served_by
@@ -399,7 +403,8 @@ class ClaudePersonalAgent(PersonalAgentPort):
                     logger.warning("Claude declinó la petición", category=category)
                     yield TurnFailed(
                         "Claude declinó responder a este mensaje por sus políticas de uso. "
-                        "Prueba a reformularlo."
+                        "Prueba a reformularlo.",
+                        usage=dict(usage),
                     )
                     return
 
@@ -429,7 +434,8 @@ class ClaudePersonalAgent(PersonalAgentPort):
                     rollback()
                     yield TurnFailed(
                         "La respuesta se cortó a mitad de una acción por el límite de tokens. "
-                        "Sube ASSISTANT_MAX_TOKENS o pide algo más acotado."
+                        "Sube ASSISTANT_MAX_TOKENS o pide algo más acotado.",
+                        usage=dict(usage),
                     )
                     return
 
@@ -437,7 +443,8 @@ class ClaudePersonalAgent(PersonalAgentPort):
                     rollback()
                     yield TurnFailed(
                         "El asistente no llegó a una respuesta tras demasiadas consultas seguidas. "
-                        "Intenta con una pregunta más concreta."
+                        "Intenta con una pregunta más concreta.",
+                        usage=dict(usage),
                     )
                     return
                 rounds += 1

@@ -251,6 +251,17 @@ async def test_error_after_a_tool_round_rolls_back_the_whole_turn():
     assert conversation.messages == [], "ni el mensaje del usuario ni la ronda de herramientas quedan a medias"
 
 
+async def test_api_error_on_the_second_round_keeps_tokens_from_the_completed_round():
+    agent, _ = _agent([SEARCH_ROUND, _api_error(anthropic.RateLimitError, 429)])
+
+    events = await _run(agent, _conversation(), "¿Qué base de datos elegí?")
+
+    assert events[-1].type == "error"
+    assert events[-1].usage == {
+        "input_tokens": 900, "output_tokens": 40, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0,
+    }
+
+
 async def test_refusal_is_reported_and_not_kept_in_history():
     refused = ([], _message([], stop_reason="refusal"))
     agent, _ = _agent([refused])
@@ -261,6 +272,19 @@ async def test_refusal_is_reported_and_not_kept_in_history():
     assert [e.type for e in events] == ["error"]
     assert "declinó" in events[0].message
     assert conversation.messages == []
+
+
+async def test_refusal_after_a_tool_round_sums_tokens_from_both_rounds():
+    refused = ([], _message([], stop_reason="refusal", input_tokens=300, output_tokens=10, cache_read=50))
+    agent, _ = _agent([SEARCH_ROUND, refused])
+
+    events = await _run(agent, _conversation(), "…")
+
+    assert events[-1].type == "error"
+    assert "declinó" in events[-1].message
+    assert events[-1].usage == {
+        "input_tokens": 1200, "output_tokens": 50, "cache_read_input_tokens": 50, "cache_creation_input_tokens": 0,
+    }
 
 
 async def test_client_disconnect_mid_turn_leaves_history_untouched():

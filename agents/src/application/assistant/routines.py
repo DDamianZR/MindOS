@@ -5,6 +5,7 @@ La expresión cron se valida y se traduce aquí, sin tocar el reloj del sistema 
 preguntar «ahora». El runner abre una conversación nueva y trata el `prompt` como un turno
 normal: el resultado queda guardado en la ejecución, no en el chat de la persona.
 """
+import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -13,7 +14,13 @@ from croniter import croniter
 from mindos_common.logging import get_logger
 
 from agents.src.application.ports.conversation_store import ConversationStorePort
-from agents.src.application.ports.personal_agent import PersonalAgentPort, TextDelta, TurnFailed
+from agents.src.application.ports.personal_agent import (
+    PersonalAgentPort,
+    TextDelta,
+    ToolFinished,
+    TurnFailed,
+    TurnFinished,
+)
 from agents.src.application.ports.routine_store import (
     Routine,
     RoutineAuthor,
@@ -21,6 +28,7 @@ from agents.src.application.ports.routine_store import (
     RoutineStatusName,
     RoutineStorePort,
 )
+from agents.src.application.ports.usage_recorder import UsageRecorderPort
 
 logger = get_logger("routines")
 
@@ -145,10 +153,12 @@ class RoutineRunner:
         store: RoutineStorePort,
         conversations: ConversationStorePort,
         agent: PersonalAgentPort,
+        usage: UsageRecorderPort | None = None,
     ) -> None:
         self._store = store
         self._conversations = conversations
         self._agent = agent
+        self._usage = usage
 
     async def run(
         self,
@@ -183,11 +193,38 @@ class RoutineRunner:
         conversation = await self._conversations.create()
         chunks: list[str] = []
         error: str | None = None
-        async for event in self._agent.stream_reply(conversation, routine.prompt):
-            if isinstance(event, TextDelta):
-                chunks.append(event.text)
-            elif isinstance(event, TurnFailed):
-                error = event.message
+        started = time.perf_counter()
+        tools: list[str] = []
+        usage: dict[str, int] = {}
+        ok = False
+        try:
+            async for event in self._agent.stream_reply(conversation, routine.prompt):
+                if isinstance(event, TextDelta):
+                    chunks.append(event.text)
+                elif isinstance(event, ToolFinished):
+                    tools.append(event.name)
+                elif isinstance(event, TurnFinished):
+                    ok = True
+                    usage = dict(event.usage)
+                elif isinstance(event, TurnFailed):
+                    error = event.message
+                    usage = dict(event.usage)
+        finally:
+            if self._usage is not None:
+                try:
+                    await self._usage.record_turn(
+                        conversation.id,
+                        ok=ok,
+                        duration_seconds=time.perf_counter() - started,
+                        tools=tools,
+                        usage=usage,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "No se pudo anotar el uso de la rutina",
+                        routine_id=routine.id,
+                        error=str(exc),
+                    )
         await self._conversations.save(conversation)
         if error is not None:
             return error, True
