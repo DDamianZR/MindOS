@@ -282,7 +282,11 @@ export default function GraphPage() {
             </p>
             <div
               ref={containerRef}
-              className="absolute inset-0 overflow-hidden rounded-3xl border border-hairline bg-fog"
+              className="overflow-hidden rounded-3xl border border-hairline bg-fog"
+              // En línea y no con `absolute inset-0`: cytoscape inyecta `position: relative` en su
+              // contenedor, y esa regla sin capa le gana a las utilidades de Tailwind (que van en
+              // @layer). El lienzo quedaba con altura cero y el grafo no se veía.
+              style={{ position: "absolute", inset: 0 }}
             />
             {isLoading && (
               <div className="absolute inset-0 p-4">
