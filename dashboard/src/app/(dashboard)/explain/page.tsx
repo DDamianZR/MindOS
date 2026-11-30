@@ -10,7 +10,7 @@ import { ApiError, explainEpisode, explainNode } from "@/lib/api-client";
 import type { ExplainNodeResponse, ReasoningEpisodeDto } from "@/lib/types";
 
 const INPUT_CLASS =
-  "h-10 w-full min-w-0 rounded-md border border-hairline bg-paper px-3 text-body-sm text-obsidian placeholder:text-muted";
+  "min-h-12 w-full min-w-0 rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 const EPISODE_STATUS: Record<string, string> = {
   running: "En curso",
@@ -37,13 +37,13 @@ function EpisodeSummary({ episode }: { episode: ReasoningEpisodeDto }) {
   return (
     <Card as="li">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-body-sm font-medium text-obsidian">{episode.goal}</p>
+        <h3 className="serif-title min-w-0 text-[26px] leading-tight text-obsidian">{episode.goal}</h3>
         <Badge>{EPISODE_STATUS[episode.status] ?? episode.status}</Badge>
       </div>
-      <p className="mt-2 font-mono text-mono-sm text-muted">
+      <p className="mt-3 text-caption text-muted tabular-nums">
         {episode.agent} · {new Date(episode.started_at).toLocaleString("es")} · {episode.steps.length} pasos
       </p>
-      {episode.final_output && <p className="mt-3 text-body-sm text-slate">{episode.final_output}</p>}
+      {episode.final_output && <p className="mt-4 text-body text-obsidian">{episode.final_output}</p>}
     </Card>
   );
 }
@@ -150,16 +150,16 @@ function ExplainForm() {
       {nodeResult && (
         <div className="mt-12">
           <Card>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <ObjectTypeBadge objectType={nodeResult.object_type} />
-              <h2 className="text-subheading font-medium text-obsidian">{nodeResult.title}</h2>
+              <h2 className="serif-title min-w-0 text-[26px] leading-tight text-obsidian">{nodeResult.title}</h2>
             </div>
             {nodeResult.content && (
-              <p className="mt-3 whitespace-pre-wrap text-body-sm text-slate">{nodeResult.content}</p>
+              <p className="mt-5 max-w-[46rem] whitespace-pre-wrap text-body text-obsidian">{nodeResult.content}</p>
             )}
           </Card>
 
-          <div className="mt-12">
+          <div className="mt-16 md:mt-24">
             <SectionTitle aside={String(nodeResult.supporting_evidence.length)}>Evidencia de respaldo</SectionTitle>
             {nodeResult.supporting_evidence.length === 0 ? (
               <EmptyState
@@ -177,7 +177,7 @@ function ExplainForm() {
                 Este recuerdo no tiene notas de respaldo. Prueba con otro identificador.
               </EmptyState>
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-1">
                 {nodeResult.supporting_evidence.map((ev, i) => (
                   <EvidenceTree key={`${ev.node_id}-${i}`} evidence={ev} depth={0} />
                 ))}
@@ -185,7 +185,7 @@ function ExplainForm() {
             )}
           </div>
 
-          <div className="mt-12">
+          <div className="mt-16 md:mt-24">
             <SectionTitle aside={String(nodeResult.episodes.length)}>Episodios que lo produjeron o citaron</SectionTitle>
             {nodeResult.episodes.length === 0 ? (
               <EmptyState
@@ -228,14 +228,17 @@ function ExplainForm() {
               Revisa los pasos de abajo o prueba con otro identificador.
             </EmptyState>
           ) : (
-            <ol className="list-decimal space-y-2 pl-5 text-body-sm text-obsidian">
+            <ol className="space-y-8">
               {episodeResult.narrative.map((line, i) => (
-                <li key={i}>{line}</li>
+                <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4">
+                  <span className="serif-title text-[28px] leading-none text-slate tabular-nums">{i + 1}</span>
+                  <p className="max-w-[46rem] text-body text-obsidian">{line}</p>
+                </li>
               ))}
             </ol>
           )}
 
-          <div className="mt-12">
+          <div className="mt-16 md:mt-24">
             <SectionTitle aside={String(episodeResult.episode.steps.length)}>Pasos</SectionTitle>
             {episodeResult.episode.steps.length === 0 ? (
               <EmptyState
@@ -252,29 +255,27 @@ function ExplainForm() {
               <ul className="space-y-3">
                 {episodeResult.episode.steps.map((step) => (
                   <Card as="li" key={step.id}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-body-sm font-medium text-obsidian">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <h3 className="serif-title min-w-0 text-[26px] leading-tight text-obsidian">
                         Paso {step.step_index} · {STEP_KIND[step.kind] ?? step.kind}
-                        {step.capability_name && (
-                          <span className="ml-2 font-mono text-mono font-normal text-slate">
-                            {step.capability_name}
-                          </span>
-                        )}
-                      </p>
+                      </h3>
                       {step.approved === true && <Badge>Aprobado</Badge>}
                       {step.approved === false && <Badge>Rechazado</Badge>}
                     </div>
+                    {step.capability_name && (
+                      <p className="mt-3 font-mono text-mono-sm break-all text-muted">{step.capability_name}</p>
+                    )}
                     {step.input && (
-                      <p className="mt-3 text-body-sm text-slate">
-                        <span className="mono-label mr-2 text-muted">Entrada</span>
-                        {step.input}
-                      </p>
+                      <div className="mt-5">
+                        <p className="mono-label text-muted">Entrada</p>
+                        <p className="mt-2 max-w-[46rem] text-body text-obsidian">{step.input}</p>
+                      </div>
                     )}
                     {step.output && (
-                      <p className="mt-2 text-body-sm text-slate">
-                        <span className="mono-label mr-2 text-muted">Salida</span>
-                        {step.output}
-                      </p>
+                      <div className="mt-5">
+                        <p className="mono-label text-muted">Salida</p>
+                        <p className="mt-2 max-w-[46rem] text-body text-obsidian">{step.output}</p>
+                      </div>
                     )}
                   </Card>
                 ))}

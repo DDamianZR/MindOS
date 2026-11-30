@@ -54,7 +54,7 @@ function AnswerProseImpl({
   const marked = useMemo(() => markCitations(text), [text]);
 
   return (
-    <div className={`answer ${isStreaming ? "answer-caret" : ""}`}>
+    <div className={`answer max-w-[68ch] text-pretty ${isStreaming ? "answer-caret" : ""}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

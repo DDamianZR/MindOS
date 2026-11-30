@@ -18,23 +18,6 @@ function statusTone(status: DiagramStatus): Tone | undefined {
   return undefined;
 }
 
-export function StatusMark({ status }: { status: DiagramStatus }) {
-  return (
-    <span className="inline-flex shrink-0 items-center">
-      {status === "generated" && <span aria-hidden="true" className="inline-block size-2.5 rounded-sm bg-obsidian" />}
-      {status === "existing" && (
-        <span aria-hidden="true" className="inline-block size-2.5 rounded-sm border border-obsidian bg-paper" />
-      )}
-      {status === "not_applicable" && (
-        <span aria-hidden="true" className="font-mono text-mono text-muted">
-          –
-        </span>
-      )}
-      <span className="sr-only">{statusLabel(status)}</span>
-    </span>
-  );
-}
-
 function CopyCodeButton({ code }: { code: string }) {
   const [label, setLabel] = useState("Copiar código");
   const [announcement, setAnnouncement] = useState("");
@@ -88,7 +71,7 @@ function SvgFigure({ src, caption, eager }: { src: string; caption: string; eage
       href={src}
       target="_blank"
       rel="noreferrer"
-      className="mt-2 inline-block font-mono text-mono text-slate underline decoration-periwinkle decoration-2 underline-offset-4"
+      className="mt-3 inline-flex min-h-11 items-center text-body-sm text-obsidian underline decoration-iris decoration-2 underline-offset-4"
     >
       Abrir en otra pestaña
     </a>
@@ -159,12 +142,12 @@ export function DiagramViewer({ diagram }: { diagram: Diagram }) {
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-mono text-mono text-muted">{diagram.id}</span>
-          <h2 className="text-heading-sm font-medium break-words text-obsidian">{diagram.title}</h2>
+          <h2 className="serif-title text-heading-sm break-words text-obsidian">{diagram.title}</h2>
         </div>
         <Badge tone={statusTone(diagram.status)}>{statusLabel(diagram.status)}</Badge>
       </div>
       {diagram.description && <p className="mt-4 max-w-[40rem] text-body text-slate">{diagram.description}</p>}
-      <div className="mt-8 min-w-0">
+      <div className="mt-8 min-w-0 overflow-hidden rounded-3xl bg-fog p-4 sm:p-8">
         <DiagramBody diagram={diagram} />
       </div>
       {diagram.basedOn.length > 0 && (
@@ -181,13 +164,15 @@ export function DiagramViewer({ diagram }: { diagram: Diagram }) {
       )}
       {diagram.status === "generated" && diagram.mermaid && (
         <details className="mt-8">
-          <summary className="cursor-pointer text-body-sm font-medium text-obsidian">Ver código Mermaid</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-hairline-strong px-5 text-body-sm text-obsidian">
+            Ver código Mermaid
+          </summary>
           <div className="mt-4">
             <pre
               tabIndex={0}
               role="region"
               aria-label="Código Mermaid"
-              className="max-w-full overflow-x-auto rounded-md border border-hairline bg-wash p-4"
+              className="max-w-full overflow-x-auto rounded-2xl bg-wash p-4"
             >
               <code className="font-mono text-mono text-obsidian">{diagram.mermaid}</code>
             </pre>

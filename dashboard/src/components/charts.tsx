@@ -81,7 +81,7 @@ function Mark({
           <div
             id={tipId}
             role="tooltip"
-            className="hidden rounded-md border border-hairline bg-paper px-2 py-1 text-caption whitespace-nowrap text-obsidian group-focus-within/mark:block group-hover/mark:block"
+            className="hidden rounded-[12px] bg-paper px-3 py-2 text-caption whitespace-nowrap text-obsidian shadow-pop group-focus-within/mark:block group-hover/mark:block"
           >
             {label}
           </div>
@@ -173,10 +173,10 @@ export function BarList({
               <Mark key={`${row.label}-${index}`} label={tip} align="start" className="grid grid-cols-[minmax(0,7.25rem)_minmax(0,1fr)_auto] items-center gap-3">
                 <span className="pointer-events-none truncate text-caption text-obsidian">{row.label}</span>
                 <span aria-hidden="true" className="pointer-events-none relative block h-8">
-                  <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-[2px] bg-wash" />
+                  <span className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-[4px] bg-wash" />
                   <span
-                    className="absolute top-1/2 left-0 h-2 -translate-y-1/2 bg-obsidian"
-                    style={{ width: `${width}%`, borderRadius: 2 }}
+                    className="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-[4px] bg-obsidian"
+                    style={{ width: `${width}%` }}
                   />
                 </span>
                 <span className="pointer-events-none text-caption tabular-nums text-obsidian">
@@ -226,10 +226,11 @@ export function ColumnChart({
                   align={align}
                   className="h-full min-w-0 flex-1"
                 >
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-0 rounded-t-[4px] bg-wash" />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-obsidian"
-                    style={{ height: `${height}%`, minHeight: point.value > 0 ? 2 : 0, borderRadius: "2px 2px 0 0" }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 rounded-t-[4px] bg-obsidian"
+                    style={{ height: `${height}%`, minHeight: point.value > 0 ? 2 : 0 }}
                   />
                 </Mark>
               );

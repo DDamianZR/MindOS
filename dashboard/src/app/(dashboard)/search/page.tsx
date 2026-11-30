@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { SearchIcon } from "@/components/icons";
 import { NodeDetailPanel } from "@/components/NodeDetailPanel";
 import { ObjectTypeBadge } from "@/components/ObjectTypeBadge";
 import { Badge, Button, EmptyState, ErrorNotice, MonoLabel, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
@@ -9,7 +10,7 @@ import { ApiError, getContext, search } from "@/lib/api-client";
 import type { ContextBundle, SearchKnowledgeResponse } from "@/lib/types";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-hairline bg-paper px-3 text-body-sm text-obsidian placeholder:text-muted focus:border-obsidian";
+  "min-h-12 w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 // clip-path, no el recorte antiguo: si no, el aviso vivo sale del árbol de accesibilidad en algún navegador.
 const VISUALLY_HIDDEN =
@@ -28,10 +29,43 @@ function statusLabel(status: string): string {
   return STATUS_LABELS[status] ?? status;
 }
 
-function cardClass(selected: boolean): string {
-  return `w-full rounded-md border bg-paper p-4 text-left hover:bg-wash sm:p-5 ${
-    selected ? "border-obsidian" : "border-hairline"
-  }`;
+function HitRow({
+  selected,
+  onSelect,
+  title,
+  objectType,
+  extraBadge,
+  excerpt,
+  meta,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  title: string;
+  objectType: string | null | undefined;
+  extraBadge?: ReactNode;
+  excerpt: string;
+  meta: ReactNode;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={selected ? "true" : undefined}
+        className={`min-h-11 w-full rounded-2xl px-3 py-5 text-left transition-colors sm:px-4 ${
+          selected ? "bg-wash" : "hover:bg-fog"
+        }`}
+      >
+        <span className="block break-words serif-title text-[22px] leading-snug text-obsidian">{title}</span>
+        <span className="mt-3 flex flex-wrap items-center gap-2">
+          <ObjectTypeBadge objectType={objectType} />
+          {extraBadge}
+        </span>
+        {excerpt ? <p className="mt-3 line-clamp-2 break-words text-body-sm text-slate">{excerpt}</p> : null}
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-caption text-muted">{meta}</div>
+      </button>
+    </li>
+  );
 }
 
 export default function SearchPage() {
@@ -93,30 +127,39 @@ export default function SearchPage() {
         </p>
 
         <search aria-label="Buscar en lo que guardaste">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6 sm:flex-row sm:items-end">
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <label htmlFor={queryId} className="text-body-sm font-medium text-obsidian">
                 Qué buscas
               </label>
-              <input
-                ref={queryRef}
-                id={queryId}
-                name="q"
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  e.target.setCustomValidity("");
-                }}
-                onInvalid={(e) => e.currentTarget.setCustomValidity("Escribe una frase sobre el tema.")}
-                placeholder="una frase sobre el tema"
-                enterKeyHint="search"
-                autoComplete="off"
-                required
-                className={FIELD}
-              />
+              <div className="flex h-14 min-w-0 items-center gap-2 rounded-3xl border border-hairline-strong bg-paper pr-1.5 pl-4">
+                <SearchIcon className="shrink-0 text-slate" />
+                <input
+                  ref={queryRef}
+                  id={queryId}
+                  name="q"
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    e.target.setCustomValidity("");
+                  }}
+                  onInvalid={(e) => e.currentTarget.setCustomValidity("Escribe una frase sobre el tema.")}
+                  placeholder="una frase sobre el tema"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  required
+                  className="h-full min-w-0 flex-1 self-stretch border-0 bg-transparent text-body-sm text-obsidian placeholder:text-muted"
+                />
+                <Button type="submit" disabled={isLoading} className="shrink-0">
+                  {isLoading ? "Buscando…" : "Buscar"}
+                </Button>
+              </div>
             </div>
-            <div className="flex w-full flex-col gap-1.5 sm:w-32">
+            <div className="flex w-full flex-col gap-1.5 sm:w-36">
               <label htmlFor={limitId} className="text-body-sm font-medium text-obsidian">
                 Cuántos
                 <span className="mt-0.5 block text-caption font-normal text-slate">De 1 a 20</span>
@@ -130,12 +173,9 @@ export default function SearchPage() {
                 inputMode="numeric"
                 value={limit}
                 onChange={(e) => setLimit(Number(e.target.value))}
-                className={FIELD}
+                className={`${FIELD} tabular-nums`}
               />
             </div>
-            <Button type="submit" disabled={isLoading} className="h-10 w-full sm:w-auto">
-              {isLoading ? "Buscando…" : "Buscar"}
-            </Button>
           </form>
         </search>
 
@@ -146,15 +186,20 @@ export default function SearchPage() {
         )}
 
         {isLoading && !searchResults && (
-          <div className="mt-12 space-y-3" aria-busy="true">
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
+          <div className="mt-16 divide-y divide-hairline" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="space-y-3 py-5">
+                <Skeleton className="h-7 w-3/5" />
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-3 w-2/5" />
+              </div>
+            ))}
           </div>
         )}
 
         {!searchResults && !isLoading && !error && (
-          <div className="mt-12">
+          <div className="mt-16">
             <EmptyState
               title="Empieza con una frase"
               action={
@@ -169,7 +214,7 @@ export default function SearchPage() {
         )}
 
         {nothingFound && !isLoading && (
-          <div className="mt-12">
+          <div className="mt-16">
             <EmptyState
               title="No encontré nada con esas palabras."
               action={
@@ -184,75 +229,61 @@ export default function SearchPage() {
         )}
 
         {searchResults && searchResults.results.length > 0 && (
-          <section className="mt-12">
+          <section className="mt-16">
             <SectionTitle aside={`${searchResults.results.length}`}>Resultados</SectionTitle>
-            <ul className="space-y-3">
+            <ul className="divide-y divide-hairline">
               {searchResults.results.map((r) => (
-                <li key={r.node_id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNodeId(r.node_id)}
-                    aria-current={selectedNodeId === r.node_id ? "true" : undefined}
-                    className={cardClass(selectedNodeId === r.node_id)}
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="min-w-0 flex-1 break-words text-body-sm font-medium text-obsidian">
-                        {r.title}
-                      </span>
-                      <span className="shrink-0 font-mono text-mono-sm text-muted">
-                        coincidencia {r.score.toFixed(3)}
-                      </span>
-                    </div>
-                    <p className="mt-2 line-clamp-2 break-words text-body-sm text-slate">{r.content}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <ObjectTypeBadge objectType={r.object_type} />
-                      <span className="font-mono text-mono-sm text-muted">confianza {r.confidence.toFixed(2)}</span>
-                      <span className="font-mono text-mono-sm text-muted">importancia {r.importance.toFixed(2)}</span>
-                      <span className="font-mono text-mono-sm text-muted">{statusLabel(r.status)}</span>
-                    </div>
-                  </button>
-                </li>
+                <HitRow
+                  key={r.node_id}
+                  selected={selectedNodeId === r.node_id}
+                  onSelect={() => setSelectedNodeId(r.node_id)}
+                  title={r.title}
+                  objectType={r.object_type}
+                  excerpt={r.content}
+                  meta={
+                    <>
+                      <span className="tabular-nums">coincidencia {r.score.toFixed(3)}</span>
+                      <span className="tabular-nums">confianza {r.confidence.toFixed(2)}</span>
+                      <span className="tabular-nums">importancia {r.importance.toFixed(2)}</span>
+                      <span>{statusLabel(r.status)}</span>
+                    </>
+                  }
+                />
               ))}
             </ul>
           </section>
         )}
 
         {context && context.fragments.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-24">
             <SectionTitle aside={`${context.fragments.length}`}>Contexto para citar</SectionTitle>
-            <ul className="space-y-3">
+            <ul className="divide-y divide-hairline">
               {context.fragments.map((f) => (
-                <li key={`${f.node_id}-${f.version}`}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNodeId(f.node_id)}
-                    aria-current={selectedNodeId === f.node_id ? "true" : undefined}
-                    className={cardClass(selectedNodeId === f.node_id)}
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="min-w-0 flex-1 break-words text-body-sm font-medium text-obsidian">
-                        [{f.citation_label}] {f.title}
-                      </span>
-                      {f.via_graph && <Badge tone="memoria">conectado</Badge>}
-                    </div>
-                    <p className="mt-2 line-clamp-2 break-words text-body-sm text-slate">{f.content}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <ObjectTypeBadge objectType={f.object_type} />
-                      <span className="font-mono text-mono-sm text-muted">similitud {f.similarity.toFixed(2)}</span>
-                      <span className="font-mono text-mono-sm text-muted">importancia {f.importance.toFixed(2)}</span>
-                      <span className="font-mono text-mono-sm text-muted">confianza {f.confidence.toFixed(2)}</span>
-                      <span className="font-mono text-mono-sm text-muted">recencia {f.recency.toFixed(2)}</span>
+                <HitRow
+                  key={`${f.node_id}-${f.version}`}
+                  selected={selectedNodeId === f.node_id}
+                  onSelect={() => setSelectedNodeId(f.node_id)}
+                  title={`[${f.citation_label}] ${f.title}`}
+                  objectType={f.object_type}
+                  extraBadge={f.via_graph ? <Badge tone="memoria">conectado</Badge> : undefined}
+                  excerpt={f.content}
+                  meta={
+                    <>
+                      <span className="tabular-nums">similitud {f.similarity.toFixed(2)}</span>
+                      <span className="tabular-nums">importancia {f.importance.toFixed(2)}</span>
+                      <span className="tabular-nums">confianza {f.confidence.toFixed(2)}</span>
+                      <span className="tabular-nums">recencia {f.recency.toFixed(2)}</span>
                       {f.source_id && (
-                        <span className="font-mono text-mono-sm text-muted">fuente {f.source_id.slice(0, 8)}…</span>
+                        <span className="font-mono text-mono-sm">fuente {f.source_id.slice(0, 8)}…</span>
                       )}
-                    </div>
-                  </button>
-                </li>
+                    </>
+                  }
+                />
               ))}
             </ul>
 
             {context.relations_summary.length > 0 && (
-              <div className="mt-10">
+              <div className="mt-16">
                 <h3 className="mb-3">
                   <MonoLabel className="text-slate">Relaciones</MonoLabel>
                 </h3>
@@ -268,18 +299,16 @@ export default function SearchPage() {
             )}
 
             {context.timeline.length > 0 && (
-              <div className="mt-10">
+              <div className="mt-16">
                 <h3 className="mb-3">
                   <MonoLabel className="text-slate">Línea de tiempo</MonoLabel>
                 </h3>
-                <ul className="space-y-3">
+                <ul className="divide-y divide-hairline">
                   {context.timeline.map((t) => (
-                    <li key={`${t.node_id}-${t.version}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="font-mono text-mono-sm text-muted">
-                        {new Date(t.created_at).toLocaleString()}
-                      </span>
-                      <span className="min-w-0 break-words text-body-sm text-obsidian">{t.title}</span>
-                      <span className="font-mono text-mono-sm text-muted">v{t.version}</span>
+                    <li key={`${t.node_id}-${t.version}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
+                      <span className="text-caption text-muted">{new Date(t.created_at).toLocaleString()}</span>
+                      <span className="min-w-0 break-words text-body-sm font-medium text-obsidian">{t.title}</span>
+                      <span className="text-caption text-muted tabular-nums">v{t.version}</span>
                     </li>
                   ))}
                 </ul>
@@ -288,23 +317,20 @@ export default function SearchPage() {
           </section>
         )}
 
-        {searchResults &&
-          searchResults.results.length > 0 &&
-          context &&
-          context.fragments.length === 0 && (
-            <div className="mt-16">
-              <EmptyState
-                title="No hay contexto para citar con esas palabras."
-                action={
-                  <Button type="button" variant="ghost" onClick={() => queryRef.current?.focus()}>
-                    Probar otra frase
-                  </Button>
-                }
-              >
-                Prueba una frase un poco más concreta.
-              </EmptyState>
-            </div>
-          )}
+        {searchResults && searchResults.results.length > 0 && context && context.fragments.length === 0 && (
+          <div className="mt-24">
+            <EmptyState
+              title="No hay contexto para citar con esas palabras."
+              action={
+                <Button type="button" variant="ghost" onClick={() => queryRef.current?.focus()}>
+                  Probar otra frase
+                </Button>
+              }
+            >
+              Prueba una frase un poco más concreta.
+            </EmptyState>
+          </div>
+        )}
       </div>
 
       {selectedNodeId && (

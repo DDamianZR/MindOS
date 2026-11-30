@@ -2,14 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 
-import { ObjectTypeBadge } from "@/components/ObjectTypeBadge";
-import { Button, Card, EmptyState, ErrorNotice, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
+import { ObjectTypeBadge, objectTypeCategory } from "@/components/ObjectTypeBadge";
+import { Button, Card, EmptyState, ErrorNotice, PageHeader, SectionTitle, Skeleton, TONE_DOT } from "@/components/ui";
 import { ApiError, getNodeHistory, timeTravel } from "@/lib/api-client";
 import { relationLabel } from "@/lib/object-type-style";
 import type { GetNodeHistoryResponse, TimeTravelResponse } from "@/lib/types";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-hairline bg-paper px-3 font-mono text-body-sm text-obsidian placeholder:text-muted focus:border-obsidian";
+  "min-h-12 w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 font-mono text-body-sm text-obsidian placeholder:text-muted";
 
 export default function TimelinePage() {
   const nodeFieldId = useId();
@@ -127,7 +127,7 @@ export default function TimelinePage() {
             className={FIELD}
           />
         </div>
-        <Button type="submit" disabled={isLoading} className="h-10 w-full sm:w-auto">
+        <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
           {isLoading ? "Cargando…" : "Cargar"}
         </Button>
       </form>
@@ -139,11 +139,13 @@ export default function TimelinePage() {
       )}
 
       {isLoading && !history && (
-        <div className="mt-12 space-y-3" aria-busy="true">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+        <div className="mt-16 border-l border-hairline" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="space-y-2 pb-8 pl-6">
+              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-5 w-2/3" />
+            </div>
+          ))}
         </div>
       )}
 
@@ -178,27 +180,33 @@ export default function TimelinePage() {
       )}
 
       {history && history.versions.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-16">
           <SectionTitle aside={`${history.versions.length} guardadas`}>Versiones</SectionTitle>
-          <div className="mb-5">
+          <div className="mb-6">
             <ObjectTypeBadge objectType={history.object_type} />
           </div>
-          <ol className="space-y-6">
-            {history.versions.map((v) => (
-              <li key={v.version} className="border-l border-hairline pl-4">
-                <span aria-hidden="true" className="mb-2 block h-0.5 w-4 bg-periwinkle" />
-                <p className="font-mono text-mono-sm text-muted">{new Date(v.created_at).toLocaleString()}</p>
-                <p className="mt-1 break-words text-body-sm font-medium text-obsidian">
-                  v{v.version} · {v.title}
-                </p>
-              </li>
-            ))}
+          <ol className="border-l border-hairline">
+            {history.versions.map((v) => {
+              const tone = objectTypeCategory(history.object_type);
+              return (
+                <li key={v.version} className="relative pb-8 pl-6 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-1 left-0 size-2.5 -translate-x-1/2 rounded-full ${tone ? TONE_DOT[tone] : "bg-muted"}`}
+                  />
+                  <p className="mono-label text-muted">{new Date(v.created_at).toLocaleString()}</p>
+                  <p className="mt-1 break-words text-body-sm font-medium text-obsidian">
+                    v{v.version} · {v.title}
+                  </p>
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}
 
       {bounds && sliderMs !== null && (
-        <section className="mt-16">
+        <section className="mt-24">
           <SectionTitle>En ese momento</SectionTitle>
           <label htmlFor={sliderId} className="mb-1.5 block text-body-sm font-medium text-obsidian">
             Momento
@@ -211,10 +219,9 @@ export default function TimelinePage() {
             value={sliderMs}
             onChange={(e) => setSliderMs(Number(e.target.value))}
             aria-valuetext={new Date(sliderMs).toLocaleString()}
-            className="h-10 w-full accent-obsidian scheme-light"
-            style={{ accentColor: "#000000" }}
+            className="min-h-12 w-full accent-iris"
           />
-          <p className="mt-2 mb-6 font-mono text-mono-sm text-muted">{new Date(sliderMs).toLocaleString()}</p>
+          <p className="mono-label mt-2 mb-8 text-muted">{new Date(sliderMs).toLocaleString()}</p>
 
           {asOf && asOf.found && asOf.version ? (
             <Card>
@@ -225,9 +232,12 @@ export default function TimelinePage() {
               {asOf.relations.length > 0 && (
                 <ul className="mt-4 space-y-2">
                   {asOf.relations.map((r, i) => (
-                    <li key={i} className="break-all font-mono text-mono-sm text-muted">
-                      {r.source_id === nodeId ? "→" : "←"} {relationLabel(r.relation_type)}{" "}
-                      {(r.source_id === nodeId ? r.target_id : r.source_id).slice(0, 8)}…
+                    <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-caption">
+                      <span className="text-muted">{r.source_id === nodeId ? "→" : "←"}</span>
+                      <span className="text-slate">{relationLabel(r.relation_type)}</span>
+                      <span className="break-all font-mono text-mono-sm text-muted">
+                        {(r.source_id === nodeId ? r.target_id : r.source_id).slice(0, 8)}…
+                      </span>
                     </li>
                   ))}
                 </ul>

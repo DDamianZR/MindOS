@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Badge,
   Button,
+  Callout,
   Card,
   EmptyState,
   ErrorNotice,
@@ -40,7 +41,9 @@ type PresetId = (typeof PRESETS)[number]["id"];
 type BusyAction = "activate" | "pause" | "archive" | "run";
 
 const FIELD =
-  "w-full min-h-12 rounded-md border border-hairline bg-paper px-3 py-3 text-body-sm text-obsidian placeholder:text-muted";
+  "w-full min-h-12 rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
+
+const CUSTOM_CRON_PREFIX = "según la expresión cron";
 
 function browserTimeZone(): string | undefined {
   try {
@@ -101,21 +104,62 @@ function formatWhen(iso: string, timeZone: string): { relative: string; absolute
   return { relative, absolute };
 }
 
-function WhenLine({ label, iso, timeZone, empty }: { label: string; iso: string | null; timeZone: string; empty: string }) {
-  const when = iso ? formatWhen(iso, timeZone) : null;
+function Metric({
+  label,
+  value,
+  detail,
+  muted = false,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  muted?: boolean;
+}) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-mono-sm text-muted">{label}</p>
-      {when ? (
-        <>
-          <p className="mt-1 text-body-sm text-obsidian">{when.relative}</p>
-          <p className="font-mono text-mono-sm text-muted">{when.absolute}</p>
-        </>
-      ) : (
-        <p className="mt-1 text-body-sm text-slate">{empty}</p>
-      )}
+      <p className="mono-label text-muted">{label}</p>
+      <p className={`mt-1 text-body break-words tabular-nums ${muted ? "text-slate" : "text-obsidian"}`}>{value}</p>
+      {detail && <p className="mt-1 text-caption break-words text-slate">{detail}</p>}
     </div>
   );
+}
+
+function WhenMetric({
+  label,
+  iso,
+  timeZone,
+  empty,
+  paused = false,
+}: {
+  label: string;
+  iso: string | null;
+  timeZone: string;
+  empty: string;
+  paused?: boolean;
+}) {
+  if (paused) return <Metric label={label} value="En pausa" muted />;
+  const when = iso ? formatWhen(iso, timeZone) : null;
+  if (!when) return <Metric label={label} value={empty} muted />;
+  return <Metric label={label} value={when.relative} detail={when.absolute} />;
+}
+
+function customCronExpression(routine: Routine): string | null {
+  const description = routine.schedule_description.trim();
+  if (!description.toLocaleLowerCase("es").startsWith(CUSTOM_CRON_PREFIX)) return null;
+  return description.slice(CUSTOM_CRON_PREFIX.length).trim() || routine.schedule;
+}
+
+function ScheduleBlock({ routine }: { routine: Routine }) {
+  const expression = customCronExpression(routine);
+  if (expression) {
+    return (
+      <div className="mt-4 min-w-0">
+        <p className="mono-label text-muted">Horario personalizado</p>
+        <p className="mt-1 font-mono text-body-sm break-words text-obsidian">{expression}</p>
+      </div>
+    );
+  }
+  return <p className="mt-4 text-body text-slate">{routine.schedule_description}</p>;
 }
 
 function runsLabel(count: number): string {
@@ -150,35 +194,17 @@ function cadenceText(runsPerMonth: number | null | undefined): string | null {
   return count === 1 ? "Correría una vez al mes." : `Correría unas ${formatNumber(count)} veces al mes.`;
 }
 
-function FactLine({
-  label,
-  value,
-  detail,
-  empty = false,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-  empty?: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="font-mono text-mono-sm text-muted">{label}</p>
-      <p className={`mt-1 text-body-sm break-words tabular-nums ${empty ? "text-slate" : "text-obsidian"}`}>{value}</p>
-      {detail && <p className="font-mono text-mono-sm break-words text-muted tabular-nums">{detail}</p>}
-    </div>
-  );
-}
-
 function FrequencyNotice({ routine }: { routine: Routine }) {
   const runs = routine.runs_per_month;
   if (typeof runs !== "number" || !Number.isFinite(runs) || !(runs > 1000)) return null;
   const monthly = routine.estimated_monthly_usd;
   return (
-    <p className="mt-4 rounded-md border border-hairline px-3 py-3 text-caption break-words text-slate tabular-nums">
-      Este horario corre muy seguido: unas {formatNumber(Math.round(runs))} veces al mes.
-      {monthly != null && <> Con lo que cuesta cada ejecución, serían unos {formatUsd(monthly)} al mes.</>}
-    </p>
+    <div className="mt-5">
+      <Callout className="tabular-nums">
+        Este horario corre muy seguido: unas {formatNumber(Math.round(runs))} veces al mes.
+        {monthly != null && <> Con lo que cuesta cada ejecución, serían unos {formatUsd(monthly)} al mes.</>}
+      </Callout>
+    </div>
   );
 }
 
@@ -287,14 +313,14 @@ function RoutineRuns({ routineId, timeZone, refreshKey }: { routineId: string; t
 
   return (
     <details
-      className="mt-4 border-t border-hairline pt-3"
+      className="mt-6 border-t border-hairline pt-4"
       onToggle={(event) => {
         const open = event.currentTarget.open;
         openRef.current = open;
         if (open) void load();
       }}
     >
-      <summary className="cursor-pointer font-mono text-mono text-slate">Ver ejecuciones</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-body-sm text-slate">Ver ejecuciones</summary>
       <div className="mt-3 space-y-4">
         {loading && (
           <>
@@ -309,14 +335,14 @@ function RoutineRuns({ routineId, timeZone, refreshKey }: { routineId: string; t
           <p className="text-body-sm text-slate">Todavía no hay ejecuciones.</p>
         )}
         {runs && runs.length > 0 && (
-          <ul className="space-y-4">
+          <ul className="divide-y divide-hairline">
             {runs.map((run) => {
               const when = formatWhen(run.started_at, timeZone);
               return (
-                <li key={run.id} className="border-t border-hairline pt-3 first:border-t-0 first:pt-0">
-                  <p className="text-body-sm text-obsidian">{when ? when.relative : "Fecha no disponible"}</p>
-                  {when && <p className="font-mono text-mono-sm text-muted">{when.absolute}</p>}
-                  <p className="mt-1 font-mono text-mono-sm break-words text-slate tabular-nums">{runSummary(run)}</p>
+                <li key={run.id} className="py-4 first:pt-0">
+                  <p className="text-body text-obsidian">{when ? when.relative : "Fecha no disponible"}</p>
+                  {when && <p className="mt-1 text-caption text-muted">{when.absolute}</p>}
+                  <p className="mt-1 text-caption break-words text-slate tabular-nums">{runSummary(run)}</p>
                   <div className="mt-2">
                     <RunOutput output={run.output} />
                   </div>
@@ -367,12 +393,12 @@ function RoutineActions({
         </Button>
       )}
       {confirming ? (
-        <div className="basis-full rounded-md border border-hairline p-3">
+        <div className="basis-full rounded-2xl bg-wash p-4">
           <p className="text-body-sm text-obsidian">
             ¿Archivar esta rutina? Dejará de correr y no aparecerá en la lista.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button type="button" disabled={disabled} onClick={onConfirmArchive}>
+            <Button type="button" variant="solid" disabled={disabled} onClick={onConfirmArchive}>
               {busy === "archive" ? "Archivando…" : "Archivar"}
             </Button>
             <Button type="button" variant="ghost" disabled={disabled} onClick={onCancelArchive}>
@@ -478,7 +504,7 @@ function NewRoutineForm({ onCreated }: { onCreated: (routine: Routine) => void }
           </div>
         )}
         <div className="mb-4">
-          <label htmlFor={`${baseId}-title`} className="mb-1 block text-caption font-medium text-obsidian">
+          <label htmlFor={`${baseId}-title`} className="mono-label mb-2 block text-muted">
             Título
           </label>
           <input
@@ -501,7 +527,7 @@ function NewRoutineForm({ onCreated }: { onCreated: (routine: Routine) => void }
           <FieldError id={titleErrorId} message={errors.title} />
         </div>
         <div className="mb-4">
-          <label htmlFor={`${baseId}-prompt`} className="mb-1 block text-caption font-medium text-obsidian">
+          <label htmlFor={`${baseId}-prompt`} className="mono-label mb-2 block text-muted">
             Qué debe hacer
           </label>
           <textarea
@@ -527,14 +553,17 @@ function NewRoutineForm({ onCreated }: { onCreated: (routine: Routine) => void }
           <FieldError id={promptErrorId} message={errors.prompt} />
         </div>
         <fieldset
-          className="mb-5"
+          className="mb-5 min-w-0 border-0 p-0"
           aria-invalid={errors.schedule && preset !== "custom" ? true : undefined}
           aria-describedby={errors.schedule && preset !== "custom" ? scheduleErrorId : undefined}
         >
-          <legend className="mb-2 text-caption font-medium text-obsidian">Cuándo</legend>
-          <div className="space-y-1">
+          <legend className="mono-label mb-3 block text-muted">Cuándo</legend>
+          <div className="flex flex-wrap gap-2">
             {PRESETS.map((item, index) => (
-              <label key={item.id} className="flex min-h-12 items-center gap-3 text-body-sm text-obsidian">
+              <label
+                key={item.id}
+                className="relative inline-flex min-h-11 cursor-pointer items-center rounded-full border border-transparent bg-wash px-4 text-body-sm text-obsidian has-[:checked]:bg-obsidian has-[:checked]:text-paper has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-iris forced-colors:border forced-colors:border-[ButtonText] forced-colors:has-[:checked]:outline-2 forced-colors:has-[:checked]:outline-[CanvasText]"
+              >
                 <input
                   ref={index === 0 ? firstWhenRef : undefined}
                   type="radio"
@@ -545,7 +574,7 @@ function NewRoutineForm({ onCreated }: { onCreated: (routine: Routine) => void }
                     setPreset(item.id);
                     setErrors((current) => ({ ...current, schedule: undefined }));
                   }}
-                  className="size-4 accent-obsidian"
+                  className="sr-only focus-visible:outline-none"
                 />
                 {item.label}
               </label>
@@ -553,7 +582,7 @@ function NewRoutineForm({ onCreated }: { onCreated: (routine: Routine) => void }
           </div>
           {preset === "custom" && (
             <div className="mt-3">
-              <label htmlFor={`${baseId}-schedule`} className="mb-1 block text-caption font-medium text-obsidian">
+              <label htmlFor={`${baseId}-schedule`} className="mono-label mb-2 block text-muted">
                 Expresión cron
               </label>
               <input
@@ -702,8 +731,8 @@ export default function RoutinesPage() {
           <p role="status" className="sr-only">
             Cargando rutinas.
           </p>
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
       )}
 
@@ -742,26 +771,26 @@ export default function RoutinesPage() {
       )}
 
       {pending.length > 0 && (
-        <section className="mt-12" aria-labelledby="rutinas-propuestas">
+        <section className="mt-16" aria-labelledby="rutinas-propuestas">
           <div id="rutinas-propuestas">
             <SectionTitle>Esperan tu visto bueno</SectionTitle>
           </div>
+          <Callout className="mb-6">Las que propone el asistente no corren hasta que las actives.</Callout>
           <ul className="space-y-4">
             {pending.map((routine) => {
               const cardBusy = busy?.id === routine.id ? busy.action : null;
               const cadence = cadenceText(routine.runs_per_month);
               return (
-                <Card key={routine.id} as="li" className="relative overflow-hidden">
-                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-peach" />
-                  <h3 className="text-subheading font-medium text-obsidian">{routine.title}</h3>
-                  <div className="mt-3">
+                <Card key={routine.id} as="li">
+                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+                    <h3 className="serif-title min-w-0 text-[26px] leading-tight text-obsidian">{routine.title}</h3>
                     <Badge tone="agente">Propuesta por el asistente</Badge>
                   </div>
-                  <p className="mt-3 whitespace-pre-wrap text-body-sm break-words text-obsidian">{routine.prompt}</p>
-                  <p className="mt-3 text-body-sm text-slate">{routine.schedule_description}</p>
-                  <p className="font-mono text-mono-sm text-muted">{routine.timezone}</p>
+                  <p className="mt-4 whitespace-pre-wrap text-body break-words text-obsidian">{routine.prompt}</p>
+                  <ScheduleBlock routine={routine} />
+                  <p className="mt-1 font-mono text-mono-sm text-muted">{routine.timezone}</p>
                   {cadence && (
-                    <p className="mt-2 text-body-sm break-words text-slate tabular-nums">{cadence}</p>
+                    <p className="mt-3 text-body-sm break-words text-slate tabular-nums">{cadence}</p>
                   )}
                   <FrequencyNotice routine={routine} />
                   {cardErrors[routine.id] && (
@@ -769,7 +798,7 @@ export default function RoutinesPage() {
                       <ErrorNotice>{cardErrors[routine.id]}</ErrorNotice>
                     </div>
                   )}
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-5 flex flex-wrap gap-2">
                     <Button
                       type="button"
                       disabled={cardBusy !== null}
@@ -778,13 +807,14 @@ export default function RoutinesPage() {
                       {cardBusy === "activate" ? "Activando…" : "Activar"}
                     </Button>
                     {confirmId === routine.id ? (
-                      <div className="basis-full rounded-md border border-hairline p-3">
+                      <div className="basis-full rounded-2xl bg-wash p-4">
                         <p className="text-body-sm text-obsidian">
                           ¿Archivar esta rutina? Dejará de correr y no aparecerá en la lista.
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           <Button
                             type="button"
+                            variant="solid"
                             disabled={cardBusy !== null}
                             onClick={() => mutate(routine.id, "archive", () => archiveRoutine(routine.id), "Rutina archivada.")}
                           >
@@ -809,7 +839,7 @@ export default function RoutinesPage() {
       )}
 
       {own.length > 0 && (
-        <section className="mt-16" aria-labelledby="tus-rutinas">
+        <section className="mt-16 md:mt-24" aria-labelledby="tus-rutinas">
           <div id="tus-rutinas">
             <SectionTitle>Tus rutinas</SectionTitle>
           </div>
@@ -818,42 +848,43 @@ export default function RoutinesPage() {
               const cardBusy = busy?.id === routine.id ? busy.action : null;
               return (
                 <Card key={routine.id} as="li">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-subheading font-medium text-obsidian">{routine.title}</h3>
+                  <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+                    <h3 className="serif-title min-w-0 text-[26px] leading-tight text-obsidian">{routine.title}</h3>
                     {routine.status === "active" ? (
                       <Badge tone="actividad">Activa</Badge>
                     ) : (
                       <Badge>En pausa</Badge>
                     )}
                   </div>
-                  <p className="mt-3 text-body-sm text-slate">{routine.schedule_description}</p>
-                  <p className="font-mono text-mono-sm text-muted">{routine.timezone}</p>
-                  <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <WhenLine
+                  <ScheduleBlock routine={routine} />
+                  <p className="mt-1 font-mono text-mono-sm text-muted">{routine.timezone}</p>
+                  <div className="mt-6 grid min-w-0 grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+                    <WhenMetric
                       label="Próxima ejecución"
                       iso={routine.next_run_at}
                       timeZone={routine.timezone}
                       empty="Sin próxima ejecución"
+                      paused={routine.status === "paused"}
                     />
-                    <WhenLine
+                    <WhenMetric
                       label="Última ejecución"
                       iso={routine.last_run_at}
                       timeZone={routine.timezone}
                       empty="Todavía no se ha ejecutado"
                     />
-                    <FactLine
+                    <Metric
                       label="Costo hasta ahora"
                       value={formatUsd(routine.cost_usd ?? 0)}
                       detail={costedDetail(routine.costed_runs ?? 0)}
                     />
-                    <FactLine
+                    <Metric
                       label="Al mes, estimado"
                       value={monthlyEstimateValue(routine)}
                       detail={monthlyEstimateDetail(routine)}
-                      empty={routine.estimated_monthly_usd == null}
+                      muted={routine.estimated_monthly_usd == null}
                     />
                   </div>
-                  <p className="mt-4 font-mono text-mono-sm text-muted">{runsLabel(routine.runs_count)}</p>
+                  <p className="mt-5 text-caption text-muted tabular-nums">{runsLabel(routine.runs_count)}</p>
                   <FrequencyNotice routine={routine} />
                   {notices[routine.id] && (
                     <p role="status" className="mt-3 text-caption text-slate">

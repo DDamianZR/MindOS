@@ -142,7 +142,7 @@ async def correlation_and_rate_limit_middleware(request: Request, call_next):
 # recibe el header en cualquier caso, no solo en las respuestas felices.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.DASHBOARD_URL],
+    allow_origins=settings.dashboard_origins,
     allow_credentials=False,  # auth va por header Authorization/X-Api-Key, no por cookies
     allow_methods=["*"],
     allow_headers=["*"],

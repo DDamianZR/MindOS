@@ -3,11 +3,16 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
-import { BrandMark } from "@/components/icons";
+import { Constellation } from "@/components/Constellation";
+import { BrandLogo } from "@/components/TopNav";
+import { Button, ErrorNotice } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 
 const HOME = "/inicio";
+
+const fieldClass =
+  "mt-1.5 min-h-12 w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 function LoginForm() {
   const { login, isAuthenticated } = useAuth();
@@ -41,63 +46,80 @@ function LoginForm() {
     }
   }
 
-  const inputClass =
-    "mt-1.5 w-full rounded-lg border border-rule-strong bg-surface px-3 py-2.5 text-[0.9375rem] text-ink outline-none focus:border-accent";
-
   return (
-    <div className="flex flex-1 items-center justify-center px-5 py-10">
-      <div className="w-full max-w-[22rem]">
-        <BrandMark width={28} height={28} className="text-accent" />
-        <h1 className="mt-5 font-serif text-[2rem] leading-tight font-normal tracking-[-0.015em] text-ink">
-          Tu memoria te estaba esperando
-        </h1>
-        <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
-          Entra para conversar con lo que has guardado en MindOS.
-        </p>
+    <div className="flex min-h-dvh flex-1 flex-col lg:flex-row">
+      <section className="relative h-[220px] shrink-0 overflow-hidden bg-void text-paper lg:h-auto lg:min-h-dvh lg:w-1/2 lg:min-w-0 lg:shrink">
+        <Constellation className="pointer-events-none absolute inset-0 h-full w-full" />
+        <div className="relative z-10 flex h-full flex-col justify-between px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6 lg:px-14 lg:pt-16 lg:pb-16">
+          <BrandLogo dark />
+          <h1 className="void-display max-w-[16rem] text-balance text-[32px] text-paper lg:max-w-[11ch] lg:text-[64px] xl:text-[80px]">
+            Tu memoria te estaba esperando
+          </h1>
+        </div>
+      </section>
 
-        <form onSubmit={handleSubmit} className="mt-8">
-          <label className="block text-sm font-medium text-ink" htmlFor="username">
-            Usuario
-            <input
-              id="username"
-              type="text"
-              autoComplete="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              autoFocus
-              className={inputClass}
-            />
-          </label>
+      <section className="flex min-w-0 flex-1 flex-col justify-center bg-paper px-5 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:w-1/2 lg:px-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[24rem]">
+          <h2 id="login-title" className="serif-title text-[32px] leading-tight tracking-[-0.45px] text-obsidian">
+            Entrar
+          </h2>
+          <p className="mt-3 text-body text-slate">
+            Entra para conversar con lo que has guardado en MindOS.
+          </p>
 
-          <label className="mt-4 block text-sm font-medium text-ink" htmlFor="password">
-            Contraseña
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className={inputClass}
-            />
-          </label>
+          <form method="post" onSubmit={handleSubmit} aria-labelledby="login-title" className="mt-8">
+            <div>
+              <label className="block text-caption font-medium text-obsidian" htmlFor="username">
+                Usuario
+              </label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoFocus
+                aria-describedby={error ? "login-error" : undefined}
+                className={fieldClass}
+              />
+            </div>
 
-          {error && (
-            <p role="alert" className="mt-4 text-sm text-danger">
-              {error}
-            </p>
-          )}
+            <div className="mt-5">
+              <label className="block text-caption font-medium text-obsidian" htmlFor="password">
+                Contraseña
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                enterKeyHint="done"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                aria-describedby={error ? "login-error" : undefined}
+                className={fieldClass}
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="mt-6 w-full rounded-lg bg-accent px-3 py-2.5 text-[0.9375rem] font-medium text-accent-ink disabled:opacity-60"
-          >
-            {isSubmitting ? "Entrando…" : "Entrar"}
-          </button>
-        </form>
-      </div>
+            {error && (
+              <div id="login-error" className="mt-5">
+                <ErrorNotice>{error}</ErrorNotice>
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" disabled={isSubmitting} className="mt-8 h-12 w-full">
+              {isSubmitting ? "Entrando…" : "Entrar"}
+            </Button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

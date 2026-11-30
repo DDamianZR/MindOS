@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useId, useRef, useState, type MouseEvent } from "react";
+import { Suspense, useRef, useState, type MouseEvent } from "react";
 
-import { DiagramViewer, StatusMark, statusLabel } from "@/components/diagrams/DiagramViewer";
+import { DiagramViewer, statusLabel } from "@/components/diagrams/DiagramViewer";
 import { MermaidDiagram, type MermaidResult } from "@/components/diagrams/MermaidDiagram";
-import { ButtonLink, EmptyState, MonoLabel, PageHeader, Skeleton, formatNumber } from "@/components/ui";
-import { DIAGRAM_CATEGORIES, type Diagram } from "@/content/diagrams";
+import { Badge, ButtonLink, Card, EmptyState, MonoLabel, PageHeader, Skeleton, formatNumber } from "@/components/ui";
+import { DIAGRAM_CATEGORIES, type Diagram, type DiagramCategory } from "@/content/diagrams";
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -44,13 +44,13 @@ function CatalogCounts({ diagrams }: { diagrams: Diagram[] }) {
     { label: "No aplican", value: skipped },
   ];
   return (
-    <dl className="mt-12 grid grid-cols-3 gap-3">
+    <dl className="mt-10 grid grid-cols-3 gap-4">
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
           <dt>
             <MonoLabel>{item.label}</MonoLabel>
           </dt>
-          <dd className="mt-1 text-heading-sm font-medium text-obsidian tabular-nums">{formatNumber(item.value)}</dd>
+          <dd className="mt-2 serif-title text-[32px] leading-none text-obsidian tabular-nums">{formatNumber(item.value)}</dd>
         </div>
       ))}
     </dl>
@@ -61,13 +61,18 @@ function DiagramsFallback() {
   return (
     <div>
       <p className="sr-only">Cargando los diagramas.</p>
-      <Skeleton className="h-24 w-full max-w-xl" />
-      <div className="mt-12 grid grid-cols-3 gap-3">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
+      <Skeleton className="h-16 w-full max-w-xl" />
+      <div className="mt-8 flex gap-2">
+        <Skeleton className="h-11 w-24" />
+        <Skeleton className="h-11 w-32" />
+        <Skeleton className="h-11 w-28" />
       </div>
-      <Skeleton className="mt-16 h-80 w-full" />
+      <Skeleton className="mt-8 h-80 w-full" />
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-36" />
+        <Skeleton className="h-36" />
+        <Skeleton className="h-36" />
+      </div>
     </div>
   );
 }
@@ -119,7 +124,7 @@ function Verification({ diagrams }: { diagrams: Diagram[] }) {
       <p className="max-w-[40rem] text-body text-slate">
         Se dibujan uno por uno los diagramas hechos con código, para comprobar que se pueden leer.
       </p>
-      <p id="revision-progreso" className="mt-6 font-mono text-mono text-muted">
+      <p id="revision-progreso" className="mt-6 text-body text-muted tabular-nums">
         {position} de {total}
       </p>
       <progress
@@ -147,14 +152,14 @@ function Verification({ diagrams }: { diagrams: Diagram[] }) {
           </caption>
           <thead className="sticky top-0 bg-paper">
             <tr className="border-b border-hairline">
-              <th scope="col" className="py-2 pr-4 font-mono text-mono-sm font-medium">
-                Id
+              <th scope="col" className="py-2 pr-4 text-left">
+                <MonoLabel>Id</MonoLabel>
               </th>
-              <th scope="col" className="py-2 pr-4 text-caption font-medium">
-                Título
+              <th scope="col" className="py-2 pr-4 text-left">
+                <MonoLabel>Título</MonoLabel>
               </th>
-              <th scope="col" className="py-2 text-caption font-medium">
-                Resultado
+              <th scope="col" className="py-2 text-left">
+                <MonoLabel>Resultado</MonoLabel>
               </th>
             </tr>
           </thead>
@@ -165,7 +170,7 @@ function Verification({ diagrams }: { diagrams: Diagram[] }) {
                   {row.id}
                 </th>
                 <td className="py-2 pr-4 text-body-sm break-words text-obsidian">{row.title}</td>
-                <td className={cx("py-2 text-caption break-words", row.ok ? "text-obsidian" : "text-danger")}>
+                <td className={cx("py-2 text-caption break-words", row.ok ? "text-success" : "text-danger")}>
                   {row.ok ? "Bien" : row.message}
                 </td>
               </tr>
@@ -194,10 +199,14 @@ function Verification({ diagrams }: { diagrams: Diagram[] }) {
   );
 }
 
+function familyOf(diagram: Diagram, families: DiagramCategory[]): string {
+  return families.find((family) => family.diagrams.some((item) => item.id === diagram.id))?.id ?? "all";
+}
+
 function DiagramsCatalog() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const selectId = useId();
+  const [familyId, setFamilyId] = useState<string | null>(null);
   const diagrams = DIAGRAM_CATEGORIES.flatMap((category) => category.diagrams);
   const families = DIAGRAM_CATEGORIES.filter((category) => category.diagrams.length > 0);
   const verifying = searchParams.get("verificar") === "1";
@@ -233,9 +242,23 @@ function DiagramsCatalog() {
     );
   }
 
-  const selectedIndex = selected ? diagrams.findIndex((diagram) => diagram.id === selected.id) : -1;
-  const previous = selectedIndex > 0 ? diagrams[selectedIndex - 1] : undefined;
-  const next = selectedIndex >= 0 && selectedIndex < diagrams.length - 1 ? diagrams[selectedIndex + 1] : undefined;
+  const activeFamily = familyId ?? (selected ? familyOf(selected, families) : "all");
+  const visible =
+    activeFamily === "all"
+      ? diagrams
+      : (families.find((family) => family.id === activeFamily)?.diagrams ?? diagrams);
+  const selectedIndex = selected ? visible.findIndex((diagram) => diagram.id === selected.id) : -1;
+  const previous = selectedIndex > 0 ? visible[selectedIndex - 1] : undefined;
+  const next = selectedIndex >= 0 && selectedIndex < visible.length - 1 ? visible[selectedIndex + 1] : undefined;
+  const filters = [{ id: "all", title: "Todas" }, ...families.map((family) => ({ id: family.id, title: family.title }))];
+
+  function selectFamily(id: string) {
+    setFamilyId(id);
+    const list = id === "all" ? diagrams : (families.find((family) => family.id === id)?.diagrams ?? []);
+    if (selected && list.some((diagram) => diagram.id === selected.id)) return;
+    const nextDiagram = list.find((diagram) => diagram.status !== "not_applicable") ?? list[0];
+    if (nextDiagram) router.replace(diagramHref(nextDiagram.id), { scroll: false });
+  }
 
   return (
     <>
@@ -245,78 +268,29 @@ function DiagramsCatalog() {
         <Verification diagrams={diagrams.filter((diagram) => diagram.status === "generated")} />
       ) : (
         selected && (
-          <div className="mt-16 md:grid md:grid-cols-[260px_minmax(0,1fr)] md:items-start md:gap-10">
-            <div className="md:hidden">
-              <label htmlFor={selectId} className="mono-label">
-                Diagrama
-              </label>
-              <select
-                id={selectId}
-                value={selected.id}
-                onChange={(event) => router.replace(diagramHref(event.target.value), { scroll: false })}
-                className="mt-2 w-full rounded-md border border-hairline bg-paper px-3 py-2 text-body-sm text-obsidian"
-              >
-                {families.map((category) => (
-                  <optgroup key={category.id} label={category.title}>
-                    {category.diagrams.map((diagram) => (
-                      <option key={diagram.id} value={diagram.id}>
-                        {diagram.id} {diagram.title} · {statusLabel(diagram.status)}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+          <div className="mt-16">
+            <div role="group" aria-label="Familias de diagramas" className="flex flex-wrap gap-2">
+              {filters.map((filter) => {
+                const pressed = filter.id === activeFamily;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => selectFamily(filter.id)}
+                    className={cx(
+                      "inline-flex min-h-11 items-center rounded-full px-4 py-1.5 text-caption",
+                      pressed ? "bg-obsidian text-paper" : "bg-wash text-slate hover:text-obsidian",
+                    )}
+                  >
+                    {filter.title}
+                  </button>
+                );
+              })}
             </div>
-            <div className="hidden md:block">
-              <nav
-                aria-label="Familias de diagramas"
-                className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto"
-              >
-                <ol className="list-none space-y-6">
-                  {families.map((category) => (
-                    <li key={category.id}>
-                      <p className="text-body-sm font-medium text-obsidian">{category.title}</p>
-                      {category.summary && <p className="mt-1 text-caption text-slate">{category.summary}</p>}
-                      <ol className="mt-2 list-none">
-                        {category.diagrams.map((diagram) => {
-                          const active = diagram.id === selected.id;
-                          return (
-                            <li key={diagram.id}>
-                              <Link
-                                href={diagramHref(diagram.id)}
-                                scroll={false}
-                                aria-current={active ? "true" : undefined}
-                                onClick={(event) => openDiagram(event, diagram.id)}
-                                className={cx(
-                                  "flex items-start gap-2 py-1.5 text-body-sm",
-                                  active ? "text-obsidian" : "text-slate hover:text-obsidian",
-                                )}
-                              >
-                                <span className="w-10 shrink-0 font-mono text-mono text-muted tabular-nums">
-                                  {diagram.id}
-                                </span>
-                                <span
-                                  className={cx(
-                                    "min-w-0 flex-1 break-words",
-                                    active && "underline decoration-periwinkle decoration-2 underline-offset-4",
-                                  )}
-                                >
-                                  {diagram.title}
-                                </span>
-                                <StatusMark status={diagram.status} />
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            </div>
-            <div className="mt-8 min-w-0 md:mt-0">
+            <div className="mt-8 min-w-0">
               <DiagramViewer key={selected.id} diagram={selected} />
-              <nav aria-label="Recorrer el catálogo" className="mt-12 flex items-center justify-between gap-3">
+              <nav aria-label="Recorrer el catálogo" className="mt-8 flex items-center justify-between gap-3">
                 {previous ? (
                   <ButtonLink
                     href={diagramHref(previous.id)}
@@ -337,6 +311,44 @@ function DiagramsCatalog() {
                 )}
               </nav>
             </div>
+            <ul aria-label="Catálogo de diagramas" className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((diagram) => {
+                const active = diagram.id === selected.id;
+                return (
+                  <Card
+                    key={diagram.id}
+                    as="li"
+                    className="transition-colors hover:border-obsidian has-[[aria-current=true]]:border-obsidian"
+                  >
+                    <Link
+                      href={diagramHref(diagram.id)}
+                      scroll={false}
+                      aria-current={active ? "true" : undefined}
+                      onClick={(event) => openDiagram(event, diagram.id)}
+                      className="-m-6 flex min-h-11 flex-col p-6"
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-mono-sm text-muted tabular-nums">{diagram.id}</span>
+                        <Badge
+                          tone={
+                            diagram.status === "generated"
+                              ? "actividad"
+                              : diagram.status === "existing"
+                                ? "memoria"
+                                : undefined
+                          }
+                        >
+                          {statusLabel(diagram.status)}
+                        </Badge>
+                      </span>
+                      <span className="mt-3 serif-title text-[22px] leading-snug break-words text-obsidian">
+                        {diagram.title}
+                      </span>
+                    </Link>
+                  </Card>
+                );
+              })}
+            </ul>
           </div>
         )
       )}

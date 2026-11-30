@@ -27,7 +27,7 @@ function InputsTable({ inputs }: { inputs: Record<string, unknown> }) {
   const captionId = useId();
   const entries = Object.entries(inputs);
   if (entries.length === 0) {
-    return <p className="text-body-sm text-slate">Esta acción no lleva parámetros.</p>;
+    return <p className="text-body-sm">Esta acción no lleva parámetros.</p>;
   }
   return (
     <div role="region" aria-labelledby={captionId} tabIndex={0} className="max-w-full overflow-x-auto">
@@ -37,10 +37,10 @@ function InputsTable({ inputs }: { inputs: Record<string, unknown> }) {
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="border-b border-obsidian py-2 pr-4 text-left">
+            <th scope="col" className="border-b border-current/30 py-2 pr-4 text-left">
               <MonoLabel>Parámetro</MonoLabel>
             </th>
-            <th scope="col" className="border-b border-obsidian py-2 text-left">
+            <th scope="col" className="border-b border-current/30 py-2 text-left">
               <MonoLabel>Valor</MonoLabel>
             </th>
           </tr>
@@ -48,10 +48,10 @@ function InputsTable({ inputs }: { inputs: Record<string, unknown> }) {
         <tbody>
           {entries.map(([key, value]) => (
             <tr key={key}>
-              <th scope="row" className="border-b border-hairline py-2 pr-4 align-top font-mono text-mono break-all text-obsidian">
+              <th scope="row" className="border-b border-current/15 py-3 pr-4 align-top font-mono text-mono break-all">
                 {key}
               </th>
-              <td className="border-b border-hairline py-2 align-top text-body-sm break-all text-slate">
+              <td className="border-b border-current/15 py-3 align-top text-body-sm break-all">
                 {formatParam(value)}
               </td>
             </tr>
@@ -59,6 +59,88 @@ function InputsTable({ inputs }: { inputs: Record<string, unknown> }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function ApprovalIdentity({ approval, quiet = false }: { approval: ApprovalRequestDto; quiet?: boolean }) {
+  const secondary = quiet ? "text-muted" : undefined;
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <p className={`min-w-0 font-mono text-body-sm break-all ${quiet ? "text-obsidian" : ""}`}>
+          {approval.capability_name}
+        </p>
+        <p className={`text-caption tabular-nums ${secondary ?? ""}`}>
+          {new Date(approval.created_at).toLocaleString("es")}
+        </p>
+      </div>
+      <div className="mt-4">
+        <InputsTable inputs={approval.inputs} />
+      </div>
+      <p className={`mt-3 font-mono text-mono-sm ${secondary ?? ""}`}>
+        episodio {approval.episode_id.slice(0, 8)} · paso {approval.step_id}
+        {approval.reply_to && ` · aviso por ${approval.reply_to.provider}`}
+      </p>
+    </>
+  );
+}
+
+function ApprovalsLists({
+  approvals,
+  resolved,
+  resolving,
+  onResolve,
+}: {
+  approvals: ApprovalRequestDto[];
+  resolved: Record<string, "approved" | "rejected">;
+  resolving: { id: string; approved: boolean } | null;
+  onResolve: (id: string, approved: boolean) => void;
+}) {
+  const pending = approvals.filter((item) => !resolved[item.id]);
+  const done = approvals.filter((item) => resolved[item.id]);
+  return (
+    <>
+      {pending.length > 0 && (
+        <Card tone="accent">
+          <ul className="divide-y divide-current/20">
+            {pending.map((approval) => {
+              const busy = resolving?.id === approval.id;
+              return (
+                <li key={approval.id} className="min-w-0 py-6 first:pt-0 last:pb-0">
+                  <ApprovalIdentity approval={approval} />
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <Button type="button" onClick={() => onResolve(approval.id, true)} disabled={busy}>
+                      {busy && resolving?.approved ? "Guardando…" : "Aprobar"}
+                    </Button>
+                    <Button type="button" variant="ghost" onClick={() => onResolve(approval.id, false)} disabled={busy}>
+                      {busy && resolving && !resolving.approved ? "Guardando…" : "Rechazar"}
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+      {done.length > 0 && (
+        <ul className={`divide-y divide-hairline ${pending.length > 0 ? "mt-16" : ""}`}>
+          {done.map((approval) => {
+            const outcome = resolved[approval.id];
+            return (
+              <li key={approval.id} className="min-w-0 py-6">
+                <ApprovalIdentity approval={approval} quiet />
+                <p
+                  role="status"
+                  className={`mt-4 text-body-sm ${outcome === "approved" ? "text-success" : "text-slate"}`}
+                >
+                  {outcome === "approved" ? "Aprobada" : "Rechazada"}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -122,8 +204,8 @@ export default function ApprovalsPage() {
       {isLoading && approvals === null && (
         <div aria-live="polite">
           <p className="text-caption text-slate">Cargando lo que espera tu aprobación. Espera un momento.</p>
-          <Skeleton className="mt-3 h-36 w-full" />
-          <Skeleton className="mt-3 h-36 w-full" />
+          <Skeleton className="mt-3 h-56 w-full" />
+          <Skeleton className="mt-3 h-56 w-full" />
         </div>
       )}
 
@@ -141,43 +223,12 @@ export default function ApprovalsPage() {
       )}
 
       {approvals && approvals.length > 0 && (
-        <ul className="space-y-4">
-          {approvals.map((a) => {
-            const outcome = resolved[a.id];
-            const busy = resolving?.id === a.id;
-            return (
-              <Card as="li" key={a.id} className="min-w-0">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <p className="font-mono text-mono text-obsidian">{a.capability_name}</p>
-                  <p className="font-mono text-mono-sm text-muted">{new Date(a.created_at).toLocaleString("es")}</p>
-                </div>
-                <div className="mt-4">
-                  <InputsTable inputs={a.inputs} />
-                </div>
-                <p className="mt-3 font-mono text-mono-sm text-muted">
-                  episodio {a.episode_id.slice(0, 8)} · paso {a.step_id}
-                  {a.reply_to && ` · aviso por ${a.reply_to.provider}`}
-                </p>
-                <div className="mt-4">
-                  {outcome ? (
-                    <p role="status" className="text-body-sm font-medium text-obsidian">
-                      {outcome === "approved" ? "Aprobada" : "Rechazada"}
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="button" onClick={() => handleResolve(a.id, true)} disabled={busy}>
-                        {busy && resolving?.approved ? "Guardando…" : "Aprobar"}
-                      </Button>
-                      <Button type="button" variant="ghost" onClick={() => handleResolve(a.id, false)} disabled={busy}>
-                        {busy && resolving && !resolving.approved ? "Guardando…" : "Rechazar"}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </ul>
+        <ApprovalsLists
+          approvals={approvals}
+          resolved={resolved}
+          resolving={resolving}
+          onResolve={handleResolve}
+        />
       )}
     </div>
   );

@@ -1,5 +1,6 @@
-// Kit de interfaz de MindOS. Todas las vistas se arman con estas piezas para que el sistema
-// visual (4 px, sin sombras, mono para etiquetas, pastel por categoría) se mantenga solo.
+// Kit de interfaz de MindOS («constelación sobre papel»). Todas las vistas se arman con estas
+// piezas para que el sistema se mantenga solo: tarjetas de 24 px, botones en píldora, serif en
+// los títulos sobre papel, un único acento iris para la acción y bandas de vacío para la memoria.
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -7,22 +8,29 @@ function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
-/** Contenedor de página: 1200 px de ancho máximo y 20 px de margen lateral. */
+/** Contenedor de página: 1200 px de ancho máximo y 20 px de margen lateral (24 en escritorio). */
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("mx-auto w-full max-w-[1200px] px-5", className)}>{children}</div>;
+  return <div className={cx("mx-auto w-full max-w-[1200px] px-5 md:px-6", className)}>{children}</div>;
 }
 
 // --- Botones ---
 
-type ButtonVariant = "primary" | "ghost" | "ghost-dark";
+/**
+ * primary: la acción de la vista, en iris. Una por vista.
+ * solid: acción fuerte que no es la principal (tinta).
+ * ghost: secundaria, píldora con borde.
+ * ghost-dark: secundaria sobre el vacío.
+ */
+type ButtonVariant = "primary" | "solid" | "ghost" | "ghost-dark";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2 font-mono text-mono font-medium uppercase whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-[15px] leading-none font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-obsidian text-paper",
-  ghost: "border border-hairline text-slate hover:text-obsidian hover:border-obsidian",
-  "ghost-dark": "border border-midnight-line text-paper/80 hover:text-paper hover:border-paper/60",
+  primary: "bg-iris text-paper hover:bg-iris-deep",
+  solid: "bg-obsidian text-paper hover:bg-[#2a2d33]",
+  ghost: "border border-hairline-strong text-obsidian hover:border-obsidian hover:bg-wash",
+  "ghost-dark": "border border-midnight-line text-paper hover:border-paper/60 hover:bg-paper/5",
 };
 
 export function Button({
@@ -41,14 +49,32 @@ export function ButtonLink({
   return <Link className={cx(BUTTON_BASE, BUTTON_VARIANTS[variant], className)} {...props} />;
 }
 
+/** Enlace de texto con flecha: la acción de menor énfasis. Subraya solo al pasar el cursor. */
+export function ArrowLink({ className, children, ...props }: ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className={cx(
+        "group inline-flex items-center gap-1.5 text-body-sm text-obsidian underline-offset-4 hover:underline",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <span aria-hidden="true" className="transition-transform duration-150 group-hover:translate-x-0.5">
+        →
+      </span>
+    </Link>
+  );
+}
+
 // --- Etiquetas ---
 
-/** Etiqueta mono en mayúsculas (11 px). Para categorías, metadatos técnicos y encabezados de datos. */
+/** Etiqueta en mayúsculas pequeñas (12 px, seminegrita, tracking abierto). */
 export function MonoLabel({ className, children }: { className?: string; children: ReactNode }) {
   return <span className={cx("mono-label", className)}>{children}</span>;
 }
 
-/** Insignia: etiqueta mono con borde fino. `tone` la rellena con el pastel de su categoría. */
+/** Insignia en píldora. `tone` la rellena con el tinte de su categoría y le pone su punto. */
 export function Badge({
   tone,
   className,
@@ -61,11 +87,12 @@ export function Badge({
   return (
     <span
       className={cx(
-        "mono-label inline-flex items-center rounded-md px-1.5 py-0.5",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] leading-none font-medium",
         tone ? TONE_FILL[tone] : "border border-hairline text-slate",
         className,
       )}
     >
+      {tone && <span aria-hidden="true" className={cx("size-1.5 rounded-full", TONE_DOT[tone])} />}
       {children}
     </span>
   );
@@ -74,8 +101,8 @@ export function Badge({
 // --- Encabezados ---
 
 /**
- * Encabezado de vista: una línea en peso 500 y, opcionalmente, una continuación en peso 400 y
- * gris (el patrón "una línea fuerte + una ligera"). `size="display"` solo para portadas.
+ * Encabezado de vista: título en serif 400 y, opcionalmente, una continuación en cursiva gris
+ * (la frase que termina la idea). `size="display"` solo para portadas.
  */
 export function PageHeader({
   title,
@@ -92,25 +119,25 @@ export function PageHeader({
 }) {
   const titleSize = size === "display" ? "text-heading md:text-display" : "text-heading-sm md:text-heading";
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
+    <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-[46rem]">
-        <h1 className={cx(titleSize, "font-medium text-obsidian")}>
+        <h1 className={cx(titleSize, "serif-title text-obsidian")}>
           {title}
           {continuation && (
             <>
-              <br />
-              <span className="font-normal text-slate">{continuation}</span>
+              {" "}
+              <span className="text-slate italic">{continuation}</span>
             </>
           )}
         </h1>
-        {description && <p className="mt-4 max-w-[40rem] text-body text-slate">{description}</p>}
+        {description && <p className="mt-5 max-w-[40rem] text-body text-slate">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }
 
-/** Título de sección con el guion periwinkle a la izquierda. */
+/** Título de sección: serif sobre papel; sans escultórica sobre el vacío. */
 export function SectionTitle({
   children,
   aside,
@@ -121,49 +148,85 @@ export function SectionTitle({
   dark?: boolean;
 }) {
   return (
-    <div className="mb-5 flex items-baseline justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2
-        className={cx(
-          "flex items-center gap-3 text-subheading font-medium",
-          dark ? "text-paper" : "text-obsidian",
-        )}
+        className={
+          dark
+            ? "void-display text-[30px] text-paper md:text-[36px]"
+            : "serif-title text-[28px] leading-tight tracking-[-0.4px] text-obsidian md:text-heading-sm"
+        }
       >
-        <span aria-hidden="true" className="inline-block h-0.5 w-4 bg-periwinkle" />
         {children}
       </h2>
-      {aside && <div className={cx("text-caption", dark ? "text-paper/70" : "text-slate")}>{aside}</div>}
+      {aside && <div className={cx("text-caption", dark ? "text-ash" : "text-slate")}>{aside}</div>}
     </div>
   );
 }
 
 // --- Tarjetas ---
 
-/** Categoría que etiqueta un pastel. Cada pastel significa siempre lo mismo en toda la app. */
+/** Categoría con significado fijo en toda la app. */
 export type Tone = "memoria" | "pensamiento" | "agente" | "actividad";
 
 export const TONE_FILL: Record<Tone, string> = {
   memoria: "bg-sky text-obsidian",
   pensamiento: "bg-blush text-obsidian",
-  agente: "bg-peach text-obsidian",
+  agente: "bg-peach text-sienna",
   actividad: "bg-mint text-obsidian",
 };
 
-/** Tarjeta blanca con borde fino. La superficie por defecto para agrupar contenido. */
+/** El color saturado de cada categoría: puntos, marcas y partículas de la constelación. */
+export const TONE_DOT: Record<Tone, string> = {
+  memoria: "bg-iris",
+  pensamiento: "bg-saffron",
+  agente: "bg-[#f08a5d]",
+  actividad: "bg-verdant",
+};
+
+/**
+ * Tarjeta: superficie por defecto, blanca con borde fino y 24 px de radio. `tone="mist"` para
+ * bloques neutros sin borde; `tone="accent"` es el melocotón de «te necesita» (una por vista).
+ */
 export function Card({
   className,
   children,
   as: Tag = "div",
+  tone = "paper",
 }: {
   className?: string;
   children: ReactNode;
   as?: "div" | "section" | "article" | "li";
+  tone?: "paper" | "mist" | "accent";
 }) {
-  return <Tag className={cx("rounded-md border border-hairline bg-paper p-5", className)}>{children}</Tag>;
+  const surface = {
+    paper: "border border-hairline bg-paper",
+    mist: "bg-wash",
+    accent: "bg-peach text-sienna",
+  }[tone];
+  return <Tag className={cx("rounded-3xl p-6", surface, className)}>{children}</Tag>;
+}
+
+/** Aviso editorial en melocotón: lo que necesita a la persona (gasto, aprobaciones). */
+export function Callout({
+  title,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cx("rounded-2xl bg-peach px-5 py-4 text-sienna", className)}>
+      {title && <p className="text-body-sm font-medium">{title}</p>}
+      <div className={cx("text-caption", title ? "mt-1" : undefined)}>{children}</div>
+    </div>
+  );
 }
 
 /**
- * Métrica destacada: el relleno pastel ES la tarjeta (sin borde ni sombra). Etiqueta mono arriba
- * con flecha opcional, cifra grande, una línea de contexto debajo.
+ * Métrica: artefacto blanco que flota (una de las pocas superficies con sombra), con el punto de
+ * su categoría, la cifra grande y una línea de contexto.
  */
 export function StatCard({
   tone,
@@ -179,21 +242,26 @@ export function StatCard({
   trend?: "up" | "down";
 }) {
   return (
-    <div className={cx("flex min-h-[180px] flex-col justify-between rounded-md p-6", TONE_FILL[tone])}>
-      <MonoLabel>
-        {trend === "up" && "↑ "}
-        {trend === "down" && "↓ "}
-        {label}
-      </MonoLabel>
+    <div className="flex min-h-[176px] flex-col justify-between rounded-[20px] bg-paper p-6 shadow-float">
+      <p className="flex items-center gap-2 text-slate">
+        <span aria-hidden="true" className={cx("size-2 shrink-0 rounded-full", TONE_DOT[tone])} />
+        <span className="mono-label">
+          {trend === "up" && "↑ "}
+          {trend === "down" && "↓ "}
+          {label}
+        </span>
+      </p>
       <div>
-        <p className="mt-6 text-heading font-medium tabular-nums md:text-display">{value}</p>
-        {caption && <p className="mt-1 text-caption text-slate">{caption}</p>}
+        <p className="mt-6 text-[44px] leading-none font-[450] tracking-[-1.2px] text-obsidian tabular-nums md:text-[52px]">
+          {value}
+        </p>
+        {caption && <p className="mt-2 text-caption text-slate">{caption}</p>}
       </div>
     </div>
   );
 }
 
-/** Selector por pestañas grandes: la activa toma el relleno menta, sin borde ni sombra extra. */
+/** Selector por pestañas: control segmentado en píldoras; la activa, en tinta. */
 export function TabCards<T extends string>({
   tabs,
   active,
@@ -206,7 +274,7 @@ export function TabCards<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
       {tabs.map((tab) => {
         const selected = tab.id === active;
         return (
@@ -216,13 +284,15 @@ export function TabCards<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(tab.id)}
             className={cx(
-              "rounded-md border px-4 py-5 text-center text-subheading font-medium",
-              selected ? "border-transparent bg-mint text-obsidian" : "border-hairline bg-paper text-slate hover:text-obsidian",
+              "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-body-sm font-medium transition-colors",
+              selected ? "bg-obsidian text-paper" : "bg-wash text-slate hover:text-obsidian",
             )}
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className="mt-1 block font-mono text-mono-sm text-slate">{tab.count}</span>
+              <span className={cx("text-caption tabular-nums", selected ? "text-paper/70" : "text-muted")}>
+                {tab.count}
+              </span>
             )}
           </button>
         );
@@ -231,21 +301,18 @@ export function TabCards<T extends string>({
   );
 }
 
-// --- Banda oscura ---
+// --- Vacío ---
 
-/**
- * La única superficie invertida de una página: azul medianoche a todo el ancho. Úsala como
- * máximo una vez por vista, para el contenido que muestra profundidad de trabajo.
- */
+/** Banda de vacío: negro puro a todo el ancho, donde vive la memoria. Como mucho una por vista. */
 export function DarkBand({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section className={cx("bg-midnight py-16 text-paper md:py-20", className)}>
+    <section className={cx("bg-void py-20 text-paper md:py-28", className)}>
       <Container>{children}</Container>
     </section>
   );
 }
 
-/** Tarjeta sobre la banda oscura, con el guion periwinkle en el borde izquierdo. */
+/** Tarjeta sobre el vacío: superficie apenas más clara; el borde se enciende en iris al pasar. */
 export function PaperCard({
   badge,
   title,
@@ -259,15 +326,14 @@ export function PaperCard({
 }) {
   const body = (
     <>
-      <span aria-hidden="true" className="absolute top-8 left-0 h-6 w-0.5 bg-periwinkle" />
-      <span className="mono-label text-paper/80">{badge}</span>
-      <span className="mt-4 block text-subheading font-medium text-paper">{title}</span>
-      {meta && <span className="mt-4 block font-mono text-mono-sm text-paper/55">{meta}</span>}
+      <span className="mono-label text-saffron">{badge}</span>
+      <span className="mt-5 block text-[22px] leading-snug font-normal tracking-[-0.4px] text-paper">{title}</span>
+      {meta && <span className="mt-5 block text-caption text-ash">{meta}</span>}
     </>
   );
-  const className = "relative block h-full rounded-md bg-midnight-card p-7";
+  const className = "relative block h-full rounded-3xl border border-midnight-line bg-midnight-card p-7";
   return href ? (
-    <Link href={href} className={cx(className, "hover:bg-[#15154a]")}>
+    <Link href={href} className={cx(className, "transition-colors hover:border-iris")}>
       {body}
     </Link>
   ) : (
@@ -279,24 +345,24 @@ export function PaperCard({
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-hairline px-6 py-10">
-      <p className="text-subheading font-medium text-obsidian">{title}</p>
-      {children && <p className="mt-2 max-w-[36rem] text-body-sm text-slate">{children}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className="rounded-3xl bg-wash px-6 py-12 md:px-10">
+      <p className="serif-title text-[28px] leading-tight text-obsidian">{title}</p>
+      {children && <p className="mt-3 max-w-[36rem] text-body-sm text-slate">{children}</p>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
 export function ErrorNotice({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-md border border-danger/30 bg-[#fef3f2] px-4 py-3 text-caption text-danger">
+    <p role="alert" className="rounded-2xl border border-danger/25 bg-[#fef3f2] px-4 py-3 text-caption text-danger">
       {children}
     </p>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cx("animate-pulse rounded-md bg-wash", className)} />;
+  return <div aria-hidden="true" className={cx("animate-pulse rounded-3xl bg-wash", className)} />;
 }
 
 // --- Formato ---

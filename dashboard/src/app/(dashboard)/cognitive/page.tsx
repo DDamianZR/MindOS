@@ -37,7 +37,7 @@ import type {
 } from "@/lib/types";
 
 const INPUT_CLASS =
-  "h-10 w-full min-w-0 rounded-md border border-hairline bg-paper px-3 text-body-sm text-obsidian placeholder:text-muted";
+  "min-h-12 w-full min-w-0 rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 const QUESTIONS = [
   { id: "fecha", label: "En una fecha", question: "¿Qué pensaba en una fecha sobre un tema?" },
@@ -107,21 +107,23 @@ function QueryError({ message }: { message: string | null }) {
 function ContradictionCard({ pair }: { pair: ContradictionPair }) {
   return (
     <Card as="li">
-      <Badge tone="pensamiento">Contradicción</Badge>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="min-w-0 sm:border-r sm:border-hairline sm:pr-4">
-          <MonoLabel>Una idea</MonoLabel>
-          <p className="mt-2 text-body-sm text-obsidian">{pair.node_a_title}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Badge tone="pensamiento">Contradicción</Badge>
+        {pair.confidence !== null && (
+          <p className="text-caption text-muted tabular-nums">confianza {pair.confidence.toFixed(2)}</p>
+        )}
+      </div>
+      <div className="mt-6 grid grid-cols-2">
+        <div className="min-w-0 pr-4 sm:pr-6">
+          <p className="mono-label text-muted">Dice</p>
+          <p className="mt-2 serif-title text-[22px] leading-snug break-words text-obsidian">{pair.node_a_title}</p>
         </div>
-        <div className="min-w-0">
-          <MonoLabel>La otra</MonoLabel>
-          <p className="mt-2 text-body-sm text-obsidian">{pair.node_b_title}</p>
+        <div className="min-w-0 border-l border-iris pl-4 sm:pl-6">
+          <p className="mono-label text-muted">Pero también dice</p>
+          <p className="mt-2 serif-title text-[22px] leading-snug break-words text-obsidian">{pair.node_b_title}</p>
         </div>
       </div>
-      {pair.rationale && <p className="mt-4 text-caption text-slate">{pair.rationale}</p>}
-      {pair.confidence !== null && (
-        <p className="mt-3 font-mono text-mono-sm text-muted">confianza {pair.confidence.toFixed(2)}</p>
-      )}
+      {pair.rationale && <p className="mt-6 max-w-[46rem] text-body text-slate">{pair.rationale}</p>}
     </Card>
   );
 }
@@ -189,12 +191,12 @@ function PastThinkingWidget({ headingId }: { headingId: string }) {
           <ul className="mt-6 space-y-3">
             {result.items.map((item) => (
               <Card as="li" key={`${item.node_id}-${item.version}`}>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <ObjectTypeBadge objectType={item.object_type} />
-                  <span className="text-body-sm font-medium text-obsidian">{item.title}</span>
+                  <span className="serif-title min-w-0 text-[22px] leading-snug text-obsidian">{item.title}</span>
                 </div>
-                <p className="mt-2 line-clamp-3 text-body-sm text-slate">{item.content}</p>
-                <p className="mt-2 font-mono text-mono-sm text-muted">similitud {item.similarity.toFixed(2)}</p>
+                <p className="mt-3 line-clamp-3 text-body text-slate">{item.content}</p>
+                <p className="mt-3 text-caption text-muted tabular-nums">similitud {item.similarity.toFixed(2)}</p>
               </Card>
             ))}
           </ul>
@@ -255,11 +257,11 @@ function SimilarIdeasWidget({ headingId }: { headingId: string }) {
           <ul className="mt-6 space-y-3">
             {result.items.map((item) => (
               <Card as="li" key={item.node_id}>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <ObjectTypeBadge objectType={item.object_type} />
-                  <span className="text-body-sm font-medium text-obsidian">{item.title}</span>
+                  <span className="serif-title min-w-0 text-[22px] leading-snug text-obsidian">{item.title}</span>
                 </div>
-                <p className="mt-2 font-mono text-mono-sm text-muted">similitud {item.similarity.toFixed(2)}</p>
+                <p className="mt-3 text-caption text-muted tabular-nums">similitud {item.similarity.toFixed(2)}</p>
               </Card>
             ))}
           </ul>
@@ -318,9 +320,9 @@ function DecisionsWidget({ headingId }: { headingId: string }) {
           <ul className="mt-6 space-y-3">
             {result.decisions.map((d) => (
               <Card as="li" key={d.node_id}>
-                <p className="text-body-sm font-medium text-obsidian">{d.title}</p>
-                {d.rationale && <p className="mt-2 text-body-sm text-slate">{d.rationale}</p>}
-                <p className="mt-2 font-mono text-mono-sm text-muted">{new Date(d.created_at).toLocaleString("es")}</p>
+                <p className="serif-title text-[22px] leading-snug text-obsidian">{d.title}</p>
+                {d.rationale && <p className="mt-3 text-body text-slate">{d.rationale}</p>}
+                <p className="mt-3 text-caption text-muted tabular-nums">{new Date(d.created_at).toLocaleString("es")}</p>
               </Card>
             ))}
           </ul>
@@ -378,7 +380,7 @@ function SupportWidget({ headingId }: { headingId: string }) {
             </EmptyState>
           </div>
         ) : (
-          <ul className="mt-6 space-y-2">
+          <ul className="mt-6 space-y-1">
             {result.support.map((ev, i) => (
               <EvidenceTree key={`${ev.node_id}-${i}`} evidence={ev} depth={0} />
             ))}
@@ -470,7 +472,7 @@ function PatternsWidget({ headingId }: { headingId: string }) {
       <QueryStatus loading={isLoading} />
       {!isLoading && result && (
         <div className="mt-6">
-          <p className="text-body-sm text-slate">
+          <p className="text-body text-slate">
             {formatNumber(result.total_nodes)} recuerdos analizados.
             {result.most_common_type ? " El tipo más común es " : " Sin un tipo dominante."}
             {result.most_common_type && <ObjectTypeBadge objectType={result.most_common_type} />}
@@ -534,7 +536,7 @@ function PatternsWidget({ headingId }: { headingId: string }) {
 function ConclusionNote() {
   return (
     <Card>
-      <p className="max-w-[40rem] text-body-sm text-slate">
+      <p className="max-w-[40rem] text-body text-slate">
         Esa respuesta está en Razonamiento. Pega el identificador de un recuerdo y verás la evidencia, paso a paso.
       </p>
       <div className="mt-5">
@@ -568,9 +570,9 @@ function QuestionTabs({ active, onChange }: { active: QuestionId; onChange: (id:
       role="tablist"
       aria-label="Siete preguntas"
       onKeyDown={onKeyDown}
-      className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
-      {QUESTIONS.map((tab) => {
+      {QUESTIONS.map((tab, index) => {
         const selected = tab.id === active;
         return (
           <button
@@ -582,13 +584,10 @@ function QuestionTabs({ active, onChange }: { active: QuestionId; onChange: (id:
             aria-selected={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className="relative min-w-0 rounded-md border border-hairline bg-paper px-4 pt-5 pb-7 text-center text-subheading font-medium wrap-anywhere text-slate hover:text-obsidian aria-selected:border-transparent aria-selected:bg-mint aria-selected:text-obsidian"
+            className="flex min-h-28 min-w-0 flex-col justify-between rounded-3xl bg-wash p-6 text-left text-obsidian aria-selected:bg-obsidian aria-selected:text-paper"
           >
-            {tab.label}
-            <span
-              aria-hidden="true"
-              className={`absolute inset-x-4 bottom-3 border-b-2 ${selected ? "border-periwinkle" : "border-transparent"}`}
-            />
+            <span className="serif-title text-[40px] leading-none tabular-nums">{index + 1}</span>
+            <span className={`mt-6 text-body-sm ${selected ? "text-paper" : "text-slate"}`}>{tab.label}</span>
           </button>
         );
       })}
@@ -656,7 +655,6 @@ export default function CognitivePage() {
         continuation="que tu memoria sabe responder"
         description="Elige una pregunta y consulta lo que ya guardaste."
       />
-      {/* Una columna hasta sm: TabCards fuerza dos columnas de 22 px y "Contradicciones" se sale a 375 px. */}
       <QuestionTabs active={active} onChange={setActive} />
       {QUESTIONS.map((question) => (
         <QuestionPanel
