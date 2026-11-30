@@ -78,8 +78,9 @@ referencia). Tokens en `dashboard/src/app/globals.css`, piezas en `dashboard/src
   (la API key de servicio recibe 403). Hallazgo del diagrama 7.7.
 - [x] **F8-T12** Persistir en Postgres conversaciones, rutinas y estadísticas de uso
   (`AGENTS_STORE=postgres`; detalle en `NOTAS.md`, Fase 9).
-- [ ] **F8-T13** Contar en el costo los tokens de turnos fallidos y las ejecuciones de rutinas
-  (confirmado en vivo: una ejecución real de rutina no suma turnos ni costo en las estadísticas).
+- [x] **F8-T13** Contar en el costo los tokens de turnos fallidos y las ejecuciones de rutinas, y
+  mostrarlo: reparto chat/rutinas en la portada; costo acumulado, estimado mensual y aviso de
+  frecuencia en cada rutina; duración, tokens y costo en cada ejecución.
 - [x] **F8-T15** Seguridad: crear una rutina también exige sesión humana. Por `POST /routines`
   la rutina nace activa, así que con la API key de servicio se podía saltar la activación.
 - [ ] **F8-T14** Decidir qué hacer con los streams `mindos.comms.outbound` y `mindos.memory`, que
