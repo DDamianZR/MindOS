@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Constellation } from "@/components/Constellation";
 import { BrandLogo } from "@/components/TopNav";
@@ -19,17 +19,19 @@ function isLoopback(hostname: string): boolean {
  * Vista previa: la consola publicada (p.ej. en Vercel) apunta a un Gateway en localhost, que
  * solo existe en la máquina de desarrollo. Ahí no se intenta entrar: se explica en vez de fallar.
  */
+function previewSnapshot(): boolean {
+  try {
+    return isLoopback(new URL(GATEWAY_URL).hostname) && !isLoopback(window.location.hostname);
+  } catch {
+    return false;
+  }
+}
+
+// El origen de la página no cambia mientras está abierta: no hay nada a qué suscribirse.
+const subscribeNever = () => () => {};
+
 function usePreviewMode(): boolean {
-  const [preview, setPreview] = useState(false);
-  useEffect(() => {
-    try {
-      const gateway = new URL(GATEWAY_URL);
-      setPreview(isLoopback(gateway.hostname) && !isLoopback(window.location.hostname));
-    } catch {
-      setPreview(false);
-    }
-  }, []);
-  return preview;
+  return useSyncExternalStore(subscribeNever, previewSnapshot, () => false);
 }
 
 const fieldClass =
