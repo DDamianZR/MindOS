@@ -21,7 +21,8 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
     mermaidPromise = import("mermaid")
       .then((mod) => {
         const mermaid = mod.default;
-        const fontFamily = getComputedStyle(document.body).fontFamily;
+        const fontFamily =
+          getComputedStyle(document.body).fontFamily || "Inter, ui-sans-serif, system-ui, sans-serif";
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
@@ -32,19 +33,53 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
           fontFamily,
           themeVariables: {
             fontFamily,
-            fontSize: "14px",
-            primaryColor: "#ffffff",
-            primaryBorderColor: "#000000",
-            primaryTextColor: "#000000",
-            lineColor: "#4d4d4d",
-            secondaryColor: "#c1dff9",
-            tertiaryColor: "#f5f5f5",
-            clusterBkg: "#fafafa",
-            clusterBorder: "#d6d6d6",
-            noteBkgColor: "#fde3f6",
-            noteBorderColor: "#d6d6d6",
+            fontSize: "16px",
+            darkMode: false,
+            useGradient: false,
+            dropShadow: "none",
+            background: "#fafafb",
+            primaryColor: "#8052ff",
+            primaryTextColor: "#ffffff",
+            primaryBorderColor: "#8052ff",
+            secondaryColor: "#ffffff",
+            secondaryTextColor: "#17191c",
+            secondaryBorderColor: "#c9cbd1",
+            tertiaryColor: "#ffffff",
+            tertiaryTextColor: "#17191c",
+            tertiaryBorderColor: "#c9cbd1",
+            lineColor: "#5f636e",
+            textColor: "#17191c",
+            mainBkg: "#ffffff",
+            nodeBkg: "#ffffff",
+            nodeBorder: "#c9cbd1",
+            nodeTextColor: "#17191c",
+            clusterBkg: "#ffffff",
+            clusterBorder: "#c9cbd1",
+            defaultLinkColor: "#5f636e",
+            titleColor: "#17191c",
+            edgeLabelBackground: "#ffffff",
+            arrowheadColor: "#5f636e",
             actorBkg: "#ffffff",
-            actorBorder: "#000000",
+            actorBorder: "#c9cbd1",
+            actorTextColor: "#17191c",
+            actorLineColor: "#5f636e",
+            signalColor: "#5f636e",
+            signalTextColor: "#17191c",
+            noteBkgColor: "#ffffff",
+            noteTextColor: "#17191c",
+            noteBorderColor: "#c9cbd1",
+            activationBorderColor: "#8052ff",
+            activationBkgColor: "#efeaff",
+            labelBoxBkgColor: "#ffffff",
+            labelTextColor: "#17191c",
+            loopTextColor: "#17191c",
+            taskBkgColor: "#ffffff",
+            taskBorderColor: "#c9cbd1",
+            taskTextColor: "#17191c",
+            activeTaskBorderColor: "#8052ff",
+            sectionBkgColor: "#ffffff",
+            altSectionBkgColor: "#fafafb",
+            gridColor: "#c9cbd1",
           },
         });
         return mermaid;
@@ -255,7 +290,7 @@ export function MermaidDiagram({
               tabIndex={0}
               role="region"
               aria-label="Detalle técnico del error"
-              className="mt-2 max-w-full overflow-x-auto rounded-md border border-hairline bg-wash p-3 font-mono text-mono whitespace-pre-wrap break-words text-slate"
+              className="mt-2 max-w-full overflow-x-auto rounded-2xl bg-wash p-4 font-mono text-mono whitespace-pre-wrap break-words text-slate"
             >
               <code>{error}</code>
             </pre>
@@ -274,10 +309,10 @@ export function MermaidDiagram({
             ref={dialogRef}
             aria-labelledby={titleId}
             onClose={() => dialogHostRef.current?.replaceChildren()}
-            className="max-h-[calc(100dvh-2rem)] max-w-[calc(100dvw-2rem)] rounded-md border border-hairline bg-paper p-5 text-left text-obsidian overscroll-contain [&::backdrop]:overflow-hidden [&::backdrop]:bg-obsidian/20 [&::backdrop]:overscroll-contain"
+            className="max-h-[calc(100dvh-2rem)] max-w-[calc(100dvw-2rem)] rounded-3xl border border-hairline bg-paper p-5 text-left text-obsidian shadow-float overscroll-contain [&::backdrop]:overflow-hidden [&::backdrop]:bg-obsidian/20 [&::backdrop]:overscroll-contain"
           >
             <div className="sticky top-0 z-10 mb-4 flex items-start justify-between gap-4 bg-paper py-1">
-              <h2 id={titleId} className="text-subheading font-medium">
+              <h2 id={titleId} className="serif-title text-[26px] leading-tight">
                 A pantalla completa
               </h2>
               <form method="dialog">

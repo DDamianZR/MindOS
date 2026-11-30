@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 
-import { MonoLabel } from "@/components/ui";
+import { MonoLabel, TONE_DOT } from "@/components/ui";
 import type { AssistantSource } from "@/lib/assistant-client";
 
 export interface ToolRun {
@@ -69,9 +69,9 @@ function MemorySource({ source }: { source: AssistantSource }) {
     <li>
       <Link
         href={`/explain?node_id=${source.node_id}`}
-        className="group flex gap-2.5"
+        className="group flex min-h-11 items-start gap-3 py-2"
       >
-        <span aria-hidden="true" className="w-0.5 shrink-0 bg-sky" />
+        <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${TONE_DOT.memoria}`} />
         <span className="min-w-0">
           <span className="block text-caption leading-snug text-obsidian group-hover:underline">{source.title}</span>
           {source.object_type && (
@@ -87,7 +87,7 @@ function WebSource({ source }: { source: AssistantSource }) {
   const url = source.url ?? "";
   const body = (
     <>
-      <span aria-hidden="true" className="w-0.5 shrink-0 bg-hairline" />
+        <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-muted" />
       <span className="min-w-0">
         <span className="block text-caption leading-snug break-words text-obsidian group-hover:underline">
           {source.title}
@@ -100,11 +100,11 @@ function WebSource({ source }: { source: AssistantSource }) {
   return (
     <li>
       {url ? (
-        <a href={url} target="_blank" rel="noreferrer noopener" className="group flex gap-2.5">
+        <a href={url} target="_blank" rel="noreferrer noopener" className="group flex min-h-11 items-start gap-3 py-2">
           {body}
         </a>
       ) : (
-        <div className="flex gap-2.5">{body}</div>
+        <div className="flex min-h-11 items-start gap-3 py-2">{body}</div>
       )}
     </li>
   );
@@ -121,13 +121,13 @@ function CappedList({ items }: { items: ReactNode[] }) {
   const hidden = items.length - VISIBLE_SOURCES;
   return (
     <>
-      <ul className="mt-2 space-y-2.5">{expanded ? items : items.slice(0, VISIBLE_SOURCES)}</ul>
+      <ul className="mt-2 divide-y divide-hairline">{expanded ? items : items.slice(0, VISIBLE_SOURCES)}</ul>
       {hidden > 0 && (
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          className="mt-2 font-mono text-mono-sm text-slate underline underline-offset-2 hover:text-obsidian"
+          className="mt-1 inline-flex min-h-11 items-center text-caption text-slate underline underline-offset-4 tabular-nums hover:text-obsidian"
         >
           {expanded ? "Ver menos" : `Ver ${hidden} más`}
         </button>
@@ -148,21 +148,28 @@ export function Marginalia({ tools, thinking }: { tools: ToolRun[]; thinking: st
   if (finished.length === 0 && !thinking && memory.length === 0 && web.length === 0) return null;
 
   return (
-    <div className="space-y-4 text-caption leading-snug">
+    <div className="space-y-8 text-caption leading-snug">
       {finished.length > 0 && (
-        <ul className="space-y-1 text-muted">
-          {finished.map((tool) => (
-            <li key={tool.id} className={tool.status === "error" ? "text-danger" : undefined}>
-              {DONE_LABELS[tool.name] ?? tool.label}
-              {tool.summary && <span className="block text-caption">{tool.summary}</span>}
-            </li>
-          ))}
-        </ul>
+        <div>
+          <MonoLabel className="text-slate">Qué consultó</MonoLabel>
+          <ul className="mt-3 divide-y divide-hairline">
+            {finished.map((tool) => (
+              <li key={tool.id} className={`py-2.5 ${tool.status === "error" ? "text-danger" : "text-slate"}`}>
+                {DONE_LABELS[tool.name] ?? tool.label}
+                {tool.summary && (
+                  <span className={`mt-0.5 block text-caption ${tool.status === "error" ? "text-danger" : "text-muted"}`}>
+                    {tool.summary}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {memory.length > 0 && (
         <div>
-          <MonoLabel>De tu memoria</MonoLabel>
+          <MonoLabel className="text-slate">De tu memoria</MonoLabel>
           <CappedList
             items={memory.map((source) => (
               <MemorySource key={source.node_id ?? source.title} source={source} />
@@ -173,7 +180,7 @@ export function Marginalia({ tools, thinking }: { tools: ToolRun[]; thinking: st
 
       {web.length > 0 && (
         <div>
-          <MonoLabel>De la web</MonoLabel>
+          <MonoLabel className="text-slate">De la web</MonoLabel>
           <CappedList
             items={web.map((source) => (
               <WebSource key={source.url ?? source.title} source={source} />
@@ -183,9 +190,11 @@ export function Marginalia({ tools, thinking }: { tools: ToolRun[]; thinking: st
       )}
 
       {thinking && (
-        <details className="text-muted">
-          <summary className="cursor-pointer select-none hover:text-obsidian">Cómo lo pensó</summary>
-          <p className="mt-2 whitespace-pre-wrap text-caption leading-relaxed">{thinking}</p>
+        <details className="text-slate">
+          <summary className="min-h-11 cursor-pointer py-2 text-body-sm select-none hover:text-obsidian">
+            Cómo lo pensó
+          </summary>
+          <p className="pb-2 whitespace-pre-wrap text-caption leading-relaxed text-muted">{thinking}</p>
         </details>
       )}
     </div>

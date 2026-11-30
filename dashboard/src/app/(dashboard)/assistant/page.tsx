@@ -101,37 +101,38 @@ function TurnView({ turn, onRetry }: { turn: Turn; onRetry: (() => void) | null 
   const proposedRoutine = turn.tools.some((tool) => tool.name === "create_routine" && tool.status === "ok");
 
   return (
-    <article className="grid gap-x-12 border-t border-hairline pt-7 pb-9 first:border-t-0 first:pt-0 lg:grid-cols-[minmax(0,40rem)_13.5rem]">
-      <h2 className="text-subheading font-medium whitespace-pre-wrap text-obsidian lg:col-start-1">
+    <article className="grid items-start gap-x-12 gap-y-6 border-t border-hairline py-12 first:border-t-0 first:pt-0 lg:grid-cols-[minmax(0,44rem)_minmax(12.5rem,1fr)] lg:py-16">
+      <h2 className="ml-auto w-fit max-w-full rounded-3xl bg-wash px-5 py-3 text-body leading-snug break-words whitespace-pre-wrap text-obsidian lg:col-start-1 lg:max-w-[36rem]">
         {turn.question}
       </h2>
 
-      <div className="mt-3 min-w-0 lg:col-start-1">
+      <div className="min-w-0 lg:col-start-1">
         {turn.answer && (
           <AnswerProse text={turn.answer} sources={sources} isStreaming={turn.status === "streaming" && !status} />
         )}
 
         {proposedRoutine && (
-          <p className="mt-4 flex flex-wrap items-center gap-3">
+          <p className="mt-5 flex flex-wrap items-center gap-3">
             <Badge tone="agente">Rutina propuesta</Badge>
-            <Link href="/routines" className="text-body-sm text-obsidian underline underline-offset-4">
+            <Link href="/routines" className="inline-flex min-h-11 items-center text-body-sm text-obsidian underline underline-offset-4">
               Revisarla en Rutinas
             </Link>
           </p>
         )}
 
         {status && (
-          <p role="status" className={`status-dots text-caption text-muted ${turn.answer ? "mt-3" : ""}`}>
-            {status}
+          <p role="status" className={`flex items-center gap-2.5 text-body-sm text-slate ${turn.answer ? "mt-4" : ""}`}>
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-iris" />
+            <span className="status-dots">{status}</span>
           </p>
         )}
 
         {turn.notice && (
-          <div className="mt-3 space-y-2">
+          <div className="mt-4 space-y-3">
             {turn.status === "error" ? (
               <ErrorNotice>{turn.notice}</ErrorNotice>
             ) : (
-              <p className="text-caption text-muted">{turn.notice}</p>
+              <p className="text-body-sm text-slate">{turn.notice}</p>
             )}
             {onRetry && (
               <Button type="button" variant="ghost" onClick={onRetry}>
@@ -142,8 +143,8 @@ function TurnView({ turn, onRetry }: { turn: Turn; onRetry: (() => void) | null 
         )}
 
         {hasNotes && (
-          <details className="mt-4 text-caption lg:hidden">
-            <summary className="cursor-pointer text-muted select-none">
+          <details className="mt-6 lg:hidden">
+            <summary className="min-h-11 cursor-pointer py-2 text-body-sm text-slate select-none">
               {sources.length > 0
                 ? `Fuentes consultadas (${sources.length})`
                 : "Qué consultó"}
@@ -156,7 +157,7 @@ function TurnView({ turn, onRetry }: { turn: Turn; onRetry: (() => void) | null 
       </div>
 
       {hasNotes && (
-        <aside aria-label="Fuentes de esta respuesta" className="hidden lg:col-start-2 lg:row-start-2 lg:mt-3 lg:block">
+        <aside aria-label="Fuentes de esta respuesta" className="hidden lg:col-start-2 lg:row-start-2 lg:block">
           <Marginalia tools={turn.tools} thinking={turn.thinking} />
         </aside>
       )}
@@ -320,9 +321,9 @@ export default function AssistantPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[62rem] px-5 pt-6 md:px-10 md:pt-8">
+        <div className="mx-auto w-full max-w-[62rem] px-5 pt-8 md:px-10 md:pt-12">
           {!isEmpty && (
-            <div className="mb-8 flex justify-end">
+            <div className="mb-10 flex justify-end">
               <h1 className="sr-only">Asistente</h1>
               <Button type="button" variant="ghost" onClick={startNewConversation} disabled={isStreaming}>
                 <NewConversationIcon />
@@ -332,7 +333,7 @@ export default function AssistantPage() {
           )}
 
           {isEmpty ? (
-            <section className="max-w-[40rem] pt-8 pb-10 md:pt-16">
+            <section className="max-w-[44rem] pt-6 pb-16 md:pt-12">
               <PageHeader
                 title="¿Qué quieres recordar?"
                 description="Pregunta por algo que guardaste, pide conectar ideas que quedaron sueltas o dicta una nota. Cada respuesta muestra al margen de qué parte de tu memoria salió."
@@ -341,13 +342,13 @@ export default function AssistantPage() {
               <p id="starters-label" className="mt-12 mb-2 text-caption text-muted">
                 Empieza una frase y termínala con tu tema
               </p>
-              <ul aria-labelledby="starters-label" className="border-y border-hairline">
+              <ul aria-labelledby="starters-label" className="divide-y divide-hairline border-y border-hairline">
                 {STARTERS.map((starter) => (
-                  <li key={starter} className="border-t border-hairline first:border-t-0">
+                  <li key={starter}>
                     <button
                       type="button"
                       onClick={() => fillStarter(starter)}
-                      className="w-full py-3 text-left text-subheading text-slate hover:text-obsidian"
+                      className="flex min-h-11 w-full items-center py-3 text-left text-body text-slate hover:text-obsidian"
                     >
                       {starter.trimEnd()}
                       <span className="text-muted">{starter.trimEnd().endsWith(":") ? " …" : "…"}</span>
@@ -374,8 +375,8 @@ export default function AssistantPage() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[62rem] px-5 pt-2 pb-4 md:px-10 md:pb-5">
-        <div className="max-w-[40rem]">
+      <div className="mx-auto w-full max-w-[62rem] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-10 md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-[44rem]">
           {statusError && (
             <div className="mb-3">
               <ErrorNotice>{statusError}</ErrorNotice>

@@ -4,12 +4,26 @@ import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { NodeDetailPanel } from "@/components/NodeDetailPanel";
+import { objectTypeCategory } from "@/components/ObjectTypeBadge";
 import { Badge, Button, EmptyState, ErrorNotice, MonoLabel, PageHeader, Skeleton } from "@/components/ui";
 import { ApiError, getNodeHistory, getNodeNeighbors } from "@/lib/api-client";
-import { OBJECT_FAMILY_HEX, objectTypeColor, relationLabel } from "@/lib/object-type-style";
+import { relationLabel } from "@/lib/object-type-style";
 
 const FIELD =
-  "h-10 w-full rounded-md border border-hairline bg-paper px-3 text-body-sm text-obsidian placeholder:text-muted focus:border-obsidian";
+  "min-h-12 w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
+
+// Cytoscape pinta en canvas y no lee los tokens: el relleno es el color saturado de la categoría.
+const CATEGORY_COLOR = {
+  memoria: "#8052ff",
+  pensamiento: "#ffb829",
+  agente: "#f08a5d",
+  actividad: "#15846e",
+} as const;
+
+function nodeColor(objectType: string | null): string {
+  const tone = objectTypeCategory(objectType);
+  return tone ? CATEGORY_COLOR[tone] : "#6b6f7a";
+}
 
 async function buildElements(seedNodeId: string, depth: number): Promise<ElementDefinition[]> {
   const neighbors = await getNodeNeighbors(seedNodeId, depth);
@@ -36,7 +50,7 @@ async function buildElements(seedNodeId: string, depth: number): Promise<Element
     data: {
       id: n.id,
       label: n.title.length > 24 ? `${n.title.slice(0, 24)}…` : n.title,
-      color: objectTypeColor(n.objectType),
+      color: nodeColor(n.objectType),
     },
   }));
 
@@ -86,16 +100,16 @@ export default function GraphPage() {
               selector: "node",
               style: {
                 "background-color": "data(color)",
-                "border-width": 1,
-                "border-color": OBJECT_FAMILY_HEX.border,
-                "border-style": "solid",
+                "border-width": 0,
+                "outline-width": 0,
                 label: "data(label)",
-                color: OBJECT_FAMILY_HEX.text,
+                color: "#17191c",
                 "font-family": fontFamily,
-                "font-size": 13,
-                "font-weight": 500,
+                "font-size": 11,
+                "font-weight": 400,
                 "text-valign": "bottom",
                 "text-margin-y": 6,
+                "text-outline-width": 0,
                 "overlay-opacity": 0,
                 width: 32,
                 height: 32,
@@ -104,8 +118,11 @@ export default function GraphPage() {
             {
               selector: "node:selected",
               style: {
-                "border-width": 3,
-                "border-color": OBJECT_FAMILY_HEX.selectedBorder,
+                "outline-width": 2,
+                "outline-style": "solid",
+                "outline-color": "#8052ff",
+                "outline-opacity": 1,
+                "outline-offset": 3,
                 "overlay-opacity": 0,
               },
             },
@@ -113,14 +130,16 @@ export default function GraphPage() {
               selector: "edge",
               style: {
                 width: 1,
-                "line-color": OBJECT_FAMILY_HEX.edge,
-                "target-arrow-color": OBJECT_FAMILY_HEX.edge,
+                "line-color": "#c9cbd1",
+                "target-arrow-color": "#c9cbd1",
                 "target-arrow-shape": "triangle",
                 "curve-style": "bezier",
                 label: "data(label)",
                 "font-family": fontFamily,
-                "font-size": 10,
-                color: OBJECT_FAMILY_HEX.edge,
+                "font-size": 11,
+                "font-weight": 400,
+                color: "#17191c",
+                "text-outline-width": 0,
                 "text-rotation": "autorotate",
               },
             },
@@ -218,7 +237,7 @@ export default function GraphPage() {
             ))}
           </select>
         </div>
-        <Button type="submit" disabled={isLoading} className="h-10 w-full sm:w-auto">
+        <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
           {isLoading ? "Cargando…" : "Explorar"}
         </Button>
       </form>
@@ -227,8 +246,12 @@ export default function GraphPage() {
         <MonoLabel className="text-muted">Familias</MonoLabel>
         <Badge tone="memoria">Memoria</Badge>
         <Badge tone="pensamiento">Pensamiento</Badge>
+        <Badge tone="agente">Agente</Badge>
+        <Badge tone="actividad">Actividad</Badge>
       </div>
-      <p className="mt-3 text-caption text-slate">El color del nodo dice si es memoria o pensamiento.</p>
+      <p className="mt-3 text-caption text-slate">
+        El color del nodo dice si es memoria, pensamiento, agente o actividad.
+      </p>
 
       {error && (
         <div className="mt-6">
@@ -259,7 +282,7 @@ export default function GraphPage() {
             </p>
             <div
               ref={containerRef}
-              className="absolute inset-0 rounded-md border border-hairline bg-paper"
+              className="absolute inset-0 overflow-hidden rounded-3xl border border-hairline bg-fog"
             />
             {isLoading && (
               <div className="absolute inset-0 p-4">

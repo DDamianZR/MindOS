@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { enqueueCapture, flushQueuedCaptures, listQueuedCaptures } from "@/lib/offline-queue";
 
 const FIELD =
-  "w-full rounded-md border border-hairline bg-paper px-3 py-2 text-body-sm text-obsidian placeholder:text-muted focus:border-obsidian";
+  "w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -143,9 +143,12 @@ function CaptureForm() {
     undefined;
 
   return (
-    <div className="max-w-[40rem]">
+    <div>
       {pendingCount > 0 && (
-        <div className="mb-6 flex flex-col items-start gap-3 rounded-md bg-mint px-4 py-3 sm:flex-row sm:items-center sm:justify-between" role="status">
+        <div
+          className="mb-8 flex flex-col items-start gap-3 rounded-2xl bg-wash px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          role="status"
+        >
           <p className="text-body-sm text-obsidian">{pendingCount} captura(s) esperando conexión para sincronizar.</p>
           <Button type="button" variant="ghost" onClick={syncPending}>
             Reintentar ahora
@@ -153,7 +156,7 @@ function CaptureForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-8">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={textId} className="text-body-sm font-medium text-obsidian">
             Nota
@@ -164,8 +167,8 @@ function CaptureForm() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Una idea, una cita, algo que no quieres olvidar"
-            rows={5}
-            className={FIELD}
+            rows={8}
+            className={`${FIELD} min-h-[200px]`}
           />
         </div>
 
@@ -184,7 +187,7 @@ function CaptureForm() {
               setFile(e.target.files?.[0] ?? null);
               setIsSharedFile(false);
             }}
-            className="block w-full max-w-full text-body-sm text-slate file:mr-3 file:h-10 file:rounded-md file:border-0 file:bg-obsidian file:px-4 file:font-mono file:text-mono file:font-medium file:uppercase file:text-paper"
+            className="block w-full max-w-full text-body-sm text-slate file:mr-3 file:inline-flex file:min-h-11 file:items-center file:rounded-full file:border file:border-hairline-strong file:bg-paper file:px-5 file:text-[15px] file:font-medium file:text-obsidian"
           />
           {/* Un archivo recibido por share_target (F4-T3) no puede reflejarse en el <input>
               nativo -- los navegadores no permiten asignarle .files por script -- así que sin
@@ -203,14 +206,14 @@ function CaptureForm() {
 
         {error && <ErrorNotice>{error} Revisa la conexión y vuelve a intentarlo.</ErrorNotice>}
         {success && (
-          <p role="status" className="rounded-md bg-mint px-4 py-3 text-body-sm text-obsidian">
+          <p role="status" className="text-body-sm text-success">
             {success}
           </p>
         )}
 
         <div>
-          <Button type="submit" disabled={isSubmitting || (!text.trim() && !file)} className="h-10">
-            {isSubmitting ? "Enviando…" : "Capturar"}
+          <Button type="submit" disabled={isSubmitting || (!text.trim() && !file)}>
+            {isSubmitting ? "Guardando…" : "Guardar"}
           </Button>
         </div>
       </form>
@@ -220,7 +223,7 @@ function CaptureForm() {
 
 export default function CapturePage() {
   return (
-    <div>
+    <div className="mx-auto w-full max-w-[40rem]">
       <PageHeader
         title="Capturar"
         continuation="una idea, un archivo, una nota de voz"
@@ -228,12 +231,13 @@ export default function CapturePage() {
       />
       <Suspense
         fallback={
-          <div className="relative max-w-[40rem] space-y-3" aria-busy="true">
+          <div className="relative space-y-8" aria-busy="true">
             <p className="pointer-events-none absolute m-[-1px] h-px w-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]">
               Cargando el formulario
             </p>
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-10 w-40" />
+            <Skeleton className="h-[200px] w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-10 w-32" />
           </div>
         }
       >

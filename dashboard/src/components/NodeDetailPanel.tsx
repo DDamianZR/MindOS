@@ -72,136 +72,144 @@ export function NodeDetailPanel({ nodeId, onClose, onNavigate }: Props) {
   return (
     <aside
       aria-label="Detalle de la nota"
-      className="flex w-full min-w-0 shrink-0 flex-col overflow-y-auto border-l border-hairline bg-paper p-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:w-96 lg:self-start"
+      className="w-full min-w-0 shrink-0 lg:sticky lg:top-6 lg:w-96 lg:self-start"
     >
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="break-all font-mono text-mono-sm text-muted">{nodeId}</p>
-          {latest && (
-            <p className="mt-2 break-words text-subheading font-medium text-obsidian">{latest.title}</p>
-          )}
+      <Card className="lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+        <div className="mb-6 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {latest && (
+              <p className="break-words serif-title text-[22px] leading-snug text-obsidian">{latest.title}</p>
+            )}
+            <p className={`break-all font-mono text-mono-sm text-muted ${latest ? "mt-2" : ""}`}>{nodeId}</p>
+          </div>
+          <Button type="button" variant="ghost" onClick={onClose} className="shrink-0">
+            Cerrar
+          </Button>
         </div>
-        <Button type="button" variant="ghost" onClick={onClose} className="shrink-0">
-          Cerrar
-        </Button>
-      </div>
 
-      {error && (
-        <div className="mb-6">
-          <ErrorNotice>{error} Revisa la conexión y vuelve a intentarlo.</ErrorNotice>
+        {error && (
+          <div className="mb-6">
+            <ErrorNotice>{error} Revisa la conexión y vuelve a intentarlo.</ErrorNotice>
+          </div>
+        )}
+
+        {isLoading && (
+          <div className="mb-6 space-y-3" aria-busy="true">
+            <Skeleton className="h-7 w-3/4" />
+            <Skeleton className="h-6 w-24" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+        )}
+
+        {history && (
+          <div className="mb-6">
+            <ObjectTypeBadge objectType={history.object_type} />
+          </div>
+        )}
+
+        <div className="mb-12">
+          <ButtonLink href={`/explain?node_id=${nodeId}`} variant="ghost">
+            Ver cómo llegué a esto
+          </ButtonLink>
         </div>
-      )}
 
-      {isLoading && (
-        <div className="mb-6 space-y-3" aria-busy="true">
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      )}
+        {history && (
+          <section className="mb-16">
+            <SectionTitle aside={`${history.versions.length}`}>Versiones</SectionTitle>
+            {history.versions.length === 0 ? (
+              <EmptyState title="Esta nota no tiene versiones.">Prueba con otro identificador.</EmptyState>
+            ) : (
+              <ul className="divide-y divide-hairline">
+                {[...history.versions].reverse().map((v) => (
+                  <li key={v.version} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="min-w-0 break-words text-body-sm font-medium text-obsidian">
+                        v{v.version} · {v.title}
+                      </p>
+                      <p className="text-caption text-muted">{new Date(v.created_at).toLocaleString()}</p>
+                    </div>
+                    <p className="mt-2 line-clamp-2 break-words text-body-sm text-slate">{v.content}</p>
+                    <p className="mt-3 text-caption text-muted tabular-nums">
+                      autor {v.author} · confianza {v.confidence.toFixed(2)} · importancia {v.importance.toFixed(2)} ·{" "}
+                      {statusLabel(v.status)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
-      {history && (
-        <div className="mb-5">
-          <ObjectTypeBadge objectType={history.object_type} />
-        </div>
-      )}
-
-      <div className="mb-8">
-        <ButtonLink href={`/explain?node_id=${nodeId}`} variant="ghost">
-          Ver cómo llegué a esto
-        </ButtonLink>
-      </div>
-
-      {history && (
-        <section className="mb-10">
-          <SectionTitle aside={`${history.versions.length}`}>Versiones</SectionTitle>
-          {history.versions.length === 0 ? (
-            <EmptyState title="Esta nota no tiene versiones.">
-              Prueba con otro identificador.
-            </EmptyState>
-          ) : (
-            <ul className="space-y-3">
-              {[...history.versions].reverse().map((v) => (
-                <Card as="li" key={v.version}>
+        {provenance && (
+          <section className="mb-16">
+            <SectionTitle>Procedencia</SectionTitle>
+            <ul className="divide-y divide-hairline">
+              {provenance.chain.map((p) => (
+                <li key={p.version} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="min-w-0 break-words text-body-sm font-medium text-obsidian">
-                      v{v.version} · {v.title}
+                      v{p.version} · {p.author}
                     </p>
-                    <p className="font-mono text-mono-sm text-muted">{new Date(v.created_at).toLocaleString()}</p>
+                    <p className="text-caption text-muted">{new Date(p.created_at).toLocaleString()}</p>
                   </div>
-                  <p className="mt-2 line-clamp-2 break-words text-body-sm text-slate">{v.content}</p>
-                  <p className="mt-3 break-words font-mono text-mono-sm text-muted">
-                    autor {v.author} · confianza {v.confidence.toFixed(2)} · importancia {v.importance.toFixed(2)} ·{" "}
-                    {statusLabel(v.status)}
-                  </p>
-                </Card>
+                  {p.source ? (
+                    <p className="mt-2 break-words text-caption text-muted">
+                      origen {p.source.kind}
+                      {p.source.uri ? (
+                        <>
+                          {" · "}
+                          <span className="break-all font-mono text-mono-sm">{p.source.uri}</span>
+                        </>
+                      ) : (
+                        ""
+                      )}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-caption text-muted">sin origen registrado</p>
+                  )}
+                </li>
               ))}
             </ul>
-          )}
-        </section>
-      )}
+          </section>
+        )}
 
-      {provenance && (
-        <section className="mb-10">
-          <SectionTitle>Procedencia</SectionTitle>
-          <ul className="space-y-3">
-            {provenance.chain.map((p) => (
-              <Card as="li" key={p.version}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-body-sm font-medium text-obsidian">
-                    v{p.version} · {p.author}
-                  </p>
-                  <p className="font-mono text-mono-sm text-muted">{new Date(p.created_at).toLocaleString()}</p>
-                </div>
-                {p.source ? (
-                  <p className="mt-2 break-all font-mono text-mono-sm text-muted">
-                    origen {p.source.kind}
-                    {p.source.uri ? ` · ${p.source.uri}` : ""}
-                  </p>
-                ) : (
-                  <p className="mt-2 font-mono text-mono-sm text-muted">sin origen registrado</p>
-                )}
-              </Card>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {directNeighbors && (
-        <section>
-          <SectionTitle aside={`${directNeighbors.length}`}>Conexiones</SectionTitle>
-          {directNeighbors.length === 0 ? (
-            <EmptyState title="Sin conexiones">Esta nota no enlaza con otras.</EmptyState>
-          ) : (
-            <ul className="space-y-3">
-              {directNeighbors.map((edge, i) => {
-                const isOutgoing = edge.source_id === nodeId;
-                const otherId = isOutgoing ? edge.target_id : edge.source_id;
-                return (
-                  <li
-                    key={`${edge.source_id}-${edge.target_id}-${edge.relation_type}-${i}`}
-                    className="flex flex-wrap items-baseline gap-x-2 gap-y-1"
-                  >
-                    <span className="font-mono text-mono-sm text-muted">{isOutgoing ? "→" : "←"}</span>
-                    <span className="text-body-sm text-slate">{relationLabel(edge.relation_type)}</span>
-                    {onNavigate ? (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(otherId)}
-                        className="break-all text-left font-mono text-mono-sm text-obsidian underline decoration-periwinkle decoration-2 underline-offset-2"
-                      >
-                        {otherId}
-                      </button>
-                    ) : (
-                      <span className="break-all font-mono text-mono-sm text-muted">{otherId}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      )}
+        {directNeighbors && (
+          <section>
+            <SectionTitle aside={`${directNeighbors.length}`}>Conexiones</SectionTitle>
+            {directNeighbors.length === 0 ? (
+              <EmptyState title="Sin conexiones">Esta nota no enlaza con otras.</EmptyState>
+            ) : (
+              <ul className="divide-y divide-hairline">
+                {directNeighbors.map((edge, i) => {
+                  const isOutgoing = edge.source_id === nodeId;
+                  const otherId = isOutgoing ? edge.target_id : edge.source_id;
+                  return (
+                    <li
+                      key={`${edge.source_id}-${edge.target_id}-${edge.relation_type}-${i}`}
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2 first:pt-0 last:pb-0"
+                    >
+                      <span className="text-caption text-muted">{isOutgoing ? "→" : "←"}</span>
+                      <span className="text-body-sm text-slate">{relationLabel(edge.relation_type)}</span>
+                      {onNavigate ? (
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(otherId)}
+                          className="min-h-11 break-all py-2 text-left font-mono text-mono-sm text-obsidian underline decoration-iris decoration-2 underline-offset-2"
+                        >
+                          {otherId}
+                        </button>
+                      ) : (
+                        <span className="break-all font-mono text-mono-sm text-muted">{otherId}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
+      </Card>
     </aside>
   );
 }

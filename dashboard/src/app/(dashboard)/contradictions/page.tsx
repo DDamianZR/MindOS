@@ -8,7 +8,6 @@ import {
   Card,
   EmptyState,
   ErrorNotice,
-  MonoLabel,
   PageHeader,
   SectionTitle,
   Skeleton,
@@ -18,7 +17,7 @@ import { ApiError, contradictionsByTopic, scanContradictions } from "@/lib/api-c
 import type { ContradictionPair, ContradictionScanResponse, ContradictionsResponse } from "@/lib/types";
 
 const INPUT_CLASS =
-  "h-10 w-full min-w-0 rounded-md border border-hairline bg-paper px-3 text-body-sm text-obsidian placeholder:text-muted";
+  "min-h-12 w-full min-w-0 rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
 
 function describeError(err: unknown, fallback: string): string {
   if (err instanceof ApiError && err.detail) return `${err.detail} ${fallback}`;
@@ -28,21 +27,23 @@ function describeError(err: unknown, fallback: string): string {
 function ContradictionCard({ pair }: { pair: ContradictionPair }) {
   return (
     <Card as="li">
-      <Badge tone="pensamiento">Contradicción</Badge>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="min-w-0 sm:border-r sm:border-hairline sm:pr-4">
-          <MonoLabel>Una idea</MonoLabel>
-          <p className="mt-2 text-body-sm text-obsidian">{pair.node_a_title}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Badge tone="pensamiento">Contradicción</Badge>
+        {pair.confidence !== null && (
+          <p className="text-caption text-muted tabular-nums">confianza {pair.confidence.toFixed(2)}</p>
+        )}
+      </div>
+      <div className="mt-6 grid grid-cols-2">
+        <div className="min-w-0 pr-4 sm:pr-6">
+          <p className="mono-label text-muted">Dice</p>
+          <p className="mt-2 serif-title text-[22px] leading-snug break-words text-obsidian">{pair.node_a_title}</p>
         </div>
-        <div className="min-w-0">
-          <MonoLabel>La otra</MonoLabel>
-          <p className="mt-2 text-body-sm text-obsidian">{pair.node_b_title}</p>
+        <div className="min-w-0 border-l border-iris pl-4 sm:pl-6">
+          <p className="mono-label text-muted">Pero también dice</p>
+          <p className="mt-2 serif-title text-[22px] leading-snug break-words text-obsidian">{pair.node_b_title}</p>
         </div>
       </div>
-      {pair.rationale && <p className="mt-4 text-caption text-slate">{pair.rationale}</p>}
-      {pair.confidence !== null && (
-        <p className="mt-3 font-mono text-mono-sm text-muted">confianza {pair.confidence.toFixed(2)}</p>
-      )}
+      {pair.rationale && <p className="mt-6 max-w-[46rem] text-body text-slate">{pair.rationale}</p>}
     </Card>
   );
 }
@@ -121,7 +122,7 @@ export default function ContradictionsPage() {
         )}
       </Card>
 
-      <section className="mt-16">
+      <section className="mt-16 md:mt-24">
         <SectionTitle>Buscar por tema</SectionTitle>
         <form
           onSubmit={handleSearch}
