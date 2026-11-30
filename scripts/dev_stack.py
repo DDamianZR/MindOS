@@ -4,6 +4,7 @@ Stack local de desarrollo de MindOS, sin Docker (Fase 7).
     python scripts/dev_stack.py            # memory + agents + gateway
     python scripts/dev_stack.py agents     # un solo servicio (lo usa .claude/launch.json)
     python scripts/dev_stack.py seed       # carga notas de ejemplo en la memoria en marcha
+    python scripts/demo_escom.py           # o la memoria de demo completa (docs/demo/guia-demo.md)
 
 Todo corre en memoria (sin Postgres ni Redis) y con embeddings simulados, así que arranca en
 segundos y no deja nada en disco. Sirve para trabajar la interfaz y los agentes; la verificación
@@ -52,7 +53,10 @@ def service_env(service: str) -> dict[str, str]:
     if service == "memory":
         env.update({
             "DATABASE_TYPE": "in_memory", "STORAGE_TYPE": "in_memory",
-            "EMBEDDING_PROVIDER": "mock", "LLM_PROVIDER": "mock",
+            # Léxicos y no `mock`: con el mock la búsqueda devuelve notas al azar. Con Ollama en
+            # marcha se puede pasar EMBEDDING_PROVIDER=ollama para embeddings reales.
+            "EMBEDDING_PROVIDER": os.environ.get("EMBEDDING_PROVIDER", "lexical"),
+            "LLM_PROVIDER": "mock",
             "OCR_PROVIDER": "mock", "STT_PROVIDER": "mock",
         })
     elif service == "gateway":
