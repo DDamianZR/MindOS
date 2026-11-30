@@ -236,6 +236,7 @@ async def _execute_due_routines() -> None:
         return
     runner = RoutineRunner(
         store, get_conversation_store(), get_personal_agent(get_assistant_http_client()),
+        usage=get_usage_recorder(),
     )
     for routine in due:
         try:

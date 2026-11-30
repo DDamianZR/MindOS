@@ -10,7 +10,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from agents.src.application.ports.usage_recorder import (
+    CostBreakdown,
     DayCount,
+    RoutineCost,
+    RunCost,
     ToolCount,
     UsageRecorderPort,
     UsageSnapshot,
@@ -112,6 +115,44 @@ class _Turn:
     tools: tuple[str, ...]
     usage: UsageTotals
     at: datetime
+    routine_id: str | None = None
+    run_id: str | None = None
+
+
+def _group_turns(
+    turns: Iterable[_Turn], key_of: Callable[[_Turn], str | None],
+) -> dict[str, list[_Turn]]:
+    grouped: dict[str, list[_Turn]] = {}
+    for turn in turns:
+        key = key_of(turn)
+        if key is None:
+            continue
+        grouped.setdefault(key, []).append(turn)
+    return grouped
+
+
+def _routine_cost(model: str, routine_id: str, turns: Iterable[_Turn]) -> RoutineCost:
+    items = list(turns)
+    usage = _sum_usage(items)
+    return RoutineCost(
+        routine_id=routine_id,
+        runs=len(items),
+        cost_usd=_estimated_cost_usd(model, usage),
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+    )
+
+
+def _run_cost(model: str, run_id: str, turns: Iterable[_Turn]) -> RunCost:
+    items = list(turns)
+    usage = _sum_usage(items)
+    return RunCost(
+        run_id=run_id,
+        cost_usd=_estimated_cost_usd(model, usage),
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        duration_seconds=sum(turn.duration_seconds for turn in items),
+    )
 
 
 class InMemoryUsageRecorder(UsageRecorderPort):
@@ -131,6 +172,8 @@ class InMemoryUsageRecorder(UsageRecorderPort):
         tools: list[str],
         usage: dict[str, int] | None = None,
         at: datetime | None = None,
+        routine_id: str | None = None,
+        run_id: str | None = None,
     ) -> None:
         self._turns.append(_Turn(
             conversation_id=conversation_id,
@@ -139,10 +182,15 @@ class InMemoryUsageRecorder(UsageRecorderPort):
             tools=tuple(tools),
             usage=_normalize_usage(usage),
             at=_as_utc(at or self._clock()),
+            routine_id=routine_id,
+            run_id=run_id,
         ))
 
     async def snapshot(self, model: str) -> UsageSnapshot:
         turns = self._turns
+        chat_turns = [turn for turn in turns if turn.routine_id is None]
+        routine_only = [turn for turn in turns if turn.routine_id is not None]
+        failed = [turn for turn in turns if not turn.ok]
         usage = _sum_usage(turns)
         avg = (
             sum(turn.duration_seconds for turn in turns) / len(turns)
@@ -150,16 +198,36 @@ class InMemoryUsageRecorder(UsageRecorderPort):
         )
         return UsageSnapshot(
             since=self._since,
-            conversations=len({turn.conversation_id for turn in turns}),
+            conversations=len({turn.conversation_id for turn in chat_turns}),
             turns=len(turns),
-            failed_turns=sum(1 for turn in turns if not turn.ok),
+            routine_turns=len(routine_only),
+            failed_turns=len(failed),
             tool_calls=_count_tools(turns),
             usage=usage,
             cache_hit_ratio=_cache_hit_ratio(usage),
             estimated_cost_usd=_estimated_cost_usd(model, usage),
+            cost_breakdown=CostBreakdown(
+                chat_usd=_estimated_cost_usd(model, _sum_usage(chat_turns)),
+                routines_usd=_estimated_cost_usd(model, _sum_usage(routine_only)),
+                failed_usd=_estimated_cost_usd(model, _sum_usage(failed)),
+            ),
             avg_turn_seconds=avg,
             turns_by_day=_turns_by_day(turns, self._clock()),
         )
+
+    async def routine_costs(self, model: str) -> dict[str, RoutineCost]:
+        grouped = _group_turns(self._turns, lambda turn: turn.routine_id)
+        return {
+            routine_id: _routine_cost(model, routine_id, items)
+            for routine_id, items in grouped.items()
+        }
+
+    async def run_costs(self, model: str, routine_id: str) -> dict[str, RunCost]:
+        grouped = _group_turns(
+            self._turns,
+            lambda turn: turn.run_id if turn.routine_id == routine_id else None,
+        )
+        return {run_id: _run_cost(model, run_id, items) for run_id, items in grouped.items()}
 
 
 _recorder: InMemoryUsageRecorder | None = None

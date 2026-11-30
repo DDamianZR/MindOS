@@ -128,7 +128,15 @@ async def test_recorder_prices_a_real_sonnet_usage_by_hand(make_usage_recorder):
         6,
     )
     assert snap.estimated_cost_usd == hand == from_settings
-    assert (await recorder.snapshot("demo")).estimated_cost_usd == 0.0
+    assert snap.routine_turns == 0
+    assert snap.cost_breakdown.chat_usd == snap.estimated_cost_usd
+    assert snap.cost_breakdown.routines_usd == 0.0
+    assert snap.cost_breakdown.failed_usd == 0.0
+    demo = await recorder.snapshot("demo")
+    assert demo.estimated_cost_usd == 0.0
+    assert demo.cost_breakdown.chat_usd == 0.0
+    assert demo.cost_breakdown.routines_usd == 0.0
+    assert demo.cost_breakdown.failed_usd == 0.0
     assert (await recorder.snapshot("modelo-sin-tarifa")).estimated_cost_usd == 0.0
 
 
@@ -176,7 +184,13 @@ async def test_without_turns_cache_ratio_is_null_and_cost_is_zero(make_usage_rec
     assert snap.since == "2026-11-24T15:00:00+00:00"
     assert snap.conversations == 0
     assert snap.turns == 0
+    assert snap.routine_turns == 0
     assert snap.failed_turns == 0
+    assert snap.cost_breakdown.chat_usd == 0.0
+    assert snap.cost_breakdown.routines_usd == 0.0
+    assert snap.cost_breakdown.failed_usd == 0.0
+    assert await recorder.routine_costs("claude-sonnet-5-5") == {}
+    assert await recorder.run_costs("claude-sonnet-5-5", "cualquiera") == {}
     assert snap.tool_calls == []
     assert snap.usage == UsageTotals()
     assert snap.cache_hit_ratio is None
@@ -229,3 +243,139 @@ async def test_turns_remain_when_a_new_recorder_opens_the_same_database():
     assert snap.since != morning.isoformat()
     assert again == snap
     assert again.since != evening.isoformat()
+
+
+def _usd(model: str, usage: dict[str, int]) -> float:
+    rates = settings.ASSISTANT_PRICING[model]
+    total = (
+        usage.get("input_tokens", 0) * rates["input"]
+        + usage.get("output_tokens", 0) * rates["output"]
+        + usage.get("cache_read_input_tokens", 0) * rates["cache_read"]
+        + usage.get("cache_creation_input_tokens", 0) * rates["cache_write"]
+    )
+    return round(total / 1_000_000, 6)
+
+
+async def test_chat_and_routines_are_priced_apart_and_a_run_sums_its_turns(make_usage_recorder):
+    """Dos rutinas, una ejecución con dos turnos y otra fallida; el chat no se mezcla."""
+    model = "claude-sonnet-5-5"
+    recorder = await make_usage_recorder()
+    await recorder.record_turn(
+        "chat-1",
+        ok=True,
+        duration_seconds=1,
+        tools=["search_memory"],
+        usage={"input_tokens": 1000, "output_tokens": 100, "cache_read_input_tokens": 5000},
+    )
+    await recorder.record_turn(
+        "chat-2",
+        ok=False,
+        duration_seconds=1,
+        tools=[],
+        usage={"input_tokens": 500, "output_tokens": 50},
+    )
+    await recorder.record_turn(
+        "conv-a",
+        ok=True,
+        duration_seconds=1,
+        tools=["save_memory"],
+        usage={"input_tokens": 2000, "output_tokens": 40, "cache_creation_input_tokens": 2000},
+        routine_id="rot-a",
+        run_id="run-a1",
+    )
+    await recorder.record_turn(
+        "conv-a",
+        ok=True,
+        duration_seconds=1,
+        tools=[],
+        usage={"input_tokens": 100, "output_tokens": 10},
+        routine_id="rot-a",
+        run_id="run-a1",
+    )
+    await recorder.record_turn(
+        "conv-a2",
+        ok=False,
+        duration_seconds=1,
+        tools=[],
+        usage={"input_tokens": 400, "output_tokens": 20},
+        routine_id="rot-a",
+        run_id="run-a2",
+    )
+    await recorder.record_turn(
+        "conv-b",
+        ok=True,
+        duration_seconds=1,
+        tools=[],
+        usage={"input_tokens": 300, "output_tokens": 30, "cache_read_input_tokens": 10000},
+        routine_id="rot-b",
+        run_id="run-b1",
+    )
+
+    snap = await recorder.snapshot(model)
+
+    assert snap.conversations == 2
+    assert snap.turns == 6
+    assert snap.routine_turns == 4
+    assert snap.failed_turns == 2
+    assert snap.usage.input_tokens == 4300
+    assert snap.usage.output_tokens == 250
+    assert snap.usage.cache_read_input_tokens == 15000
+    assert snap.usage.cache_creation_input_tokens == 2000
+    chat = _usd(model, {
+        "input_tokens": 1500, "output_tokens": 150, "cache_read_input_tokens": 5000,
+    })
+    routines = _usd(model, {
+        "input_tokens": 2800,
+        "output_tokens": 100,
+        "cache_read_input_tokens": 10000,
+        "cache_creation_input_tokens": 2000,
+    })
+    failed = _usd(model, {"input_tokens": 900, "output_tokens": 70})
+    assert snap.cost_breakdown.chat_usd == chat
+    assert snap.cost_breakdown.routines_usd == routines
+    assert snap.cost_breakdown.failed_usd == failed
+    assert snap.cost_breakdown.chat_usd + snap.cost_breakdown.routines_usd == pytest.approx(
+        snap.estimated_cost_usd, abs=1e-6,
+    )
+    assert [(item.key, item.count) for item in snap.tool_calls] == [
+        ("save_memory", 1),
+        ("search_memory", 1),
+    ]
+
+    by_routine = await recorder.routine_costs(model)
+    assert set(by_routine) == {"rot-a", "rot-b"}
+    assert by_routine["rot-a"].runs == 3
+    assert by_routine["rot-a"].input_tokens == 2500
+    assert by_routine["rot-a"].output_tokens == 70
+    assert by_routine["rot-a"].cost_usd == _usd(model, {
+        "input_tokens": 2500, "output_tokens": 70, "cache_creation_input_tokens": 2000,
+    })
+    assert by_routine["rot-b"].runs == 1
+    assert by_routine["rot-b"].input_tokens == 300
+    assert by_routine["rot-b"].output_tokens == 30
+    assert by_routine["rot-b"].cost_usd == _usd(model, {
+        "input_tokens": 300, "output_tokens": 30, "cache_read_input_tokens": 10000,
+    })
+
+    by_run = await recorder.run_costs(model, "rot-a")
+    assert set(by_run) == {"run-a1", "run-a2"}
+    assert by_run["run-a1"].input_tokens == 2100
+    assert by_run["run-a1"].output_tokens == 50
+    assert by_run["run-a1"].duration_seconds == 2
+    assert by_run["run-a1"].cost_usd == _usd(model, {
+        "input_tokens": 2100, "output_tokens": 50, "cache_creation_input_tokens": 2000,
+    })
+    assert by_run["run-a2"].input_tokens == 400
+    assert by_run["run-a2"].output_tokens == 20
+    assert by_run["run-a2"].duration_seconds == 1
+    assert by_run["run-a2"].cost_usd == _usd(model, {"input_tokens": 400, "output_tokens": 20})
+    other = await recorder.run_costs(model, "rot-b")
+    assert set(other) == {"run-b1"}
+    assert other["run-b1"].duration_seconds == 1
+    assert await recorder.run_costs(model, "no-existe") == {}
+
+    demo_routines = await recorder.routine_costs("demo")
+    assert demo_routines["rot-a"].cost_usd == 0.0
+    assert demo_routines["rot-a"].input_tokens == 2500
+    assert (await recorder.snapshot("demo")).cost_breakdown.routines_usd == 0.0
+    assert (await recorder.snapshot("demo")).estimated_cost_usd == 0.0

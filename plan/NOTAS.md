@@ -295,4 +295,20 @@ anterior.
     reenvió desde la base sin error;
   - los 10 mensajes y los 3 turnos de uso quedaron en la base.
 
-**No verificado:** una rutina programada ejecutándose contra la API real (F8-T10).
+**Rutina programada en vivo (2026-11-30, F8-T10):** con el planificador cada 10 s y la rutina
+en `* * * * *`, la ejecución arrancó a los 4 s del minuto, usó las herramientas de memoria, terminó
+en `ok` en 4,3 s y dejó guardados la ejecución, su conversación y la siguiente hora (en
+`America/Mexico_City`). Dos hallazgos:
+
+- **Seguridad (F8-T15):** `POST /routines` crea la rutina ya activa (la crea la persona desde la
+  consola), pero el Gateway no lo exigía: con la API key de servicio se podía crear una rutina
+  activa y saltarse la activación humana. Ahora crearla también exige JWT humano; comprobado en
+  vivo (403 con API key, 201 con sesión).
+- **Costo (F8-T13):** la ejecución no sumó turnos ni costo a las estadísticas del asistente.
+
+**F8-T13 resuelta (2026-11-30).** Un turno fallido trae los tokens de sus rondas completas, y cada
+ejecución de rutina se anota con su rutina y su ejecución (migración `0002_usage_routine`).
+`/assistant/stats` reparte el costo entre chat y rutinas, y cuenta aparte lo gastado en fallos. Las
+rutinas devuelven su costo acumulado y un estimado mensual: costo medio por ejecución × veces que
+dispara el horario en 30 días. Verificado en vivo: una rutina `* * * * *` con dos ejecuciones
+reales sumó US$0,025, y la consola avisó que a ese ritmo serían unos US$549 al mes.

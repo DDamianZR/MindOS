@@ -1,6 +1,7 @@
 """
 Las decisiones de human-in-the-loop (resolver una aprobación, activar una rutina propuesta por
-el agente) solo las puede tomar una persona con JWT de sesión, nunca una API key de servicio.
+el agente, crear una rutina que nace activa) solo las puede tomar una persona con JWT de sesión,
+nunca una API key de servicio.
 """
 import httpx
 from fastapi.testclient import TestClient
@@ -30,12 +31,17 @@ def _human_token(client: TestClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {token['access_token']}"}
 
 
-def test_service_key_cannot_resolve_an_approval_or_activate_a_routine(monkeypatch):
+def test_service_key_cannot_resolve_an_approval_or_activate_or_create_a_routine(monkeypatch):
     seen: list[str] = []
     _wire(monkeypatch, seen)
     client = TestClient(gateway_main.app)
     try:
-        for path in ["/api/v1/approvals/abc/resolve", "/api/v1/agents/routines/r1/activate"]:
+        for path in [
+            "/api/v1/approvals/abc/resolve",
+            "/api/v1/agents/routines/r1/activate",
+            "/api/v1/agents/routines",
+            "/api/v1/agents/routines/",
+        ]:
             resp = client.post(path, json={"approved": True}, headers=SERVICE)
             assert resp.status_code == 403, path
             assert "persona" in resp.json()["detail"]
@@ -52,7 +58,12 @@ def test_a_person_with_a_session_can(monkeypatch):
         headers = _human_token(client)
         assert client.post("/api/v1/approvals/abc/resolve", json={"approved": True}, headers=headers).status_code == 200
         assert client.post("/api/v1/agents/routines/r1/activate", headers=headers).status_code == 200
-        assert seen == ["/api/v1/approvals/abc/resolve", "/api/v1/agents/routines/r1/activate"]
+        assert client.post("/api/v1/agents/routines", json={}, headers=headers).status_code == 200
+        assert seen == [
+            "/api/v1/approvals/abc/resolve",
+            "/api/v1/agents/routines/r1/activate",
+            "/api/v1/agents/routines",
+        ]
     finally:
         _clear_overrides()
 
@@ -64,6 +75,7 @@ def test_service_key_keeps_everything_else(monkeypatch):
     try:
         assert client.get("/api/v1/approvals/abc", headers=SERVICE).status_code == 200
         assert client.post("/api/v1/agents/routines/r1/pause", headers=SERVICE).status_code == 200
-        assert client.post("/api/v1/agents/routines", json={}, headers=SERVICE).status_code == 200
+        assert client.get("/api/v1/agents/routines", headers=SERVICE).status_code == 200
+        assert client.post("/api/v1/agents/routines/r1/run", headers=SERVICE).status_code == 200
     finally:
         _clear_overrides()

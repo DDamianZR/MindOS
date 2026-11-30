@@ -203,12 +203,14 @@ async def _read_body_capped(request: Request, max_bytes: int) -> bytes:
     return bytes(chunks)
 
 
-# Decisiones que son la razón de ser del human-in-the-loop: resolver una aprobación y activar
-# una rutina que propuso el agente. Una API key de servicio (o un agente que la tenga) no puede
-# tomarlas por la persona; solo un JWT de sesión humana.
+# Decisiones que son la razón de ser del human-in-the-loop: resolver una aprobación, activar
+# una rutina que propuso el agente y crear una rutina, que por esta ruta nace ya activa (si una
+# API key pudiera crearla, se saltaría la activación). Una API key de servicio (o un agente que
+# la tenga) no puede tomarlas por la persona; solo un JWT de sesión humana.
 _HUMAN_ONLY_ROUTES = [
     ("POST", "approvals", re.compile(r"^[^/]+/resolve/?$")),
     ("POST", "agents", re.compile(r"^routines/[^/]+/activate/?$")),
+    ("POST", "agents", re.compile(r"^routines/?$")),
 ]
 
 

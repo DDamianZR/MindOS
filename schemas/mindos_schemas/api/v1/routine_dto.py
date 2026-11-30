@@ -25,6 +25,15 @@ class RoutineDto(BaseModel):
     next_run_at: datetime | None = None
     last_run_at: datetime | None = None
     runs_count: int = 0
+    cost_usd: float = Field(0.0, description="Costo estimado acumulado de sus ejecuciones")
+    costed_runs: int = Field(0, description="Ejecuciones con uso registrado (las anteriores al registro no cuentan)")
+    runs_per_month: float | None = Field(
+        default=None, description="Cuántas veces dispara el horario en 30 días; nulo si no se pudo calcular"
+    )
+    estimated_monthly_usd: float | None = Field(
+        default=None,
+        description="Costo medio por ejecución × runs_per_month; nulo sin ejecuciones con costo o en demo",
+    )
 
 
 class RoutineRunDto(BaseModel):
@@ -34,6 +43,10 @@ class RoutineRunDto(BaseModel):
     finished_at: datetime | None = None
     status: Literal["running", "ok", "error"]
     output: str = Field("", description="Texto final que produjo el agente (o el error legible)")
+    duration_seconds: float | None = None
+    input_tokens: int | None = Field(default=None, description="Nulo si la ejecución no tiene uso registrado")
+    output_tokens: int | None = None
+    cost_usd: float | None = None
 
 
 class CreateRoutineRequest(BaseModel):

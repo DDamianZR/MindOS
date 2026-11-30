@@ -5,6 +5,7 @@ La expresión cron se valida y se traduce aquí, sin tocar el reloj del sistema 
 preguntar «ahora». El runner abre una conversación nueva y trata el `prompt` como un turno
 normal: el resultado queda guardado en la ejecución, no en el chat de la persona.
 """
+import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -13,7 +14,13 @@ from croniter import croniter
 from mindos_common.logging import get_logger
 
 from agents.src.application.ports.conversation_store import ConversationStorePort
-from agents.src.application.ports.personal_agent import PersonalAgentPort, TextDelta, TurnFailed
+from agents.src.application.ports.personal_agent import (
+    PersonalAgentPort,
+    TextDelta,
+    ToolFinished,
+    TurnFailed,
+    TurnFinished,
+)
 from agents.src.application.ports.routine_store import (
     Routine,
     RoutineAuthor,
@@ -21,6 +28,7 @@ from agents.src.application.ports.routine_store import (
     RoutineStatusName,
     RoutineStorePort,
 )
+from agents.src.application.ports.usage_recorder import UsageRecorderPort
 
 logger = get_logger("routines")
 
@@ -85,6 +93,50 @@ def resolve_timezone_name(explicit: str | None, configured: str = "") -> str:
     return candidate
 
 
+_MONTH_DAYS = 30
+_MAX_SCHEDULE_FIRES = 2000
+
+
+def runs_per_month(schedule: str, timezone_name: str, now: datetime | None = None) -> float | None:
+    """Cuántas veces dispara el horario en los 30 días siguientes a `now`, en esa zona."""
+    try:
+        return _runs_in_next_month(schedule, timezone_name, now)
+    except Exception:
+        # Una expresión o una zona ilegible no debe tumbar a quien solo pregunta el costo.
+        return None
+
+
+def _runs_in_next_month(schedule: str, timezone_name: str, now: datetime | None) -> float | None:
+    normalized = " ".join(schedule.strip().split())
+    if len(normalized.split(" ")) != 5 or not croniter.is_valid(normalized):
+        return None
+    tz = _tzinfo_for(timezone_name)
+    if now is None:
+        base = datetime.now(tz)
+    elif now.tzinfo is None:
+        base = now.replace(tzinfo=tz)
+    else:
+        base = now.astimezone(tz)
+    horizon = base + timedelta(days=_MONTH_DAYS)
+    cron = croniter(normalized, base)
+    count = 0
+    last = base
+    while count < _MAX_SCHEDULE_FIRES:
+        nxt = cron.get_next(datetime)
+        if nxt.tzinfo is None:
+            nxt = nxt.replace(tzinfo=tz)
+        if nxt > horizon:
+            return round(float(count), 1)
+        count += 1
+        last = nxt
+    # Un cron por minuto son decenas de miles de disparos: se corta y se extrapola la tasa vista.
+    elapsed = (last - base).total_seconds()
+    if elapsed <= 0:
+        return None
+    month_seconds = _MONTH_DAYS * 24 * 60 * 60
+    return round(_MAX_SCHEDULE_FIRES * month_seconds / elapsed, 1)
+
+
 def compute_next_run(schedule: str, timezone_name: str, *, after: datetime | None = None) -> datetime:
     """Siguiente instante estrictamente posterior a `after` (o a ahora), en la zona de la rutina."""
     tz = _tzinfo_for(timezone_name)
@@ -145,10 +197,12 @@ class RoutineRunner:
         store: RoutineStorePort,
         conversations: ConversationStorePort,
         agent: PersonalAgentPort,
+        usage: UsageRecorderPort | None = None,
     ) -> None:
         self._store = store
         self._conversations = conversations
         self._agent = agent
+        self._usage = usage
 
     async def run(
         self,
@@ -169,25 +223,54 @@ class RoutineRunner:
         execution = await self._store.start_run(routine.id, started_at)
         if execution is None:
             return None
-        output, failed = await self._produce(routine)
+        output, failed = await self._produce(routine, execution.id)
         return await self._close(routine, execution.id, output, failed)
 
-    async def _produce(self, routine: Routine) -> tuple[str, bool]:
+    async def _produce(self, routine: Routine, run_id: str) -> tuple[str, bool]:
         try:
-            return await self._consume(routine)
+            return await self._consume(routine, run_id)
         except Exception as exc:
             logger.warning("La rutina no pudo completarse", routine_id=routine.id, error=str(exc))
             return "No se pudo completar la rutina.", True
 
-    async def _consume(self, routine: Routine) -> tuple[str, bool]:
+    async def _consume(self, routine: Routine, run_id: str) -> tuple[str, bool]:
         conversation = await self._conversations.create()
         chunks: list[str] = []
         error: str | None = None
-        async for event in self._agent.stream_reply(conversation, routine.prompt):
-            if isinstance(event, TextDelta):
-                chunks.append(event.text)
-            elif isinstance(event, TurnFailed):
-                error = event.message
+        started = time.perf_counter()
+        tools: list[str] = []
+        usage: dict[str, int] = {}
+        ok = False
+        try:
+            async for event in self._agent.stream_reply(conversation, routine.prompt):
+                if isinstance(event, TextDelta):
+                    chunks.append(event.text)
+                elif isinstance(event, ToolFinished):
+                    tools.append(event.name)
+                elif isinstance(event, TurnFinished):
+                    ok = True
+                    usage = dict(event.usage)
+                elif isinstance(event, TurnFailed):
+                    error = event.message
+                    usage = dict(event.usage)
+        finally:
+            if self._usage is not None:
+                try:
+                    await self._usage.record_turn(
+                        conversation.id,
+                        ok=ok,
+                        duration_seconds=time.perf_counter() - started,
+                        tools=tools,
+                        usage=usage,
+                        routine_id=routine.id,
+                        run_id=run_id,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "No se pudo anotar el uso de la rutina",
+                        routine_id=routine.id,
+                        error=str(exc),
+                    )
         await self._conversations.save(conversation)
         if error is not None:
             return error, True
