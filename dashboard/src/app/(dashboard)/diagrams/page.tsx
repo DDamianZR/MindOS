@@ -26,9 +26,14 @@ function DiagramsHeader() {
       continuation="cómo está hecho MindOS"
       description="El catálogo completo de diagramas del sistema, dibujados a partir del código. Los que no describen nada que MindOS tenga hoy están marcados con el motivo."
       actions={
-        <ButtonLink href="https://ddamianzr.github.io/MindOS/" variant="ghost" target="_blank" rel="noreferrer">
-          C4 interactivo
-        </ButtonLink>
+        <>
+          <ButtonLink href="/produccion" variant="ghost">
+            Camino a producción
+          </ButtonLink>
+          <ButtonLink href="https://ddamianzr.github.io/MindOS/" variant="ghost" target="_blank" rel="noreferrer">
+            C4 interactivo
+          </ButtonLink>
+        </>
       }
     />
   );

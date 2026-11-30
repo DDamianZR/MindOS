@@ -5,11 +5,32 @@ import { Suspense, useEffect, useState } from "react";
 
 import { Constellation } from "@/components/Constellation";
 import { BrandLogo } from "@/components/TopNav";
-import { Button, ErrorNotice } from "@/components/ui";
-import { ApiError } from "@/lib/api-client";
+import { ArrowLink, Badge, Button, ErrorNotice } from "@/components/ui";
+import { ApiError, GATEWAY_URL } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 
 const HOME = "/inicio";
+
+function isLoopback(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+/**
+ * Vista previa: la consola publicada (p.ej. en Vercel) apunta a un Gateway en localhost, que
+ * solo existe en la máquina de desarrollo. Ahí no se intenta entrar: se explica en vez de fallar.
+ */
+function usePreviewMode(): boolean {
+  const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    try {
+      const gateway = new URL(GATEWAY_URL);
+      setPreview(isLoopback(gateway.hostname) && !isLoopback(window.location.hostname));
+    } catch {
+      setPreview(false);
+    }
+  }, []);
+  return preview;
+}
 
 const fieldClass =
   "mt-1.5 min-h-12 w-full rounded-2xl border border-hairline-strong bg-paper px-4 py-3 text-body-sm text-obsidian placeholder:text-muted";
@@ -22,6 +43,8 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const preview = usePreviewMode();
+  const [previewNotice, setPreviewNotice] = useState(false);
 
   // Navegar es un efecto, no parte del render: cubre tanto llegar aquí con sesión abierta como
   // el momento en que `login()` la crea.
@@ -32,6 +55,10 @@ function LoginForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (preview) {
+      setPreviewNotice(true);
+      return;
+    }
     setIsSubmitting(true);
     try {
       await login(username, password);
@@ -60,9 +87,12 @@ function LoginForm() {
 
       <section className="flex min-w-0 flex-1 flex-col justify-center bg-paper px-5 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] lg:w-1/2 lg:px-16 lg:py-20">
         <div className="mx-auto w-full max-w-[24rem]">
-          <h2 id="login-title" className="serif-title text-[32px] leading-tight tracking-[-0.45px] text-obsidian">
-            Entrar
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id="login-title" className="serif-title text-[32px] leading-tight tracking-[-0.45px] text-obsidian">
+              Entrar
+            </h2>
+            {preview && <Badge tone="memoria">Vista previa</Badge>}
+          </div>
           <p className="mt-3 text-body text-slate">
             Entra para conversar con lo que has guardado en MindOS.
           </p>
@@ -111,6 +141,18 @@ function LoginForm() {
             {error && (
               <div id="login-error" className="mt-5">
                 <ErrorNotice>{error}</ErrorNotice>
+              </div>
+            )}
+
+            {previewNotice && (
+              <div role="status" className="mt-5 rounded-2xl bg-wash px-5 py-4">
+                <p className="text-body-sm font-medium text-obsidian">Esta es una vista previa de la consola.</p>
+                <p className="mt-1 text-caption text-slate">
+                  El acceso se abre cuando MindOS esté en su servidor. Mientras tanto puedes ver cómo va a quedar.
+                </p>
+                <ArrowLink href="/produccion" className="mt-3">
+                  Ver el camino a producción
+                </ArrowLink>
               </div>
             )}
 
