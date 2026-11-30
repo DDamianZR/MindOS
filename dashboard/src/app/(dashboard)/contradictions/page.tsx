@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import {
   Badge,
@@ -70,19 +71,33 @@ export default function ContradictionsPage() {
     }
   }
 
+  const topicFromUrl = useSearchParams().get("tema");
+
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (!topic.trim()) return;
+    await searchTopic(topic);
+  }
+
+  async function searchTopic(value: string) {
     setIsSearching(true);
     setSearchError(null);
     try {
-      setByTopic(await contradictionsByTopic(topic));
+      setByTopic(await contradictionsByTopic(value));
     } catch (err) {
       setSearchError(describeError(err, "Revisa el tema e inténtalo de nuevo."));
     } finally {
       setIsSearching(false);
     }
   }
+
+  // Enlace directo (la guía de la demo): ?tema= busca ese tema al abrir la vista.
+  useEffect(() => {
+    if (!topicFromUrl) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTopic(topicFromUrl);
+    searchTopic(topicFromUrl);
+  }, [topicFromUrl]);
 
   return (
     <div>
@@ -163,7 +178,7 @@ export default function ContradictionsPage() {
         )}
 
         {!isSearching && byTopic && (
-          <div className="mt-8">
+          <div className="mt-8" data-guia="contradicciones-resultados">
             {byTopic.contradictions.length === 0 ? (
               <EmptyState
                 title="No hay contradicciones para este tema."

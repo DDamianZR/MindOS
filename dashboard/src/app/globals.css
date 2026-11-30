@@ -461,7 +461,33 @@
   }
 }
 
+/* Guía de la demo: aro que resalta el elemento del paso y sigue su posición. */
+.guia-spotlight {
+  box-shadow:
+    0 0 0 4px rgb(128 82 255 / 0.18),
+    0 0 32px rgb(128 82 255 / 0.35);
+  transition:
+    top 200ms ease,
+    left 200ms ease,
+    width 200ms ease,
+    height 200ms ease;
+  animation: guia-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes guia-pulse {
+  50% {
+    box-shadow:
+      0 0 0 8px rgb(128 82 255 / 0.1),
+      0 0 40px rgb(128 82 255 / 0.25);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .guia-spotlight {
+    animation: none;
+    transition: none;
+  }
+
   .answer-caret::after {
     animation: none;
   }

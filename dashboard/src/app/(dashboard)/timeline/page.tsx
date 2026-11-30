@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { ObjectTypeBadge, objectTypeCategory } from "@/components/ObjectTypeBadge";
@@ -24,6 +25,15 @@ export default function TimelinePage() {
   const [asOf, setAsOf] = useState<TimeTravelResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const nodeFromUrl = useSearchParams().get("node_id");
+
+  // Enlace directo (la guía de la demo): ?node_id= carga esa nota al abrir la vista.
+  useEffect(() => {
+    if (!nodeFromUrl) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInputValue(nodeFromUrl);
+    setNodeId(nodeFromUrl);
+  }, [nodeFromUrl]);
 
   const bounds = useMemo(() => {
     if (!history || history.versions.length === 0 || nowMs === null) return null;
@@ -206,7 +216,7 @@ export default function TimelinePage() {
       )}
 
       {bounds && sliderMs !== null && (
-        <section className="mt-24">
+        <section className="mt-24" data-guia="linea-momento">
           <SectionTitle>En ese momento</SectionTitle>
           <label htmlFor={sliderId} className="mb-1.5 block text-body-sm font-medium text-obsidian">
             Momento

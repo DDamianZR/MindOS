@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
@@ -177,6 +178,13 @@ export default function AssistantPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
   const composerRef = useRef<ComposerHandle>(null);
+  const questionFromUrl = useSearchParams().get("pregunta");
+
+  // Enlace directo (la guía de la demo): ?pregunta= deja la pregunta escrita, lista para enviar.
+  useEffect(() => {
+    if (!questionFromUrl) return;
+    setDraft(questionFromUrl);
+  }, [questionFromUrl]);
 
   // Al entrar: qué modelo hay detrás y, si quedó una conversación abierta en esta pestaña, restaurarla.
   useEffect(() => {
@@ -376,7 +384,7 @@ export default function AssistantPage() {
       </div>
 
       <div className="mx-auto w-full max-w-[62rem] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-10 md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-[44rem]">
+        <div className="max-w-[44rem]" data-guia="asistente-composer">
           {statusError && (
             <div className="mb-3">
               <ErrorNotice>{statusError}</ErrorNotice>

@@ -1,6 +1,7 @@
 "use client";
 
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { NodeDetailPanel } from "@/components/NodeDetailPanel";
@@ -79,6 +80,15 @@ export default function GraphPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const nodeFromUrl = useSearchParams().get("node_id");
+
+  // Enlace directo (la guía de la demo): ?node_id= dibuja el grafo de esa nota al abrir la vista.
+  useEffect(() => {
+    if (!nodeFromUrl) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInputValue(nodeFromUrl);
+    setSeedNodeId(nodeFromUrl);
+  }, [nodeFromUrl]);
 
   useEffect(() => {
     if (!seedNodeId || !containerRef.current) return;
@@ -276,7 +286,7 @@ export default function GraphPage() {
 
       {seedNodeId && (
         <div className="mt-6 flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:items-stretch">
-          <div className="relative min-h-[420px] min-w-0 flex-1" aria-busy={isLoading}>
+          <div className="relative min-h-[420px] min-w-0 flex-1" aria-busy={isLoading} data-guia="grafo-lienzo">
             <p className="pointer-events-none absolute m-[-1px] h-px w-px overflow-hidden border-0 p-0 whitespace-nowrap [clip-path:inset(50%)]">
               Grafo con las notas conectadas. Elige un nodo para leer su detalle en el panel.
             </p>

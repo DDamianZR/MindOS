@@ -839,7 +839,7 @@ export default function RoutinesPage() {
       )}
 
       {own.length > 0 && (
-        <section className="mt-16 md:mt-24" aria-labelledby="tus-rutinas">
+        <section className="mt-16 md:mt-24" aria-labelledby="tus-rutinas" data-guia="rutinas-lista">
           <div id="tus-rutinas">
             <SectionTitle>Tus rutinas</SectionTitle>
           </div>

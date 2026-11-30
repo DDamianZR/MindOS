@@ -71,6 +71,7 @@ export function NodeDetailPanel({ nodeId, onClose, onNavigate }: Props) {
 
   return (
     <aside
+      data-guia="detalle-nota"
       aria-label="Detalle de la nota"
       className="w-full min-w-0 shrink-0 lg:sticky lg:top-6 lg:w-96 lg:self-start"
     >

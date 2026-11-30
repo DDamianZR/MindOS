@@ -500,7 +500,7 @@ export default function InicioPage() {
           <h2 className="sr-only">Cifras</h2>
           {memory.status === "loading" && <p className="sr-only">Cargando las cifras de tu memoria.</p>}
           {agent.status === "loading" && <p className="sr-only">Cargando las cifras del asistente.</p>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-guia="inicio-cifras">
             <MemoryStats memory={memory} />
             <AgentStat agent={agent} />
             <ActivityStat memory={memory} />

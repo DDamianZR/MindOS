@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
+import { DemoGuide } from "@/components/guide/DemoGuide";
 import { TopNav } from "@/components/TopNav";
 import { useAuth } from "@/lib/auth";
 
@@ -45,6 +46,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
+      <DemoGuide />
     </div>
   );
 }
