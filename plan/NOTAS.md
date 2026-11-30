@@ -295,4 +295,13 @@ anterior.
     reenvió desde la base sin error;
   - los 10 mensajes y los 3 turnos de uso quedaron en la base.
 
-**No verificado:** una rutina programada ejecutándose contra la API real (F8-T10).
+**Rutina programada en vivo (2026-11-30, F8-T10):** con el planificador cada 10 s y la rutina
+en `* * * * *`, la ejecución arrancó a los 4 s del minuto, usó las herramientas de memoria, terminó
+en `ok` en 4,3 s y dejó guardados la ejecución, su conversación y la siguiente hora (en
+`America/Mexico_City`). Dos hallazgos:
+
+- **Seguridad (F8-T15):** `POST /routines` crea la rutina ya activa (la crea la persona desde la
+  consola), pero el Gateway no lo exigía: con la API key de servicio se podía crear una rutina
+  activa y saltarse la activación humana. Ahora crearla también exige JWT humano; comprobado en
+  vivo (403 con API key, 201 con sesión).
+- **Costo (F8-T13):** la ejecución no sumó turnos ni costo a las estadísticas del asistente.
