@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { BarList, ColumnChart, type ChartPoint } from "@/components/charts";
-import { HeroGraphic } from "@/components/HeroGraphic";
+import { CONSTELLATION_COLORS, Constellation, type ConstellationGroup } from "@/components/Constellation";
 import {
   Button,
   ButtonLink,
@@ -12,7 +12,6 @@ import {
   DarkBand,
   EmptyState,
   ErrorNotice,
-  PageHeader,
   PaperCard,
   SectionTitle,
   Skeleton,
@@ -415,6 +414,31 @@ function AgentStat({ agent }: { agent: Load<AssistantStatsResponse> }) {
   );
 }
 
+const PARTICLE_PALETTE = [
+  CONSTELLATION_COLORS.memoria,
+  CONSTELLATION_COLORS.pensamiento,
+  CONSTELLATION_COLORS.actividad,
+  CONSTELLATION_COLORS.agente,
+  CONSTELLATION_COLORS.enlace,
+  CONSTELLATION_COLORS.chispa,
+];
+
+/** Un color por tipo de nodo, con tantas partículas como nodos de ese tipo (en proporción). */
+function constellationGroups(memory: MemoryStatsResponse | null): ConstellationGroup[] | undefined {
+  const types = (memory?.by_type ?? []).filter((item) => item.count > 0);
+  if (types.length === 0) return undefined;
+  return types.map((item, index) => ({
+    color: PARTICLE_PALETTE[index % PARTICLE_PALETTE.length],
+    weight: item.count,
+  }));
+}
+
+/** Más memoria, constelación más densa; con un mínimo para que la figura se lea siempre. */
+function constellationDensity(memory: MemoryStatsResponse | null): number {
+  const nodes = memory?.nodes ?? 0;
+  return Math.round(Math.min(720, 340 + Math.sqrt(nodes) * 24));
+}
+
 export default function InicioPage() {
   const [memory, setMemory] = useState<Load<MemoryStatsResponse>>({ status: "loading" });
   const [agent, setAgent] = useState<Load<AssistantStatsResponse>>({ status: "loading" });
@@ -445,36 +469,38 @@ export default function InicioPage() {
 
   return (
     <div className="overflow-x-clip pb-0">
-      <section className="pt-12 md:pt-16">
-        <Container>
-          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
-            <div className="min-w-0">
-              <PageHeader
-                size="display"
-                title="Todo lo que sabes,"
-                continuation="con su porqué y su fecha."
-                description="MindOS guarda lo que piensas, decides y capturas como un grafo con versiones y fuentes. Su agente lo consulta, detecta dónde te contradices y trabaja por ti cuando se lo pides."
-                actions={
-                  <>
-                    <ButtonLink href="/assistant">Preguntar</ButtonLink>
-                    <ButtonLink href="/capture" variant="ghost">
-                      Capturar algo
-                    </ButtonLink>
-                  </>
-                }
-              />
+      <section className="relative bg-void text-paper">
+        <Container className="grid items-center gap-6 pt-16 pb-36 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-10 md:pt-24 md:pb-44">
+          <div className="min-w-0 animate-drift-in">
+            <p className="mono-label text-saffron">Tu memoria de largo plazo</p>
+            <h1 className="void-display mt-6 text-[52px] text-paper sm:text-[68px] lg:text-[88px]">
+              Todo lo que sabes, con su porqué.
+            </h1>
+            <p className="void-body mt-7 max-w-[32rem] text-silver">
+              MindOS guarda lo que piensas, decides y capturas como un grafo con versiones y fuentes. Su agente lo
+              consulta, detecta dónde te contradices y trabaja por ti cuando se lo pides.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <ButtonLink href="/assistant">Preguntar</ButtonLink>
+              <ButtonLink href="/capture" variant="ghost-dark">
+                Capturar algo
+              </ButtonLink>
             </div>
-            <HeroGraphic className="h-52 w-full min-w-0 md:h-[420px]" />
           </div>
+          <Constellation
+            groups={constellationGroups(memoryReady)}
+            density={constellationDensity(memoryReady)}
+            className="h-72 w-full min-w-0 sm:h-96 md:h-[500px]"
+          />
         </Container>
       </section>
 
-      <section className="mt-16 md:mt-20">
+      <section className="relative z-10 -mt-24 md:-mt-28">
         <Container>
           <h2 className="sr-only">Cifras</h2>
           {memory.status === "loading" && <p className="sr-only">Cargando las cifras de tu memoria.</p>}
           {agent.status === "loading" && <p className="sr-only">Cargando las cifras del asistente.</p>}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MemoryStats memory={memory} />
             <AgentStat agent={agent} />
             <ActivityStat memory={memory} />

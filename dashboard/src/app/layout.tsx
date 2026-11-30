@@ -1,15 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { AuthProvider } from "@/lib/auth";
 
-// Inter Tight: la sans de todo el sistema (texto, títulos, navegación), con tracking negativo
-// en tamaños grandes. JetBrains Mono: la voz mono de etiquetas, insignias y botones.
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+// Inter: la interfaz entera, con eje óptico para que el texto pequeño y los títulos del vacío
+// salgan bien de la misma familia. Newsreader: la serif editorial de los títulos sobre papel,
+// siempre en peso 400 (y en cursiva para la frase que continúa el título).
+// JetBrains Mono: solo datos técnicos (cron, zonas horarias, identificadores, tokens).
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 const jetBrainsMono = JetBrains_Mono({
@@ -33,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${interTight.variable} ${jetBrainsMono.variable} h-full antialiased`}>
+    <html lang="es" className={`${inter.variable} ${newsreader.variable} ${jetBrainsMono.variable} h-full antialiased`}>
       <body className="flex h-full min-h-full flex-col">
         <ServiceWorkerRegistration />
         <AuthProvider>{children}</AuthProvider>

@@ -65,24 +65,22 @@ function sectionFor(pathname: string): NavSection | undefined {
   );
 }
 
-/** Marca de MindOS: tres nodos enlazados, con el degradado reservado al logotipo. */
-export function BrandLogo() {
+/** Marca de MindOS: un triángulo de la constelación, con el degradado reservado al logotipo. */
+export function BrandLogo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/inicio" className="flex items-center gap-2 text-obsidian">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+    <Link href="/inicio" className={`flex items-center gap-2.5 ${dark ? "text-paper" : "text-obsidian"}`}>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
           <linearGradient id="mindos-mark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#5b8def" />
-            <stop offset="0.55" stopColor="#9b7bf7" />
-            <stop offset="1" stopColor="#f59a62" />
+            <stop offset="0" stopColor="#8052ff" />
+            <stop offset="1" stopColor="#15846e" />
           </linearGradient>
         </defs>
-        <path d="M6 15.5 10 7.6M12 7.6l4 7.9M7.6 17h6.8" stroke="#000" strokeWidth="1.4" fill="none" />
-        <circle cx="11" cy="5.5" r="3" fill="url(#mindos-mark)" />
-        <circle cx="5" cy="17" r="2.6" fill="url(#mindos-mark)" />
-        <circle cx="17" cy="17" r="2.6" fill="url(#mindos-mark)" />
+        <path d="M12 2.5 22 20.5H2Z" fill="url(#mindos-mark)" />
+        <path d="M12 9.5 16.4 17.5H7.6Z" fill={dark ? "#000" : "#fff"} />
+        <circle cx="19.5" cy="5" r="1.6" fill="#ffb829" />
       </svg>
-      <span className="text-[19px] font-medium tracking-[-0.4px]">MindOS</span>
+      <span className="text-[19px] font-medium tracking-[-0.5px]">MindOS</span>
     </Link>
   );
 }
@@ -105,9 +103,9 @@ function DemoBar() {
 
   if (status?.provider !== "demo") return null;
   return (
-    <div className="bg-obsidian px-5 py-2 text-center text-caption text-paper">
+    <div className="bg-void px-5 py-2 text-center text-caption text-silver">
       Modo demostración: el asistente busca en tu memoria pero no razona hasta que configures{" "}
-      <code className="font-mono text-mono">ANTHROPIC_API_KEY</code>.
+      <code className="font-mono text-mono text-saffron">ANTHROPIC_API_KEY</code>.
     </div>
   );
 }
@@ -137,10 +135,10 @@ export function TopNav() {
     <>
       <DemoBar />
       <header
-        className="sticky top-0 z-30 bg-paper"
+        className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md"
         style={{ boxShadow: scrolled ? "var(--shadow-nav)" : undefined }}
       >
-        <Container className="flex h-16 items-center justify-between gap-6">
+        <Container className="flex h-[68px] items-center justify-between gap-6">
           <BrandLogo />
 
           <nav aria-label="Principal" className="hidden lg:block">
@@ -152,13 +150,16 @@ export function TopNav() {
                     <Link
                       href={section.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative block px-3 py-2 text-body-sm ${
+                      className={`relative block rounded-full px-3.5 py-2 text-[15px] transition-colors ${
                         active ? "text-obsidian" : "text-slate hover:text-obsidian"
                       }`}
                     >
                       {section.label}
                       {active && (
-                        <span aria-hidden="true" className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-periwinkle" />
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-iris"
+                        />
                       )}
                     </Link>
                   </li>
@@ -170,19 +171,22 @@ export function TopNav() {
           <div className="flex items-center gap-2">
             {/* Envueltos: `hidden` en el propio botón choca con su `inline-flex` y no se ocultaba. */}
             <div className="hidden items-center gap-2 sm:flex">
-              <ButtonLink href="/capture" variant="ghost">
+              {/* Entre 1024 y 1280 px no cabe junto a las seis secciones; sigue en Memoria → Capturar. */}
+              <ButtonLink href="/capture" variant="ghost" className="lg:hidden xl:inline-flex">
                 Capturar
               </ButtonLink>
               <ButtonLink href="/assistant">Preguntar</ButtonLink>
             </div>
             <details className="relative hidden lg:block">
-              <summary className="cursor-pointer list-none rounded-md px-2 py-2 font-mono text-mono text-slate hover:text-obsidian">
-                {username}
+              <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full bg-wash text-caption font-medium text-obsidian uppercase hover:bg-hairline">
+                <span className="sr-only">Cuenta de </span>
+                {username?.slice(0, 2)}
               </summary>
-              <div className="absolute right-0 mt-2 w-44 rounded-md border border-hairline bg-paper p-1">
+              <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-paper p-1.5 shadow-pop">
+                <p className="truncate px-3 pt-2 pb-1 text-caption text-muted">{username}</p>
                 <button
                   onClick={logout}
-                  className="w-full rounded-md px-3 py-2 text-left text-caption text-slate hover:bg-wash hover:text-obsidian"
+                  className="w-full rounded-xl px-3 py-2 text-left text-caption text-slate hover:bg-wash hover:text-obsidian"
                 >
                   Cerrar sesión
                 </button>
@@ -192,7 +196,7 @@ export function TopNav() {
               onClick={() => setIsOpen(true)}
               aria-expanded={isOpen}
               aria-controls="mobile-nav"
-              className="-mr-2 rounded-md p-2 text-obsidian lg:hidden"
+              className="-mr-2 rounded-full p-2 text-obsidian lg:hidden"
             >
               <MenuIcon />
               <span className="sr-only">Abrir menú</span>
@@ -201,9 +205,9 @@ export function TopNav() {
         </Container>
 
         {current?.children && (
-          <div className="border-t border-hairline">
+          <div>
             <Container>
-              <ul className="-mx-3 flex gap-1 overflow-x-auto">
+              <ul className="-mx-1 flex gap-1.5 overflow-x-auto pb-3">
                 {current.children.map((item) => {
                   const active = matches(pathname, item.href);
                   return (
@@ -211,12 +215,11 @@ export function TopNav() {
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`relative block px-3 py-2.5 font-mono text-mono whitespace-nowrap ${
-                          active ? "text-obsidian" : "text-slate hover:text-obsidian"
+                        className={`block rounded-full px-4 py-1.5 text-caption whitespace-nowrap transition-colors ${
+                          active ? "bg-obsidian text-paper" : "bg-wash text-slate hover:text-obsidian"
                         }`}
                       >
                         {item.label}
-                        {active && <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 bg-periwinkle" />}
                       </Link>
                     </li>
                   );
@@ -225,12 +228,11 @@ export function TopNav() {
             </Container>
           </div>
         )}
-        <div className="border-b border-hairline" />
       </header>
 
       {isOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <button aria-label="Cerrar menú" onClick={() => setIsOpen(false)} className="absolute inset-0 bg-midnight/40" />
+          <button aria-label="Cerrar menú" onClick={() => setIsOpen(false)} className="absolute inset-0 bg-void/50" />
           <nav
             id="mobile-nav"
             aria-label="Principal"
@@ -249,7 +251,7 @@ export function TopNav() {
                   <Link
                     href={section.href}
                     onClick={() => setIsOpen(false)}
-                    className={`text-subheading font-medium ${current === section ? "text-obsidian" : "text-slate"}`}
+                    className={`serif-title text-[24px] ${current === section ? "text-obsidian" : "text-slate"}`}
                   >
                     {section.label}
                   </Link>
@@ -261,8 +263,8 @@ export function TopNav() {
                             href={item.href}
                             onClick={() => setIsOpen(false)}
                             aria-current={matches(pathname, item.href) ? "page" : undefined}
-                            className={`block py-1 font-mono text-mono ${
-                              matches(pathname, item.href) ? "text-obsidian" : "text-slate"
+                            className={`block py-1.5 text-body-sm ${
+                              matches(pathname, item.href) ? "font-medium text-obsidian" : "text-slate"
                             }`}
                           >
                             {item.label}
@@ -275,8 +277,8 @@ export function TopNav() {
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-hairline px-5 py-4">
-              <span className="truncate font-mono text-mono text-slate">{username}</span>
-              <button onClick={logout} className="font-mono text-mono text-slate underline">
+              <span className="truncate text-caption text-slate">{username}</span>
+              <button onClick={logout} className="text-caption text-slate underline underline-offset-4">
                 Cerrar sesión
               </button>
             </div>

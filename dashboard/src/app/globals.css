@@ -1,60 +1,99 @@
 @import "tailwindcss";
 
 /*
- * Sistema visual de MindOS — "consola de investigación sobre papel":
- * tinta negra sobre blanco, casi sin cromo, tarjetas pastel que etiquetan categorías y una sola
- * banda oscura (#010120) por página. Jerarquía por peso y tamaño de letra, no por color.
- * Esquinas de 4 px en todo. La única sombra es la de la barra de navegación fija.
+ * Sistema visual de MindOS — «constelación sobre papel».
  *
- * Código de color fijo para las tarjetas pastel (cada pastel significa siempre lo mismo):
- *   sky   = memoria        blush = pensamiento
- *   peach = agente         mint  = actividad
- * El periwinkle (#bdbbff) solo aparece como puntuación: subrayados, marcas de activo, guiones.
+ * Dos superficies con dos voces:
+ *   - PAPEL (donde se trabaja): blanco, serif editorial en los títulos (Newsreader 400, nunca
+ *     negrita), Inter para la interfaz, casi sin color, tarjetas de 24 px y botones en píldora.
+ *   - VACÍO (donde vive la mente): bandas negras puras con la constelación de la memoria,
+ *     títulos sans enormes de peso 400 con tracking negativo y etiquetas en ámbar.
+ *
+ * Color con significado fijo:
+ *   iris (#8052ff) = acción y marca. Un solo botón relleno iris por vista.
+ *   melocotón + siena = te necesita (aprobaciones, avisos de gasto). Uno por vista como mucho.
+ *   ámbar = chispa: etiquetas pequeñas sobre el vacío. Nunca texto sobre papel (no da contraste).
+ * Tintes por categoría (cada uno significa siempre lo mismo):
+ *   sky = memoria (iris)   blush = pensamiento (ámbar)   peach = agente   mint = actividad (verde)
+ * Mono solo para datos técnicos: cron, zonas horarias, identificadores, tokens.
+ * Sin sombras, salvo los artefactos que flotan sobre una banda (shadow-float).
+ *
+ * Los nombres de token se conservan del sistema anterior (obsidian, slate, sky...) para que todas
+ * las vistas tomen los valores nuevos sin cambiar sus clases.
  */
 
-/* Modo oscuro desactivado a propósito: el sistema es de tema claro con una banda oscura. Las
-   vistas antiguas traen clases `dark:`; con esta variante nunca se activan. */
+/* Modo oscuro desactivado a propósito: el tema es claro con bandas de vacío. Las vistas antiguas
+   traen clases `dark:`; con esta variante nunca se activan. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --color-obsidian: #000000;
+  /* Papel */
+  --color-obsidian: #17191c; /* tinta: texto, botón sólido */
   --color-paper-white: #ffffff;
-  --color-slate: #4d4d4d;
-  --color-hairline: #d6d6d6;
-  --color-midnight-ink: #010120;
-  --color-periwinkle: #bdbbff;
-  --color-mint-cyan: #c8f6f9;
-  --color-sky: #c1dff9;
-  --color-blush: #fde3f6;
-  --color-peach: #ffdccd;
+  --color-slate: #5f636e; /* texto secundario; 6.1:1 sobre blanco */
+  --color-muted: #6b6f7a; /* metadatos; 5.0:1 sobre blanco */
+  --color-hairline: #e1e2e6;
+  --color-hairline-strong: #c9cbd1; /* bordes de campos: 3:1 contra el blanco de al lado */
+  --color-wash: #f2f2f3; /* niebla: tarjetas neutras, hover, esqueletos */
+  --color-fog: #fafafb; /* bandas alternas */
 
-  /* Derivados (no están en la referencia, hacen falta en una app): */
-  --color-muted: #6b6b6b; /* metadatos de bajo énfasis; 5.3:1 sobre blanco */
-  --color-wash: #f5f5f5; /* fondo de hover y filas alternas */
-  --color-midnight-card: #0d0d33; /* tarjeta sobre la banda oscura */
-  --color-midnight-line: rgb(255 255 255 / 0.14);
+  /* Vacío */
+  --color-midnight-ink: #000000;
+  --color-midnight-card: #0e0e11;
+  --color-midnight-line: rgb(255 255 255 / 0.12);
+  --color-ash: #9a9a9a; /* texto secundario sobre negro; 7.4:1 */
+  --color-silver: #bdbdbd;
+
+  /* Acento y señales */
+  --color-iris: #8052ff; /* 4.9:1 con blanco encima */
+  --color-iris-deep: #6236e0; /* hover del iris y texto iris pequeño sobre papel */
+  --color-iris-wash: #efeaff;
+  --color-saffron: #ffb829;
+  --color-verdant: #15846e;
+  --color-sienna: #5d2a1a;
+  --color-periwinkle: var(--color-iris); /* puntuación heredada: subrayados y marcas de activo */
+
+  /* Tintes por categoría */
+  --color-sky: #ebe5ff; /* memoria */
+  --color-blush: #fff0d4; /* pensamiento */
+  --color-peach: #fbe1d1; /* agente */
+  --color-mint-cyan: #d9f0ea; /* actividad */
+
   --color-danger: #b42318;
   --color-success: #067647;
 
-  --shadow-nav: rgba(1, 1, 32, 0.1) -10px 0px 75px 0px;
+  --shadow-nav: 0 1px 0 0 var(--color-hairline);
+  --shadow-float: 0 0 0 1px rgb(4 23 43 / 0.05), 0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-pop: 0 0 0 1px rgb(0 0 0 / 0.05), 0 4px 24px 0 rgb(0 0 0 / 0.08);
 }
 
 @theme inline {
-  /* Tokens de la referencia */
   --color-obsidian: var(--color-obsidian);
   --color-paper: var(--color-paper-white);
   --color-slate: var(--color-slate);
+  --color-muted: var(--color-muted);
   --color-hairline: var(--color-hairline);
+  --color-hairline-strong: var(--color-hairline-strong);
+  --color-wash: var(--color-wash);
+  --color-fog: var(--color-fog);
   --color-midnight: var(--color-midnight-ink);
+  --color-void: var(--color-midnight-ink);
   --color-midnight-card: var(--color-midnight-card);
   --color-midnight-line: var(--color-midnight-line);
+  --color-ash: var(--color-ash);
+  --color-silver: var(--color-silver);
+  --color-iris: var(--color-iris);
+  --color-iris-deep: var(--color-iris-deep);
+  --color-iris-wash: var(--color-iris-wash);
+  --color-saffron: var(--color-saffron);
+  --color-verdant: var(--color-verdant);
+  --color-sienna: var(--color-sienna);
   --color-periwinkle: var(--color-periwinkle);
   --color-mint: var(--color-mint-cyan);
   --color-sky: var(--color-sky);
   --color-blush: var(--color-blush);
   --color-peach: var(--color-peach);
-  --color-muted: var(--color-muted);
-  --color-wash: var(--color-wash);
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
 
@@ -64,79 +103,95 @@
   --color-ink-soft: var(--color-slate);
   --color-ink-faint: var(--color-muted);
   --color-rule: var(--color-hairline);
-  --color-rule-strong: #a8a8a8;
-  --color-accent: var(--color-obsidian);
+  --color-rule-strong: var(--color-hairline-strong);
+  --color-accent: var(--color-iris);
   --color-accent-ink: var(--color-paper-white);
-  --color-mark: var(--color-periwinkle);
+  --color-mark: var(--color-iris);
   --color-mark-ink: var(--color-obsidian);
 
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Una sola familia de texto: `font-serif` heredado apunta a la sans. */
-  --font-serif: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-float: var(--shadow-float);
+  --shadow-pop: var(--shadow-pop);
 }
 
 @theme {
-  /* Escala tipográfica de la referencia: `text-display`, `text-heading`, ... */
+  /* Interfaz (Inter) */
   --text-caption: 14px;
-  --text-caption--line-height: 1.25;
-  --text-caption--letter-spacing: -0.14px;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0;
   --text-body-sm: 16px;
-  --text-body-sm--line-height: 1.3;
-  --text-body-sm--letter-spacing: -0.16px;
-  --text-body: 18px;
-  --text-body--line-height: 1.3;
-  --text-body--letter-spacing: -0.18px;
-  --text-subheading: 22px;
-  --text-subheading--line-height: 1.25;
-  --text-subheading--letter-spacing: -0.22px;
-  --text-heading-sm: 28px;
+  --text-body-sm--line-height: 1.45;
+  --text-body-sm--letter-spacing: -0.08px;
+  --text-body: 17px;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.1px;
+  --text-subheading: 20px;
+  --text-subheading--line-height: 1.35;
+  --text-subheading--letter-spacing: -0.2px;
+  /* Títulos (Newsreader sobre papel; Inter sobre el vacío con `void-display`) */
+  --text-heading-sm: 30px;
   --text-heading-sm--line-height: 1.2;
-  --text-heading-sm--letter-spacing: -0.42px;
-  --text-heading: 40px;
+  --text-heading-sm--letter-spacing: -0.45px;
+  --text-heading: 44px;
   --text-heading--line-height: 1.15;
-  --text-heading--letter-spacing: -0.8px;
-  --text-display: 64px;
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -1.92px;
-  /* Mono: etiquetas, insignias, botones */
-  --text-mono-xs: 10px;
-  --text-mono-xs--line-height: 1.2;
-  --text-mono-xs--letter-spacing: 0.07px;
-  --text-mono-sm: 11px;
-  --text-mono-sm--line-height: 1.3;
-  --text-mono-sm--letter-spacing: 0.08px;
+  --text-heading--letter-spacing: -0.66px;
+  --text-display: 72px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -1.8px;
+  /* Mono: solo datos técnicos */
+  --text-mono-xs: 11px;
+  --text-mono-xs--line-height: 1.3;
+  --text-mono-xs--letter-spacing: 0;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 1.4;
+  --text-mono-sm--letter-spacing: 0;
   --text-mono: 13px;
-  --text-mono--line-height: 1.3;
-  --text-mono--letter-spacing: 0.09px;
+  --text-mono--line-height: 1.4;
+  --text-mono--letter-spacing: 0;
 
-  /* Esquinas: 4 px en todo lo estándar (las vistas antiguas con rounded-lg/xl/2xl lo heredan). */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
+  /* Esquinas: campos 16, tarjetas 24, botones e insignias en píldora (rounded-full). */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 24px;
 
-  /* Sin sombras en tarjetas ni botones: el sistema es plano. */
+  /* Plano por defecto: la elevación solo existe como shadow-float / shadow-pop. */
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 #0000;
   --shadow-lg: 0 0 #0000;
   --shadow-xl: 0 0 #0000;
 
-  /* La escala zinc de las vistas antiguas, en neutros puros de la referencia. */
-  --color-zinc-50: #fafafa;
-  --color-zinc-100: #f5f5f5;
-  --color-zinc-200: #e8e8e8;
-  --color-zinc-300: #d6d6d6;
-  --color-zinc-400: #8f8f8f;
-  --color-zinc-500: #6b6b6b;
-  --color-zinc-600: #4d4d4d;
-  --color-zinc-700: #333333;
-  --color-zinc-800: #1a1a1a;
-  --color-zinc-900: #000000;
-  --color-zinc-950: #000000;
+  /* La escala zinc de las vistas antiguas, en los neutros fríos del papel. */
+  --color-zinc-50: #fafafb;
+  --color-zinc-100: #f2f2f3;
+  --color-zinc-200: #e1e2e6;
+  --color-zinc-300: #c9cbd1;
+  --color-zinc-400: #8d919b;
+  --color-zinc-500: #6b6f7a;
+  --color-zinc-600: #5f636e;
+  --color-zinc-700: #3a3d44;
+  --color-zinc-800: #23252a;
+  --color-zinc-900: #17191c;
+  --color-zinc-950: #17191c;
+
+  --animate-drift-in: drift-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes drift-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @layer base {
@@ -149,41 +204,70 @@
     color: var(--color-obsidian);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.4;
-    letter-spacing: -0.16px;
+    line-height: 1.45;
+    letter-spacing: -0.08px;
+    font-feature-settings: "ss01", "cv11";
   }
 
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-obsidian);
+    outline: 2px solid var(--color-iris);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--color-periwinkle);
+    background: var(--color-iris-wash);
     color: var(--color-obsidian);
   }
 
-  /* Títulos de las vistas que todavía no usan <PageHeader>. */
+  /* Títulos de las vistas que todavía no usan <PageHeader>: serif editorial, nunca negrita. */
   main h1 {
-    font-weight: 500;
-    font-size: 28px;
-    line-height: 1.2;
-    letter-spacing: -0.42px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -0.54px;
   }
 }
 
-/* Etiqueta mono: la voz de "cuaderno de laboratorio" para etiquetas, insignias y botones. */
+/*
+ * Etiqueta: mayúsculas pequeñas en Inter seminegrita con tracking abierto (la voz de navegación
+ * del vacío, llevada al papel). Conserva el nombre `mono-label` porque la usan todas las vistas.
+ */
 @utility mono-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0.08px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
+/* Título escultórico del vacío: sans de peso 400, tracking -0.04em. */
+@utility void-display {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+/* Cuerpo aireado sobre el vacío: el peso ligero es parte de la voz. */
+@utility void-body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+/* Serif editorial para títulos sobre papel. */
+@utility serif-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-optical-sizing: auto;
+}
+
 /*
- * Respuesta del asistente: lectura larga en la misma sans, a 18 px.
+ * Respuesta del asistente: lectura larga en Inter a 18 px; los títulos internos, en serif.
  */
 .answer {
   font-size: 18px;
@@ -214,20 +298,21 @@
 .answer h2,
 .answer h3,
 .answer h4 {
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 400;
   line-height: 1.25;
   margin-block: 1.4em 0.5em;
 }
 
 .answer h1,
 .answer h2 {
-  font-size: 22px;
-  letter-spacing: -0.22px;
+  font-size: 26px;
+  letter-spacing: -0.3px;
 }
 
 .answer h3,
 .answer h4 {
-  font-size: 18px;
+  font-size: 21px;
 }
 
 .answer ul {
@@ -270,14 +355,14 @@
   font-size: 0.8em;
   background: var(--color-wash);
   border: 1px solid var(--color-hairline);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 0.05em 0.35em;
 }
 
 .answer pre {
   background: var(--color-wash);
   border: 1px solid var(--color-hairline);
-  border-radius: 4px;
+  border-radius: 16px;
   padding: 0.9em 1em;
   overflow-x: auto;
   line-height: 1.55;
@@ -318,7 +403,7 @@
 }
 
 /*
- * Cita tomada de la memoria («…»): subrayado periwinkle grueso. Es el único uso de ese color
+ * Cita tomada de la memoria («…»): subrayado iris grueso. Es el único uso de ese color
  * dentro de una respuesta, así que siempre significa "esto viene de lo que guardaste".
  */
 .answer .cite {
