@@ -53,6 +53,7 @@ from memory.src.infrastructure.adapters.in_memory_database import InMemoryDataba
 from memory.src.infrastructure.adapters.in_memory_storage import InMemoryStorage
 from memory.src.infrastructure.adapters.in_memory_thinking_graph import InMemoryThinkingGraph
 from memory.src.infrastructure.adapters.in_memory_vector_store import InMemoryVectorStore
+from memory.src.infrastructure.adapters.lexical_embedding import LexicalEmbedding
 from memory.src.infrastructure.adapters.local_fs_storage import LocalFsStorage
 from memory.src.infrastructure.adapters.minio_storage import MinioStorage
 from memory.src.infrastructure.adapters.mock_embedding import MockEmbedding
@@ -80,6 +81,9 @@ def _make_embedding():
     if settings.EMBEDDING_PROVIDER == "ollama":
         logger.info("Embeddings via Ollama", model=settings.EMBEDDING_MODEL, dim=settings.EMBEDDING_DIM)
         return OllamaEmbedding(settings.OLLAMA_URL, settings.EMBEDDING_MODEL)
+    if settings.EMBEDDING_PROVIDER == "lexical":
+        logger.info("Embeddings léxicos de desarrollo", dim=settings.EMBEDDING_DIM)
+        return LexicalEmbedding(settings.EMBEDDING_DIM)
     logger.info("Embeddings via Mock (dim=%s)", settings.EMBEDDING_DIM)
     return MockEmbedding(settings.EMBEDDING_DIM)
 

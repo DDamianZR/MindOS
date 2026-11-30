@@ -102,6 +102,9 @@ function CaptureForm() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshPendingCount();
     syncPending();
+    // Enlace directo (la guía de la demo): ?texto= deja la nota escrita, lista para guardar.
+    const textFromUrl = searchParams.get("texto");
+    if (textFromUrl) setText(textFromUrl);
     window.addEventListener("online", syncPending);
     return () => window.removeEventListener("online", syncPending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,7 +160,7 @@ function CaptureForm() {
       )}
 
       <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-8">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5" data-guia="capturar-nota">
           <label htmlFor={textId} className="text-body-sm font-medium text-obsidian">
             Nota
           </label>

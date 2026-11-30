@@ -148,7 +148,7 @@ function ExplainForm() {
       )}
 
       {nodeResult && (
-        <div className="mt-12">
+        <div className="mt-12" data-guia="razonamiento-resultado">
           <Card>
             <div className="flex flex-wrap items-center gap-3">
               <ObjectTypeBadge objectType={nodeResult.object_type} />

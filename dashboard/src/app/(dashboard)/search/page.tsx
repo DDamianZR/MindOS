@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { SearchIcon } from "@/components/icons";
 import { NodeDetailPanel } from "@/components/NodeDetailPanel";
@@ -79,6 +80,9 @@ export default function SearchPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const queryFromUrl = searchParams.get("q");
+  const nodeFromUrl = searchParams.get("nodo");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -88,10 +92,14 @@ export default function SearchPage() {
       return;
     }
     queryRef.current?.setCustomValidity("");
+    await runSearch(query);
+  }
+
+  async function runSearch(text: string) {
     setIsLoading(true);
     setError(null);
     try {
-      const [s, c] = await Promise.all([search(query, limit), getContext(query, limit, 1)]);
+      const [s, c] = await Promise.all([search(text, limit), getContext(text, limit, 1)]);
       setSearchResults(s);
       setContext(c);
     } catch (err) {
@@ -100,6 +108,17 @@ export default function SearchPage() {
       setIsLoading(false);
     }
   }
+
+  // Enlaces directos (la guía de la demo): ?q= hace la búsqueda y ?nodo= abre esa nota.
+  useEffect(() => {
+    if (!queryFromUrl) return;
+    // Igual que un envío del formulario, pero disparado por la URL.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuery(queryFromUrl);
+    setSelectedNodeId(nodeFromUrl);
+    runSearch(queryFromUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryFromUrl, nodeFromUrl]);
 
   const announcement = !searchResults
     ? ""
@@ -229,7 +248,7 @@ export default function SearchPage() {
         )}
 
         {searchResults && searchResults.results.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-16" data-guia="buscar-resultados">
             <SectionTitle aside={`${searchResults.results.length}`}>Resultados</SectionTitle>
             <ul className="divide-y divide-hairline">
               {searchResults.results.map((r) => (
