@@ -18,9 +18,14 @@ export interface Diagram {
   status: DiagramStatus;
   /** Qué muestra, en 1-2 frases en español, para alguien que conoce el producto pero no el código. */
   description: string;
-  /** Código Mermaid (v11). Obligatorio si status = "generated". */
+  /** Código Mermaid (v11). Un diagrama "generated" lleva esto o `plantuml`. */
   mermaid?: string;
-  /** SVGs ya renderizados bajo /public. Obligatorio si status = "existing". */
+  /**
+   * Fuente PlantUML (ruta relativa a la raíz, en docs/diagramas/src). Se usa para lo que Mermaid
+   * no dibuja bien, como los carriles. Su SVG renderizado va en `svgs`.
+   */
+  plantuml?: string;
+  /** SVGs ya renderizados bajo /public. Obligatorio si status = "existing" o si hay `plantuml`. */
   svgs?: Array<{ src: string; caption: string }>;
   /** Archivos del repo en los que se basa (rutas relativas a la raíz). Vacío si not_applicable. */
   basedOn: string[];

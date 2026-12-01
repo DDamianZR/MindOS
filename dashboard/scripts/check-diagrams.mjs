@@ -44,6 +44,33 @@ function fail(where, message) {
   console.log(`  ✗ ${where}: ${message}`);
 }
 
+// Reglas de redacción de docs/diagramas/convenciones.md que se pueden comprobar con un patrón.
+const STYLE_RULES = [
+  [/\bF\d+-T\d+\b|\bStage \d\b/, "claves internas del plan (F1-T2, Stage 3)"],
+  [/\(IA\)/, "etiqueta «(IA)»"],
+  [/(^|[^\p{L}])(Tú|Dueño|la persona)([^\p{L}]|$)/u, "el actor se llama «Usuario»"],
+  [/→|·/, "flechas tipográficas o separadores decorativos"],
+  [/\p{Extended_Pictographic}/u, "emojis"],
+];
+const LOWERCASE_YES_NO = /\|\s*(sí|si|no)\s*\|/;
+
+function checkStyle(where, d) {
+  const prose = [d.title, d.description, d.mermaid].filter(Boolean).join("\n");
+  for (const [pattern, rule] of STYLE_RULES) {
+    if (pattern.test(prose)) fail(where, `convenciones: ${rule}`);
+  }
+  if (d.mermaid && LOWERCASE_YES_NO.test(d.mermaid)) {
+    fail(where, "convenciones: las salidas de una decisión son «Sí» / «No»");
+  }
+  if (d.mermaid && /^\s*(flowchart|graph)\b/.test(d.mermaid)) {
+    for (const line of d.mermaid.split("\n")) {
+      if ((line.match(/<br\s*\/?>/g) ?? []).length > 1) {
+        fail(where, `convenciones: más de dos líneas en un nodo -> ${line.trim()}`);
+      }
+    }
+  }
+}
+
 for (const file of files) {
   const exportName = CATEGORIES[file];
   if (!exportName) {
@@ -77,9 +104,20 @@ for (const file of files) {
     if (!Array.isArray(d.basedOn)) fail(where, "basedOn debe ser una lista");
     tally[d.status] = (tally[d.status] ?? 0) + 1;
 
-    if (d.status === "generated") {
+    if (d.status !== "not_applicable") checkStyle(where, d);
+
+    if (d.status === "generated" && d.plantuml) {
+      if (!existsSync(join(ROOT, "..", d.plantuml))) fail(where, `no existe la fuente ${d.plantuml}`);
+      if (!d.svgs?.length) fail(where, "un diagrama PlantUML necesita su SVG en svgs");
+      for (const svg of d.svgs ?? []) {
+        if (!existsSync(join(ROOT, "public", svg.src))) fail(where, `no existe public${svg.src} (corre el render)`);
+      }
+      for (const path of d.basedOn ?? []) {
+        if (!existsSync(join(ROOT, "..", path))) fail(where, `basedOn apunta a un archivo que no existe: ${path}`);
+      }
+    } else if (d.status === "generated") {
       if (!d.mermaid?.trim()) {
-        fail(where, "status generated sin código mermaid");
+        fail(where, "status generated sin código mermaid ni plantuml");
         continue;
       }
       if (/%%\{\s*init/.test(d.mermaid)) fail(where, "no uses directivas %%{init}%%: el tema lo pone la app");

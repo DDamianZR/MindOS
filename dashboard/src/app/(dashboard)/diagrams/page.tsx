@@ -270,7 +270,7 @@ function DiagramsCatalog() {
       <DiagramsHeader />
       <CatalogCounts diagrams={diagrams} />
       {verifying ? (
-        <Verification diagrams={diagrams.filter((diagram) => diagram.status === "generated")} />
+        <Verification diagrams={diagrams.filter((diagram) => diagram.status === "generated" && diagram.mermaid)} />
       ) : (
         selected && (
           <div className="mt-16">
