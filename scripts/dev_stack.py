@@ -1,8 +1,9 @@
 """
 Stack local de desarrollo de MindOS, sin Docker (Fase 7).
 
-    python scripts/dev_stack.py            # memory + agents + gateway
-    python scripts/dev_stack.py agents     # un solo servicio (lo usa .claude/launch.json)
+    python scripts/dev_stack.py            # memory + agents + gateway (+ telegram si hay token)
+    python scripts/dev_stack.py agents     # un solo servicio
+    python scripts/dev_stack.py telegram   # solo el canal de Telegram, contra un stack en marcha
     python scripts/dev_stack.py seed       # carga notas de ejemplo en la memoria en marcha
     python scripts/demo_escom.py           # o la memoria de demo completa (docs/demo/guia-demo.md)
 
@@ -13,6 +14,9 @@ contra Postgres/Redis reales sigue siendo `docker compose` (ver plan/06).
 El Dashboard se levanta aparte: `npm --prefix dashboard run dev`, y se entra con las
 credenciales de desarrollo de abajo. El asistente usa Claude si `ANTHROPIC_API_KEY` está en el
 entorno o en el `.env` de la raíz; si no, responde en modo demostración.
+
+El canal de Telegram (`telegram/`) arranca solo si `TELEGRAM_BOT_TOKEN` está en el entorno o en el
+`.env`; usa la misma API key de servicio que el Gateway. Si se cae, el resto sigue en marcha.
 """
 import os
 import subprocess
@@ -35,6 +39,20 @@ MODULES = {
     "memory": "memory.src.main:app",
     "agents": "agents.src.main:app",
 }
+CORE_SERVICES = ("memory", "agents", "gateway")
+
+
+def env_or_dotenv(name: str) -> str:
+    """Un valor del entorno o, si no está, del `.env` de la raíz (como lo leen los servicios)."""
+    if os.environ.get(name):
+        return os.environ[name]
+    from dotenv import dotenv_values
+
+    return dotenv_values(ROOT / ".env").get(name) or ""
+
+
+def service_api_key() -> str:
+    return os.environ.get("MINDOS_API_KEY") or DEV_API_KEY
 
 
 def service_env(service: str) -> dict[str, str]:
@@ -69,17 +87,24 @@ def service_env(service: str) -> dict[str, str]:
             "DASHBOARD_URL": os.environ.get("DASHBOARD_URL", "http://localhost:3000"),
             # Si el entorno trae credenciales propias (p.ej. para usar esta máquina como servidor de
             # pruebas expuesto), se usan esas; los valores de desarrollo son públicos en el repo.
-            "MINDOS_API_KEY": os.environ.get("MINDOS_API_KEY") or DEV_API_KEY,
+            "MINDOS_API_KEY": service_api_key(),
             "JWT_SECRET": os.environ.get("JWT_SECRET") or DEV_JWT_SECRET,
             "MINDOS_ADMIN_USERNAME": os.environ.get("MINDOS_ADMIN_USERNAME") or DEV_USERNAME,
             "MINDOS_ADMIN_PASSWORD_HASH": (
                 os.environ.get("MINDOS_ADMIN_PASSWORD_HASH") or hash_password(DEV_PASSWORD)
             ),
         })
+    elif service == "telegram":
+        env.update({
+            "GATEWAY_URL": f"http://localhost:{PORTS['gateway']}",
+            "MINDOS_API_KEY": service_api_key(),
+        })
     return env
 
 
-def uvicorn_command(service: str) -> list[str]:
+def command(service: str) -> list[str]:
+    if service == "telegram":
+        return [sys.executable, "-m", "telegram.src.main"]
     return [
         sys.executable, "-m", "uvicorn", MODULES[service],
         "--host", "127.0.0.1", "--port", str(PORTS[service]),
@@ -87,27 +112,37 @@ def uvicorn_command(service: str) -> list[str]:
 
 
 def run_one(service: str) -> int:
-    return subprocess.call(uvicorn_command(service), cwd=ROOT, env=service_env(service))
+    return subprocess.call(command(service), cwd=ROOT, env=service_env(service))
 
 
 def run_all() -> int:
-    processes = [
-        subprocess.Popen(uvicorn_command(service), cwd=ROOT, env=service_env(service))
-        for service in ("memory", "agents", "gateway")
-    ]
+    processes = {
+        service: subprocess.Popen(command(service), cwd=ROOT, env=service_env(service))
+        for service in CORE_SERVICES
+    }
+    telegram = None
+    if env_or_dotenv("TELEGRAM_BOT_TOKEN"):
+        telegram = subprocess.Popen(command("telegram"), cwd=ROOT, env=service_env("telegram"))
     print(
         f"\nMindOS local: Gateway en http://localhost:{PORTS['gateway']}\n"
         f"Entra al Dashboard con usuario '{DEV_USERNAME}' y contraseña '{DEV_PASSWORD}'.\n"
-        "Ctrl+C detiene los tres servicios.\n"
+        + ("Canal de Telegram: en marcha.\n" if telegram else
+           "Canal de Telegram: apagado (no hay TELEGRAM_BOT_TOKEN en el .env).\n")
+        + "Ctrl+C detiene todo.\n"
     )
     try:
-        while all(p.poll() is None for p in processes):
+        while all(p.poll() is None for p in processes.values()):
+            if telegram and telegram.poll() is not None:
+                print(f"\nEl canal de Telegram se detuvo (código {telegram.returncode}); "
+                      "el resto sigue en marcha. Revisa el token y la lista de usuarios.\n")
+                telegram = None
             time.sleep(0.5)
     except KeyboardInterrupt:
         pass
     finally:
-        for p in processes:
-            p.terminate()
+        for p in [*processes.values(), telegram]:
+            if p and p.poll() is None:
+                p.terminate()
     return 0
 
 
@@ -164,9 +199,9 @@ def main() -> int:
         return run_all()
     if target == "seed":
         return seed()
-    if target in MODULES:
+    if target in MODULES or target == "telegram":
         return run_one(target)
-    print(f"Uso: python scripts/dev_stack.py [{' | '.join(MODULES)} | seed]")
+    print(f"Uso: python scripts/dev_stack.py [{' | '.join(MODULES)} | telegram | seed]")
     return 2
 
 
