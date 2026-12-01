@@ -1,6 +1,7 @@
 // Valida el catálogo de diagramas (Fase 8) sin navegador:
 //   node scripts/check-diagrams.mjs                 -> las 8 categorías
 //   node scripts/check-diagrams.mjs uml procesos    -> solo esas
+//   node scripts/check-diagrams.mjs produccion      -> los diagramas de la página /produccion
 //
 // Comprueba la forma de cada entrada (ids, slugs, estado coherente con sus campos, SVG que
 // existen en public/) y que cada código Mermaid PARSEA con la misma versión de Mermaid que usa
@@ -35,7 +36,8 @@ const CATEGORIES = {
 const EXPECTED = { "1": 14, "2": 6, "3": 13, "4": 6, "5": 8, "6": 9, "7": 8, "8": 14 };
 
 const wanted = process.argv.slice(2);
-const files = wanted.length ? wanted : Object.keys(CATEGORIES);
+const checkProduction = wanted.length === 0 || wanted.includes("produccion");
+const files = wanted.length ? wanted.filter((name) => name !== "produccion") : Object.keys(CATEGORIES);
 let problems = 0;
 const tally = { generated: 0, existing: 0, not_applicable: 0 };
 
@@ -63,9 +65,9 @@ function checkStyle(where, d) {
     fail(where, "convenciones: las salidas de una decisión son «Sí» / «No»");
   }
   if (d.mermaid && /^\s*(flowchart|graph)\b/.test(d.mermaid)) {
-    for (const line of d.mermaid.split("\n")) {
-      if ((line.match(/<br\s*\/?>/g) ?? []).length > 1) {
-        fail(where, `convenciones: más de dos líneas en un nodo -> ${line.trim()}`);
+    for (const [, label] of d.mermaid.matchAll(/"([^"]*)"/g)) {
+      if ((label.match(/<br\s*\/?>/g) ?? []).length > 1) {
+        fail(where, `convenciones: más de dos líneas en un nodo -> ${label}`);
       }
     }
   }
@@ -142,6 +144,25 @@ for (const file of files) {
     }
   }
   console.log(`  ${category.diagrams.length} diagramas revisados`);
+}
+
+if (checkProduction) {
+  const { PRODUCTION_DIAGRAMS } = await import(pathToFileURL(join(ROOT, "src/content/produccion.ts")).href);
+  console.log("\nproduccion.ts");
+  for (const d of PRODUCTION_DIAGRAMS) {
+    const where = `produccion ${d.slug}`;
+    if (!d.title || !d.description || !d.mermaid?.trim()) fail(where, "faltan title, description o mermaid");
+    checkStyle(where, d);
+    for (const path of d.basedOn ?? []) {
+      if (!existsSync(join(ROOT, "..", path))) fail(where, `basedOn apunta a un archivo que no existe: ${path}`);
+    }
+    try {
+      await mermaid.parse(d.mermaid);
+    } catch (e) {
+      fail(where, `Mermaid no lo puede leer -> ${String(e.message ?? e).split("\n").slice(0, 3).join(" | ")}`);
+    }
+  }
+  console.log(`  ${PRODUCTION_DIAGRAMS.length} diagramas revisados`);
 }
 
 console.log(
