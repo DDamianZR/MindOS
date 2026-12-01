@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     INBOUND_STREAM: str = "mindos.comms"
     OUTBOUND_STREAM: str = "mindos.comms.outbound"
 
+    # Cómo llega un mensaje entrante al pipeline de ingestión: `redis` (el bus, lo normal) o
+    # `http` (directo a Memory, para el arranque local sin Redis de scripts/dev_stack.py).
+    INBOUND_TRANSPORT: str = "redis"
+    MEMORY_URL: str = "http://localhost:8001"
+
     # Mensajería saliente (F3-T7): a qué canales se puede ENTREGAR una respuesta. Solo WhatsApp
     # tiene entrega bidireccional real hoy — CLI/REST son de solo-captura (F3-T3).
     WHATSAPP_URL: str = "http://localhost:8004"

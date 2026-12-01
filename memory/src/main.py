@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, status
 from mindos_common.context import set_correlation_id
 from mindos_common.event_bus import RedisEventBus
 from mindos_common.ids import new_id
@@ -32,6 +32,7 @@ from mindos_schemas.api.v1.memory_dto import (
 )
 from mindos_schemas.capabilities import Capability, RegisterCapabilitiesRequest
 from mindos_schemas.domain import RelationType
+from mindos_schemas.events.v1.communication_events import MessageReceivedEventData
 from mindos_schemas.events.v1.memory_events import (
     ContradictionDetectedEventData,
     KnowledgeArchivedEventData,
@@ -350,6 +351,23 @@ pipeline_service = IngestionPipelineService(
 async def health():
     """Liveness básico para healthchecks de Docker/Traefik."""
     return {"status": "ok", "service": "memory", "database": settings.DATABASE_TYPE}
+
+
+@app.post("/api/v1/memory/inbound", status_code=status.HTTP_202_ACCEPTED)
+async def receive_inbound_message(
+    data: MessageReceivedEventData,
+    background_tasks: BackgroundTasks,
+    x_correlation_id: UUID | None = Header(default=None, alias="X-Correlation-Id"),
+):
+    """
+    Entrada HTTP al pipeline de ingestión, equivalente a consumir `message.received` del bus.
+    La usa Comms cuando no hay Redis (arranque local de scripts/dev_stack.py). Responde en cuanto
+    acepta el mensaje y lo procesa en segundo plano, igual que el consumidor del stream.
+    """
+    correlation_id = x_correlation_id or new_id()
+    event = {"data": data.model_dump_json(), "correlation_id": str(correlation_id)}
+    background_tasks.add_task(pipeline_service.handle_event, event)
+    return {"status": "accepted", "message_id": data.message_id}
 
 
 @app.post(
