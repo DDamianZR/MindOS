@@ -119,7 +119,7 @@ Estas consecuencias salen del código. La valoración —si al equipo le convien
 - Cambiar el proveedor se hace en el adaptador. Memory elige embeddings con `EMBEDDING_PROVIDER` (`ollama`, `lexical` o mock) en `memory/src/main.py`. Agents, con `LLM_PROVIDER=auto`, usa Claude si hay credencial y, si no, Ollama en producción o un mock en desarrollo (`agents/src/main.py`, `resolve_llm_provider`).
 - El bus no es el camino de todas las llamadas. Agents consulta Memory por HTTP (`HttpMemoryGateway`) y avisa a Comms por HTTP. Dos de los tres streams no tienen suscriptor (F8-T14, todavía abierta en `plan/09-agente-y-consola.md`).
 - Parte del estado no está detrás de un adaptador durable. Las aprobaciones usan `InMemoryApprovalStore` y el registro de capacidades `InMemoryCapabilityRegistry`. El diagrama [/diagrams?d=6.7](/diagrams?d=6.7) marca que ese estado se pierde con el proceso.
-- En la presentación no hay Docker ni Redis: `scripts/dev_stack.py` levanta Memory, Agents y Gateway en memoria. El estilo se mantiene (los mismos puertos, otros adaptadores) y la persistencia no.
+- En la presentación no hay Docker ni Redis: `scripts/dev_stack.py` levanta Memory, Agents, Comms y Gateway en memoria. El estilo se mantiene (los mismos puertos, otros adaptadores: Comms entrega las capturas a Memory por HTTP en lugar del bus) y la persistencia no.
 
 [[PENDIENTE: ventajas y desventajas que vivimos con este estilo]]
 

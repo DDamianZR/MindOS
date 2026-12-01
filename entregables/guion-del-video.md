@@ -69,6 +69,6 @@ que el software funciona, así que lo central es la demostración en vivo, no la
 | Falla | Qué hacer |
 |---|---|
 | El asistente no responde | Mostrar la captura de esa pantalla y seguir; explicar en una frase qué debería verse. |
-| Telegram no contesta | Pedirle al asistente de la consola «guarda que…»: lo guarda con su propia herramienta. Ojo: la pantalla Memoria → Capturar usa Comms, que `dev_stack.py` no levanta, así que en esta demo no funciona. |
+| Telegram no contesta | Capturar desde la consola (Memoria → Capturar) o pedirle al asistente «guarda que…». |
 | Se reinició la memoria | `python scripts/demo_escom.py` antes de grabar; si ya se está grabando, usar las capturas. |
 | Se pasa de 7 minutos | Recortar primero el bloque de diagramas: el de la demo en vivo es el que valida. |

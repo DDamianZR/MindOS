@@ -54,10 +54,6 @@ El tope es diez. Estas dos no se suman: reemplazan a la 9 o a la 10.
 | Sustituye a la 9 | Chat de Telegram | No es una ruta de la consola. El canal está en `telegram/src/application/services/conversation_service.py`. | El mensaje «Guarda que la Dra. Ríos pidió…» y la respuesta del bot. Una foto o una nota de voz debe verse solo si se quiere mostrar el aviso «Por ahora solo leo mensajes de texto.» | El mismo texto de la toma 9. La cuenta tiene que estar en `TELEGRAM_ALLOWED_USER_IDS`. | [[PENDIENTE]] |
 | Sustituye a la 10 | Aprobaciones | `/approvals` | Con la demo sola se ve «No hay nada esperando tu aprobación.» Para mostrar «Aprobar» / «Rechazar» y luego «Aprobada» o «Rechazada» hace falta un registro `pending`, y el script no lo crea. | Ninguno en `demo_escom.py`. | [[PENDIENTE]] |
 
-> **Aviso:** la pantalla Capturar envía a `POST /api/v1/comms/inbound`, y `scripts/dev_stack.py` no
-> levanta Comms. Con el arranque de la demo esa captura falla (502). Para la toma 9 conviene usar
-> Telegram o pedirle al asistente «guarda que…».
-
 [[PENDIENTE: elegir si el video enseña Telegram en lugar de Capturar, y si enseña Aprobaciones en lugar de Rutinas. Si Aprobaciones entra, anotar qué capacidad se usó para dejar una pendiente.]]
 
 [[PENDIENTE: ¿qué cambiarías de cerrar en Rutinas y dejar fuera `/produccion`, que el guion ofrece solo «si hay tiempo»?]]

@@ -31,22 +31,25 @@ Diagramas ya hechos:
 
 ### 1. Despliegue de las presentaciones
 
-Lo levanta `scripts/dev_stack.py`. El docstring del script lo resume: sin Docker, sin PostgreSQL y sin Redis, con datos en memoria y embeddings simulados. El comando sin argumentos arranca tres procesos y, si hay token, un cuarto:
+Lo levanta `scripts/dev_stack.py`. El docstring del script lo resume: sin Docker, sin PostgreSQL y sin Redis, con datos en memoria y embeddings simulados. El comando sin argumentos arranca cuatro procesos y, si hay token, un quinto:
 
 | Proceso | Módulo | Dónde escucha |
 |---|---|---|
 | Memory | `memory.src.main:app` | `127.0.0.1:8001` |
 | Agents | `agents.src.main:app` | `127.0.0.1:8002` |
+| Comms | `comms.src.main:app` | `127.0.0.1:8003` |
 | Gateway | `gateway.src.main:app` | `127.0.0.1:8000` |
 | Canal de Telegram | `telegram.src.main` | No escucha. Sale a la API de Telegram con long polling (`getUpdates`) |
 
-Telegram solo arranca si `TELEGRAM_BOT_TOKEN` está en el entorno o en el `.env` de la raíz. Si ese proceso se cae, Memory, Agents y Gateway siguen (`scripts/dev_stack.py`).
+Telegram solo arranca si `TELEGRAM_BOT_TOKEN` está en el entorno o en el `.env` de la raíz. Si ese proceso se cae, los demás siguen (`scripts/dev_stack.py`).
 
 La consola no entra en ese script. Se levanta con `npm --prefix dashboard run dev` (`next dev` en `dashboard/package.json`). El Gateway espera el origen `http://localhost:3000` (`DASHBOARD_URL`).
 
 En ese arranque Memory queda así (`service_env` del mismo script): `DATABASE_TYPE=in_memory`, `STORAGE_TYPE=in_memory`, `EMBEDDING_PROVIDER=lexical` salvo que el entorno ya traiga otro, `LLM_PROVIDER=mock`, `OCR_PROVIDER=mock`, `STT_PROVIDER=mock`. El cupo del Gateway es el adaptador en memoria. Agents no recibe `AGENTS_STORE`, así que usa el defecto `in_memory` de `agents/src/config.py`. Si `ANTHROPIC_API_KEY` está en el entorno o en el `.env`, el asistente llama a Claude; si no, responde en modo demostración (docstring de `scripts/dev_stack.py` y `resolve_llm_provider` en `agents/src/main.py`).
 
-Comms, WhatsApp, el servidor MCP, Traefik, PostgreSQL y Redis no se levantan. `COMMS_URL` apunta a `http://localhost:8003`, pero ningún proceso escucha ahí.
+Comms arranca con `INBOUND_TRANSPORT=http`: como no hay Redis, entrega cada captura (pantalla Capturar, PWA, CLI) directo al pipeline de ingestión de Memory por `POST /api/v1/memory/inbound`, en lugar de publicarla en el bus (`comms/src/infrastructure/adapters/http_inbound_handler.py`). En el despliegue objetivo el transporte vuelve a ser `redis`, el valor por defecto.
+
+WhatsApp, el servidor MCP, Traefik, PostgreSQL y Redis no se levantan.
 
 La memoria que se muestra en clase la carga `scripts/demo_escom.py` contra Memory en el puerto 8001 y Agents en el 8002, no contra el Gateway. Antes de escribir, pide `GET http://localhost:8001/health`. La guía (`docs/demo/guia-demo.md`) dice que tarda 4 o 5 minutos porque, sin Redis, cada escritura espera unos segundos al bus. `publish_event` en `memory/src/main.py` intenta publicar y, si Redis no está, registra una advertencia y sigue. Al terminar el proceso, lo de la memoria se pierde: la guía pide volver a ejecutar `demo_escom.py`.
 
@@ -100,12 +103,15 @@ flowchart TB
     gwL["Gateway<br/>127.0.0.1:8000"]
     memL["Memory<br/>127.0.0.1:8001<br/>adaptadores en memoria"]
     agL["Agents<br/>127.0.0.1:8002"]
+    coL["Comms<br/>127.0.0.1:8003"]
     tgL["Canal Telegram<br/>solo si hay token"]
     nav --> consola
     consola -->|HTTP| gwL
     tgL -->|HTTP| gwL
     gwL --> memL
     gwL --> agL
+    gwL --> coL
+    coL -->|captura por HTTP| memL
     agL --> memL
   end
   tgApi["API de Telegram"]
@@ -153,7 +159,7 @@ flowchart TB
 
 | Nodo | Artefacto | Cómo llega ahí | Persistencia |
 |---|---|---|---|
-| PC Windows, presentación | Proceso Uvicorn de Memory, Agents y Gateway | `python scripts/dev_stack.py` | Ninguna. Al cerrar la terminal se pierde. |
+| PC Windows, presentación | Proceso Uvicorn de Memory, Agents, Comms y Gateway | `python scripts/dev_stack.py` | Ninguna. Al cerrar la terminal se pierde. |
 | PC Windows, presentación | Proceso del canal Telegram | El mismo comando, si hay `TELEGRAM_BOT_TOKEN` | No guarda la memoria. El offset de long polling vive en el proceso. |
 | PC Windows, presentación | Consola Next.js en desarrollo | `npm --prefix dashboard run dev` | No guarda el conocimiento. |
 | PC Windows, presentación | Datos de la demo | `python scripts/demo_escom.py`, con el stack ya en marcha | Solo en el proceso de Memory. La guía pide no mezclarlo con `python scripts/dev_stack.py seed`. |
