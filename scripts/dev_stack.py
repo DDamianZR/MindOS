@@ -1,7 +1,7 @@
 """
 Stack local de desarrollo de MindOS, sin Docker (Fase 7).
 
-    python scripts/dev_stack.py            # memory + agents + gateway (+ telegram si hay token)
+    python scripts/dev_stack.py            # memory + agents + comms + gateway (+ telegram si hay token)
     python scripts/dev_stack.py agents     # un solo servicio
     python scripts/dev_stack.py telegram   # solo el canal de Telegram, contra un stack en marcha
     python scripts/dev_stack.py seed       # carga notas de ejemplo en la memoria en marcha
@@ -33,13 +33,14 @@ DEV_PASSWORD = "mindos-dev"
 DEV_API_KEY = "dev-only-api-key"
 DEV_JWT_SECRET = "dev-only-jwt-secret-no-usar-fuera-de-esta-maquina"
 
-PORTS = {"gateway": 8000, "memory": 8001, "agents": 8002}
+PORTS = {"gateway": 8000, "memory": 8001, "agents": 8002, "comms": 8003}
 MODULES = {
     "gateway": "gateway.src.main:app",
     "memory": "memory.src.main:app",
     "agents": "agents.src.main:app",
+    "comms": "comms.src.main:app",
 }
-CORE_SERVICES = ("memory", "agents", "gateway")
+CORE_SERVICES = ("memory", "agents", "comms", "gateway")
 
 
 def env_or_dotenv(name: str) -> str:
@@ -65,7 +66,7 @@ def service_env(service: str) -> dict[str, str]:
     env.update({
         "MEMORY_URL": f"http://localhost:{PORTS['memory']}",
         "AGENTS_URL": f"http://localhost:{PORTS['agents']}",
-        "COMMS_URL": "http://localhost:8003",
+        "COMMS_URL": f"http://localhost:{PORTS['comms']}",
     })
 
     if service == "memory":
@@ -94,6 +95,10 @@ def service_env(service: str) -> dict[str, str]:
                 os.environ.get("MINDOS_ADMIN_PASSWORD_HASH") or hash_password(DEV_PASSWORD)
             ),
         })
+    elif service == "comms":
+        # Sin Redis, la captura de la consola (Capturar, la PWA, la CLI) va directo al pipeline
+        # de ingestión de Memory por HTTP en vez de publicarse en el bus.
+        env.update({"INBOUND_TRANSPORT": "http"})
     elif service == "telegram":
         env.update({
             "GATEWAY_URL": f"http://localhost:{PORTS['gateway']}",

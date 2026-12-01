@@ -16,6 +16,7 @@ from comms.src.application.ports.communication import (
 )
 from comms.src.config import settings
 from comms.src.infrastructure.adapters.event_bus_inbound_handler import EventBusInboundHandler
+from comms.src.infrastructure.adapters.http_inbound_handler import HttpInboundHandler
 from comms.src.infrastructure.adapters.whatsapp_outbound_adapter import WhatsAppOutboundAdapter
 
 configure_logging("CommsService", settings.MINDOS_ENV)
@@ -29,7 +30,16 @@ app = FastAPI(
 
 # Bus de eventos (Redis Streams). La construcción es perezosa: no conecta hasta publicar.
 event_bus = RedisEventBus(settings.REDIS_URL)
-inbound_handler: CommunicationInboundPort = EventBusInboundHandler(event_bus, settings.INBOUND_STREAM)
+
+
+def _make_inbound_handler() -> CommunicationInboundPort:
+    if settings.INBOUND_TRANSPORT == "http":
+        logger.info("Mensajes entrantes directo a Memory por HTTP (sin bus)", memory_url=settings.MEMORY_URL)
+        return HttpInboundHandler(httpx.AsyncClient(timeout=15.0), settings.MEMORY_URL)
+    return EventBusInboundHandler(event_bus, settings.INBOUND_STREAM)
+
+
+inbound_handler: CommunicationInboundPort = _make_inbound_handler()
 
 # F3-T7: canales con entrega bidireccional real. CLI/REST no están aquí a propósito — son de
 # solo-captura (F3-T3), no tienen una conexión persistente a la que entregarles una respuesta.
@@ -104,7 +114,7 @@ async def receive_inbound_message(
         logger.error("No se pudo capturar el mensaje entrante", provider=request.provider, error=str(e))
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="No se pudo capturar el mensaje (event bus no disponible). Intenta de nuevo.",
+            detail="No se pudo capturar el mensaje (el pipeline de ingestión no está disponible). Intenta de nuevo.",
         ) from e
 
     return InboundMessageResponse(status="received", message_id=message_id, provider=request.provider)
