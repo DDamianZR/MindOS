@@ -312,3 +312,28 @@ ejecución de rutina se anota con su rutina y su ejecución (migración `0002_us
 rutinas devuelven su costo acumulado y un estimado mensual: costo medio por ejecución × veces que
 dispara el horario en 30 días. Verificado en vivo: una rutina `* * * * *` con dos ejecuciones
 reales sumó US$0,025, y la consola avisó que a ese ritmo serían unos US$549 al mes.
+
+## Canal de Telegram — 2026-12-01
+
+MindOS se presenta desde esta laptop, solo durante las demostraciones, y la persona le habla desde
+Telegram. Servicio nuevo `telegram/`, independiente de `comms/` y `whatsapp/`:
+
+- **Long polling** (`getUpdates`) en lugar de webhook: no hace falta abrir puertos, ni tener dominio
+  ni TLS público, y funciona detrás de cualquier red.
+- **Habla con el asistente, no con la captura cruda.** Cada mensaje va a
+  `POST /api/v1/agents/assistant/chat` por el Gateway, con la API key de servicio. Guardar algo lo
+  hace el asistente con su herramienta, igual que en el Dashboard. Telegram no muestra texto a
+  medio escribir, así que el canal junta el stream SSE completo y responde en HTML con las fuentes.
+- **Lista blanca** `TELEGRAM_ALLOWED_USER_IDS`. Vacía = nadie; a un desconocido solo se le dice su
+  ID, para que la persona dueña pueda autorizarse sin buscarlo en otro lado.
+- **El token no aparece en los logs:** el logger de httpx se sube a WARNING y los errores de la
+  Bot API no llevan la URL.
+- `dev_stack.py` arranca el canal si hay token; si el canal cae, el resto del stack sigue en marcha.
+
+**Verificado:** 27 tests propios, y en vivo, el stack local con una Bot API simulada (la URL es
+configurable): usuario no autorizado, `/ayuda` y una pregunta que cruzó el Gateway real y volvió
+con fuentes. Sin probar todavía con un bot real (falta el token de @BotFather).
+
+**Pendiente:** fotos y notas de voz (hoy solo texto); entregar por Telegram los resultados de las
+rutinas (un `TelegramOutboundAdapter` en `comms` como el de WhatsApp); imagen Docker y servicio en
+`docker-compose` cuando MindOS viva en un servidor.

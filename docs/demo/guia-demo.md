@@ -58,6 +58,25 @@ las envías tú, para que el público vea el clic.
 > Todo corre en memoria. Si reinicias los servicios, vuelve a correr el paso 3.
 > No cargues también `dev_stack.py seed`: son notas sobre MindOS que no van con el personaje.
 
+### Telegram
+
+Con `TELEGRAM_BOT_TOKEN` en el `.env`, `dev_stack.py` levanta también el canal de Telegram, y desde
+el celular le puedes hablar a la misma memoria que ve el Dashboard. No abre ningún puerto: el canal
+le pregunta a Telegram por mensajes nuevos (long polling), así que funciona en la laptop, detrás de
+cualquier red.
+
+Preparación, una sola vez:
+
+1. En Telegram, abre @BotFather, envía `/newbot` y copia el token en el `.env` como
+   `TELEGRAM_BOT_TOKEN`.
+2. Levanta el stack y escríbele al bot. Como todavía no estás autorizado, te contesta con tu ID.
+3. Ponlo en el `.env` como `TELEGRAM_ALLOWED_USER_IDS` (varios, separados por comas) y reinicia
+   `dev_stack.py`. Cualquier otra cuenta solo recibe su ID; nunca llega al asistente.
+
+En el bot, cada mensaje es una pregunta al asistente, con las mismas herramientas y fuentes que en
+el Dashboard. `/nueva` empieza otra conversación y `/ayuda` muestra los comandos. Por ahora solo
+lee texto: las fotos y las notas de voz reciben un aviso.
+
 ---
 
 ## 2. El personaje
@@ -181,6 +200,11 @@ Escribe algo del momento, por ejemplo:
 > de 2023 en adelante.
 
 Después búscalo en Buscar (`trabajos relacionados artículos`). Tarda unos segundos en guardarse.
+
+**Con Telegram:** hazlo desde el celular, frente al público. Escríbele al bot «Guarda que la Dra.
+Ríos pidió…»: el asistente lo guarda en la memoria y en la consola aparece con la misma búsqueda.
+Remata con una pregunta, por ejemplo «¿Qué me falta para el TT1?», y enseña las fuentes al final
+de la respuesta.
 
 ### Paso 9 · Rutinas: que trabaje por mí (1 min)
 
