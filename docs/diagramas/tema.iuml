@@ -1,0 +1,121 @@
+' Tema común de los diagramas PlantUML de MindOS (ver docs/diagramas/convenciones.md).
+' Monocromo, trazo de 1 px, Arial y conectores ortogonales: el mismo acabado que los diagramas
+' Mermaid del catálogo de la consola.
+
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultFontColor #1F2328
+skinparam wrapWidth 260
+skinparam maxMessageSize 200
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #3D434B
+skinparam ArrowThickness 1
+skinparam ArrowFontSize 11
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam NoteBackgroundColor #FFF8DB
+skinparam NoteBorderColor #B59A3B
+skinparam LegendBackgroundColor #FFFFFF
+skinparam LegendBorderColor #8C939D
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+  HeaderBackgroundColor #F3F4F6
+  AttributeFontSize 11
+}
+skinparam stereotypeCBackgroundColor #FFFFFF
+skinparam stereotypeIBackgroundColor #FFFFFF
+skinparam stereotypeABackgroundColor #FFFFFF
+skinparam stereotypeEBackgroundColor #FFFFFF
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #8C939D
+  FontStyle bold
+}
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam queue {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+}
+
+skinparam sequence {
+  LifeLineBorderColor #8C939D
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #1F2328
+  ActorBackgroundColor #FFFFFF
+  ActorBorderColor #1F2328
+  GroupBackgroundColor #F7F8FA
+  GroupBorderColor #8C939D
+  BoxBackgroundColor #F7F8FA
+  BoxBorderColor #8C939D
+}
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #1F2328
+  StartColor #1F2328
+  EndColor #1F2328
+  BarColor #1F2328
+}
+
+skinparam swimlane {
+  BorderColor #8C939D
+  BorderThickness 1
+  TitleFontStyle bold
+  TitleFontSize 12
+  TitleBackgroundColor #F7F8FA
+}
+
+skinparam partition {
+  BackgroundColor #FFFFFF
+  BorderColor #8C939D
+  FontStyle bold
+}
+
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2328
+  StartColor #1F2328
+  EndColor #1F2328
+}
+
+' En UML las acciones de un diagrama de actividad son rectángulos de esquinas redondeadas.
+<style>
+activityDiagram {
+  activity {
+    RoundCorner 12
+  }
+}
+</style>

@@ -4,6 +4,7 @@ Renderiza los diagramas UML del modelo de dominio (docs/modelo-dominio/src/**/*.
   python docs/modelo-dominio/render.py            # renderiza todo a out/
   python docs/modelo-dominio/render.py check      # solo valida la sintaxis (útil en CI)
   python docs/modelo-dominio/render.py --format png
+  python docs/modelo-dominio/render.py --src docs/diagramas/src --out dashboard/public/diagrams/catalogo
 
 Requiere Java 11+. El jar de PlantUML se descarga una vez a docs/modelo-dominio/.tools/
 (ignorado por git) y se verifica con SHA-256. Solo usa la librería estándar.
@@ -47,19 +48,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", nargs="?", default="render", choices=["render", "check"])
     parser.add_argument("--format", default="svg", choices=["svg", "png"])
+    parser.add_argument("--src", type=Path, default=SRC, help="carpeta con los .puml (por defecto, src/)")
+    parser.add_argument("--out", type=Path, default=OUT, help="carpeta de salida (por defecto, out/)")
     args = parser.parse_args()
 
     jar = ensure_jar()
-    sources = sorted(p for p in SRC.rglob("*.puml"))
+    sources = sorted(p for p in args.src.resolve().rglob("*.puml"))
     if not sources:
-        sys.exit("[render] No hay .puml en src/.")
+        sys.exit(f"[render] No hay .puml en {args.src}.")
 
     cmd = ["java", "-Djava.awt.headless=true", "-jar", str(jar), "-charset", "UTF-8"]
     if args.mode == "check":
         cmd += ["-checkonly"]
     else:
         # -nometadata: salida determinista (sin marcas de tiempo) → diffs limpios en git.
-        cmd += [f"-t{args.format}", "-nometadata", "-o", str(OUT)]
+        cmd += [f"-t{args.format}", "-nometadata", "-o", str(args.out.resolve())]
     cmd += [str(p) for p in sources]
 
     print(f"[render] {args.mode}: {len(sources)} diagramas", flush=True)
