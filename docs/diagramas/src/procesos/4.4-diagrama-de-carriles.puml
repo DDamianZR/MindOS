@@ -1,0 +1,44 @@
+@startuml 4.4-diagrama-de-carriles
+!include ../../tema.iuml
+
+|Usuario|
+|Dashboard|
+|Agents|
+|Comms|
+|Memory|
+
+|Agents|
+start
+:Detectar capacidad\ncon aprobación;
+:Registrar solicitud pendiente;
+if (¿Hay canal de origen?) then (Sí)
+  |Comms|
+  :Avisar por el canal;
+  |Agents|
+else (No)
+endif
+:Pausar el grafo;
+
+|Dashboard|
+:GET /api/v1/approvals;
+
+|Usuario|
+:Revisar solicitud;
+:Aprobar o rechazar;
+
+|Dashboard|
+:POST /api/v1/approvals/:id/resolve;
+
+|Agents|
+if (¿Aprobada?) then (Sí)
+  :Ejecutar capacidad\ncon las entradas originales;
+else (No)
+  :Descartar ejecución;
+endif
+:Cerrar solicitud;
+
+|Memory|
+:Registrar paso de resolución;
+:Cerrar episodio;
+stop
+@enduml
