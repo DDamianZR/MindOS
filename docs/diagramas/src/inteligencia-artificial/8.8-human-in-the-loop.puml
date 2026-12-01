@@ -1,0 +1,67 @@
+@startuml 8.8-human-in-the-loop
+!include ../../tema.iuml
+
+|Usuario|
+|Dashboard|
+|Agents|
+|Comms|
+|Memory|
+
+|Agents|
+start
+if (¿Origen de la pausa?) then (capacidad)
+  :Detectar capacidad\ncon aprobación;
+  :Registrar solicitud pendiente;
+  if (¿Hay canal de origen?) then (Sí)
+    |Comms|
+    :Avisar por el canal;
+    |Agents|
+  else (No)
+  endif
+  :Pausar el grafo;
+
+  |Memory|
+  :Cerrar episodio\npending_approval;
+
+  |Dashboard|
+  :GET /api/v1/approvals;
+
+  |Usuario|
+  :Aprobar o rechazar;
+
+  |Dashboard|
+  :POST /api/v1/approvals/:id/resolve;
+
+  |Agents|
+  if (¿Aprobada?) then (Sí)
+    :Ejecutar capacidad\ncon las entradas originales;
+    if (¿Despacho correcto?) then (Sí)
+      :Marcar completed;
+    else (No)
+      :Marcar failed;
+    endif
+  else (No)
+    :Marcar rejected;
+  endif
+
+  |Memory|
+  :Registrar resolución\ny cerrar episodio;
+  stop
+else (rutina)
+  |Agents|
+  :Crear rutina\npending_activation;
+
+  |Dashboard|
+  :GET /api/v1/agents/routines;
+
+  |Usuario|
+  :Activar rutina;
+
+  |Dashboard|
+  :POST /api/v1/agents/routines/:id/activate;
+
+  |Agents|
+  :Pasar a active;
+  stop
+endif
+@enduml

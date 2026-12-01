@@ -1,69 +1,84 @@
 @startuml A7-aprobacion-humana
 !include ../_tema.iuml
-title A7 · Proceso de negocio: acción sensible con aprobación humana (human-in-the-loop, F1-T8 / F3-T1 / F3-T7)
 
-|Agent Executor|
+|Agents|
+|Comms|
+|Dashboard|
+|Usuario|
+|Gateway|
+|Memory|
+
+|Agents|
 start
-:Recibe un paso del plan para ejecutar;
-if (¿El paso especifica una capacidad?) then (no)
-  :Resultado = failed\n("no especifica capacidad");
+:Recibir el paso del plan;
+if (¿El paso nombra una capacidad?) then (No)
+  :Devolver failed;
   stop
+else (Sí)
 endif
-if (¿La capacidad está en el registro?) then (no)
-  :Resultado = failed\n("capacidad no registrada");
+if (¿La capacidad está registrada?) then (No)
+  :Devolver failed;
   stop
+else (Sí)
+endif
+if (¿Requiere aprobación?) then (No)
+  :Despachar la capacidad\n(HTTP, mock o simulación);
+  :Devolver completed o failed;
+  stop
+else (Sí)
 endif
 
-if (¿Capacidad con **requiere_aprobación**?) then (no)
-  :Despachar la capacidad\n(HTTP real, mock de test o simulación);
-  :Resultado = completed | failed;
-  stop
-else (sí)
-endif
-
-:Crear **SolicitudAprobacion** (pending)\ncon capacidad, entradas originales y reply_to;
-if (¿Hay canal de origen (reply_to)?) then (sí)
+:Crear solicitud pendiente;
+if (¿Hay canal de origen?) then (Sí)
   |Comms|
-  :Notificar por el canal:\n"MindOS necesita tu aprobación para '<capacidad>'.\nID de la solicitud: …";
-  note right: Best-effort: perder el aviso no\ntumba la ejecución del agente.
+  :POST /api/v1/comms/outbound;
+  note right
+    El aviso es best-effort: si se pierde,
+    la solicitud sigue pendiente.
+  end note
+  |Agents|
+else (No)
 endif
-|Agent Executor|
-:Resultado = **pending_approval**\n→ el grafo del agente se detiene (ver A6);\nel episodio queda en pending_approval;
+:Devolver pending_approval;
+
+|Dashboard|
+:GET /api/v1/approvals/;
 
 |Usuario|
-:Ve la bandeja de pendientes (Dashboard)\no recibe el aviso en su canal;
-:Decide **aprobar** o **rechazar**;
+:Aprobar o rechazar;
 
 |Gateway|
-:POST /approvals/{id}/resolve\n(autenticado: JWT / API key);
+:POST /api/v1/approvals/:id/resolve\n(JWT de sesión);
 
-|Agent Executor|
-if (¿Solicitud inexistente?) then (sí)
-  :404;
+|Agents|
+if (¿Existe la solicitud?) then (No)
+  :Responder 404;
   stop
-elseif (¿Ya estaba resuelta?) then (sí)
-  :409 Conflict;
+else (Sí)
+endif
+if (¿Sigue pendiente?) then (No)
+  :Responder 409;
   stop
+else (Sí)
 endif
-
-if (¿Aprobada?) then (sí)
-  :Ejecutar la capacidad con las **entradas originales**\n(sin plan en curso: ejecución por nombre);
-  if (¿Terminó en completed?) then (sí)
-    :executed = true;\nepisodio → **completed**;
-  else (no)
-    :executed = false;\nepisodio → **failed**;
-  endif
-else (no)
-  :Resultado = "Rechazada por el usuario;\nla capacidad no se ejecutó";\nepisodio → **rejected**;
+if (¿Aprobada?) then (Sí)
+  :Ejecutar con las entradas originales;
+else (No)
+  :Dejar la capacidad sin ejecutar;
 endif
-
-:Solicitud → approved | rejected\n(con resultado y fecha de resolución);
+:Cerrar la solicitud\n(approved o rejected);
 
 |Memory|
-:Registrar un paso **execute** de resolución\n(aprobado sí/no) en el episodio;
-:Cerrar el episodio con su estado final;
+:Registrar paso execute;
+if (¿Rechazada?) then (Sí)
+  :Cerrar episodio rejected;
+elseif (¿Ejecución completed?) then (Sí)
+  :Cerrar episodio completed;
+else (No)
+  :Cerrar episodio failed;
+endif
 
-|Usuario|
-:Obtiene el resultado de la resolución;
+|Dashboard|
+:Mostrar el resultado;
 stop
 @enduml

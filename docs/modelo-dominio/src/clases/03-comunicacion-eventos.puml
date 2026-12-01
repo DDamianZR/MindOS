@@ -1,6 +1,5 @@
 @startuml 03-comunicacion-eventos
 !include ../_tema.iuml
-title Dominio de Comunicación y Eventos (servicios Comms y Event Bus)
 hide empty members
 
 package "Comunicación" #F8FAFC {
@@ -105,10 +104,11 @@ RelationDeleted ..> StreamMemory
 ContradictionDetected ..> StreamMemory
 
 note bottom of CloudEvent
-  Todo evento lleva correlationId: permite seguir una misma captura a través de
-  Comms → Memory → Agents → Comms. Los eventos de memoria además se persisten
-  en knowledge_event_log (misma transacción que el conocimiento) antes de publicarse,
-  y la publicación al bus es best-effort.
+  Todo evento lleva correlationId, así una captura se sigue
+  de Comms a Memory, a Agents y de nuevo a Comms.
+  Los eventos de memoria se guardan en knowledge_event_log,
+  en la misma transacción que el conocimiento, antes de publicarse.
+  La publicación al bus no deshace esa transacción si falla.
 end note
 
 note right of MensajeEntrante

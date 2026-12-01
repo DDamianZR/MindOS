@@ -1,6 +1,5 @@
 @startuml 02-razonamiento-agentes
 !include ../_tema.iuml
-title Dominio de Razonamiento — Thinking Graph, agentes y aprobaciones (servicios Memory y Agents)
 hide empty members
 
 package "Thinking Graph (persistido en Memory)" #F8FAFC {
@@ -150,7 +149,7 @@ Executor ..> ResultadoEjecucion
 Reviewer ..> Revision
 CapabilityExecutor ..> Capacidad : consulta registro
 CapabilityExecutor ..> SolicitudAprobacion : crea si\nrequiereAprobacion
-GrafoPlannerExecutorReviewer ..> EpisodioRazonamiento : registra vía\nReasoningRecorderPort\n(HTTP → Memory)
+GrafoPlannerExecutorReviewer ..> EpisodioRazonamiento : registra vía\nReasoningRecorderPort\n(HTTP a Memory)
 
 note right of PasoRazonamiento
   El episodio registra el PROCESO (cómo se llegó a algo);
@@ -160,10 +159,10 @@ note right of PasoRazonamiento
 end note
 
 note bottom of SolicitudAprobacion
-  Human-in-the-loop: una capacidad con requiereAprobacion
-  nunca se despacha hasta que el usuario la resuelve
-  (Gateway → Agents). Al aprobarse se ejecuta con las
-  entradas originales y el episodio se cierra como
-  completed / failed; al rechazarse, como rejected.
+  Una capacidad con requiereAprobacion no se despacha
+  hasta que el usuario la resuelve por el Gateway.
+  Al aprobarse se ejecuta con las entradas originales
+  y el episodio se cierra como completed o failed.
+  Al rechazarse, se cierra como rejected.
 end note
 @enduml

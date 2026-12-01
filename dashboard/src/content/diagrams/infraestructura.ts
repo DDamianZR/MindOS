@@ -1,13 +1,13 @@
 import type { DiagramCategory } from "./types";
 
-// Lo dibujado es lo que el repo hace hoy. El plan de producción pide más
-// (copias, métricas, script de despliegue); eso se dice en la descripción y no se pinta.
+// Lo dibujado es lo que el repo hace hoy. Copias, métricas y un script de
+// despliegue se piden en el plan y no están: se dicen en la descripción y no se pintan.
 export const infraestructura: DiagramCategory = {
   id: "6",
   slug: "infraestructura",
   title: "Infraestructura y DevOps",
   summary:
-    "Muestra dónde corre MindOS en casa, cómo se conectan sus máquinas y qué hay hoy para construirlo, vigilarlo y no perder datos.",
+    "Dónde corre MindOS en casa, cómo se conectan sus servicios y qué existe para construirlo, vigilarlo y conservar los datos en el propio servidor.",
   diagrams: [
     {
       id: "6.1",
@@ -15,22 +15,32 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de infraestructura",
       status: "generated",
       description:
-        "Reúne el servidor de casa, la estación donde corre el Dashboard y las salidas reales, Claude y WhatsApp. El Dashboard no es un contenedor: en el stack entra por Traefik, y los modelos grandes de la estación no están cableados porque solo hay una dirección de Ollama.",
-      mermaid: `flowchart TB
-  estacion["Estación de trabajo, Ryzen 9 8940HX<br/>Dashboard con npm, puerto 3000<br/>por defecto apunta a localhost:8000"]
-  subgraph servidor["Servidor Ubuntu 24/7, i7-1065G7, 16 GB, sin GPU"]
-    ollama["Ollama en el host, puerto 11434<br/>qwen3:8b y nomic-embed-text"]
-    traefik["Traefik v3.1<br/>únicos puertos del host, 80 y 443"]
-    servicios["Contenedores del proyecto mindos<br/>gateway, memory, agents, comms,<br/>whatsapp, mcp, postgres, redis, migrate"]
+        "Por defecto el Dashboard y, si hay token, el canal de Telegram hablan con el Gateway local de la estación; con el stack el Dashboard entra solo por Traefik. Ningún servicio lee la dirección de Ollama de la estación, así que los modelos grandes no están conectados.",
+      mermaid: `flowchart LR
+  usuario["Usuario"]
+  subgraph estacion ["Estación de trabajo"]
+    dash["Dashboard<br/>(Next.js, :3000)"]
+    gwL["Gateway local<br/>(127.0.0.1:8000)"]
+    tg["Canal Telegram<br/>(si hay token)"]
   end
-  claude["API de Claude<br/>api.anthropic.com"]
-  wasrv["Servidores de WhatsApp"]
-
-  estacion -->|"en el stack, el Gateway solo se ve por el 443"| traefik
-  traefik --> servicios
-  servicios -->|"host.docker.internal:11434"| ollama
-  servicios -->|"saliente, si hay clave"| claude
-  servicios -->|"Baileys, solo saliente"| wasrv`,
+  subgraph servidor ["Servidor Ubuntu, 16 GB, sin tarjeta gráfica"]
+    traefik["Traefik v3.1<br/>(:80 y :443)"]
+    net["mindos-net<br/>(servicios internos)"]
+    ollama["Ollama<br/>(:11434, qwen3:8b)"]
+  end
+  claude["API de Claude"]
+  wa["WhatsApp"]
+  tgApi["API de Telegram"]
+  usuario --> dash
+  usuario --> tg
+  dash -->|HTTP| gwL
+  dash -->|HTTPS| traefik
+  tg -->|HTTP| gwL
+  tg -->|HTTPS| tgApi
+  traefik -->|HTTP| net
+  net -->|HTTP| ollama
+  net -->|HTTPS| claude
+  net -->|HTTPS| wa`,
       basedOn: [
         "infra/docker-compose.yml",
         "scripts/dev_stack.py",
@@ -41,6 +51,8 @@ export const infraestructura: DiagramCategory = {
         "plan/06-produccion-despliegue.md",
         "agents/src/config.py",
         "agents/src/main.py",
+        "telegram/src/main.py",
+        "telegram/src/config.py",
       ],
     },
     {
@@ -49,52 +61,52 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de topología de red",
       status: "generated",
       description:
-        "Enseña quién habla con quién cuando el stack Docker está arriba, y los únicos puertos que se abren en la máquina. Postgres, Redis y el resto solo se alcanzan por su nombre dentro de mindos-net.",
-      mermaid: `flowchart TB
-  cliente["Cliente en la LAN o en Internet"]
-  traefik["Traefik<br/>80 redirige a 443"]
-  ollama["Ollama del host<br/>host.docker.internal:11434"]
-  claude["api.anthropic.com"]
-  waCloud["WhatsApp"]
-  acme["Let's Encrypt<br/>solo con MINDOS_ACME_EMAIL y DNS público"]
-
-  subgraph red["red bridge mindos-net, sin puertos en el host"]
-    gateway["gateway:8000"]
-    memory["memory:8001"]
-    agents["agents:8002"]
-    comms["comms:8003"]
-    whatsapp["whatsapp:8004"]
-    mcp["mcp:8005"]
-    postgres["postgres:5432"]
-    redis["redis:6379"]
+        "Con el Compose en marcha solo Traefik publica los puertos 80 y 443; el resto se alcanza por nombre dentro de mindos-net. Memory llama a Agents solo si la captura es una pregunta y Agents guarda el chat en PostgreSQL; sin clave el grafo usa Ollama, el asistente queda en demostración y, sin MINDOS_ACME_EMAIL ni dominio público, Traefik sirve su certificado autofirmado.",
+      mermaid: `flowchart LR
+  cliente["Cliente"]
+  traefik["Traefik<br/>(:80 redirige a :443)"]
+  subgraph red ["mindos-net, sin puertos publicados"]
+    gateway["Gateway<br/>(:8000)"]
+    memory["Memory<br/>(:8001)"]
+    agents["Agents<br/>(:8002)"]
+    comms["Comms<br/>(:8003)"]
+    whatsapp["Adaptador WhatsApp<br/>(:8004)"]
+    mcp["MCP<br/>(:8005)"]
+    postgres[("PostgreSQL<br/>(:5432)")]
+    redis[("Redis<br/>(:6379)")]
   end
-
-  cliente -->|"TLS"| traefik
-  traefik -->|"HTTP, TLS ya terminado"| gateway
-  traefik -.->|"si no, certificado autofirmado"| acme
-  gateway -->|"proxy /api/v1"| memory
-  gateway -->|"proxy /api/v1"| agents
-  gateway -->|"proxy /api/v1"| comms
-  gateway -->|"proxy /api/v1"| mcp
-  gateway -->|"límite de peticiones"| redis
-  mcp -->|"siempre pasa por el Gateway"| gateway
-  memory --> postgres
-  memory -->|"bus de eventos"| redis
-  memory -->|"embeddings"| ollama
-  memory -->|"si la captura es una pregunta"| agents
-  agents -->|"consulta"| memory
-  agents -->|"avisos"| comms
-  agents -->|"sin clave de Claude"| ollama
-  agents -->|"con clave"| claude
-  comms -->|"bus de eventos"| redis
-  comms -->|"entrega"| whatsapp
-  whatsapp -->|"mensajes entrantes"| comms
-  whatsapp -->|"Baileys, solo sale"| waCloud`,
+  ollama["Ollama<br/>(host.docker.internal:11434)"]
+  claude["API de Claude"]
+  waCloud["WhatsApp"]
+  acme["Let's Encrypt"]
+  cliente -->|TLS| traefik
+  traefik -->|HTTP| gateway
+  traefik -.->|certificado| acme
+  gateway -->|proxy| memory
+  gateway -->|proxy| agents
+  gateway -->|proxy| comms
+  gateway -->|proxy| mcp
+  gateway -->|límite| redis
+  mcp -->|HTTP| gateway
+  memory -->|SQL| postgres
+  memory -->|evento| redis
+  memory -->|embedding| ollama
+  memory -.->|pregunta| agents
+  agents -->|consulta| memory
+  agents -->|SQL| postgres
+  agents -->|aviso| comms
+  agents -->|razonamiento| claude
+  agents -.->|razonamiento| ollama
+  comms -->|evento| redis
+  comms -->|entrega| whatsapp
+  whatsapp -->|entrada| comms
+  whatsapp -->|salida| waCloud`,
       basedOn: [
         "infra/docker-compose.yml",
         "gateway/src/main.py",
         "gateway/src/config.py",
         "memory/src/main.py",
+        "memory/src/application/services/ingestion_pipeline.py",
         "agents/src/config.py",
         "agents/src/main.py",
         "comms/src/main.py",
@@ -109,27 +121,26 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de arquitectura cloud",
       status: "generated",
       description:
-        "MindOS se aloja en casa: el conocimiento, la base y los modelos de embeddings no salen del servidor. Fuera viven la API de Claude, WhatsApp, GitHub Actions y el modelo C4 publicado en GitHub Pages.",
+        "El conocimiento, la base y los embeddings permanecen en el servidor de casa. Fuera salen la API de Claude y WhatsApp, y Let's Encrypt solo entra con MINDOS_ACME_EMAIL y un dominio público; GitHub Actions no instala nada en el servidor y el modelo C4 se consulta en GitHub Pages.",
       mermaid: `flowchart LR
-  persona["Persona"]
-  subgraph casa["En casa, sin proveedor de nube"]
-    dash["Dashboard<br/>npm en la estación"]
-    server["Servidor Ubuntu<br/>Docker Compose, Postgres,<br/>Redis, archivos y Ollama"]
+  usuario["Usuario"]
+  subgraph casa ["En casa"]
+    dash["Dashboard<br/>(estación, :3000)"]
+    server["Servidor<br/>(Compose y Ollama)"]
   end
-  subgraph fuera["Fuera de casa"]
-    claude["API de Claude<br/>api.anthropic.com<br/>modelo claude-sonnet-5-5"]
+  subgraph fuera ["Fuera de casa"]
+    claude["API de Claude<br/>(claude-sonnet-5-5)"]
     wa["WhatsApp"]
-    actions["GitHub Actions<br/>revisa, prueba y construye imágenes"]
-    pages["GitHub Pages<br/>ddamianzr.github.io/MindOS"]
-    acme["Let's Encrypt<br/>opcional, si hay dominio público"]
+    actions["GitHub Actions<br/>(sin despliegue)"]
+    pages["GitHub Pages<br/>(ddamianzr.github.io)"]
+    acme["Let's Encrypt"]
   end
-
-  persona --> dash
-  dash --> server
-  persona -.->|"consulta el modelo C4"| pages
-  server -->|"asistente, si hay clave"| claude
-  server -->|"Baileys, solo saliente"| wa
-  server -.->|"si no, certificado autofirmado"| acme`,
+  usuario --> dash
+  dash -->|HTTPS| server
+  usuario -->|HTTPS| pages
+  server -->|HTTPS| claude
+  server -->|HTTPS| wa
+  server -.->|certificado| acme`,
       basedOn: [
         "infra/docker-compose.yml",
         "agents/src/main.py",
@@ -148,28 +159,20 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de pipeline CI/CD",
       status: "generated",
       description:
-        "Sigue lo que GitHub ejecuta al subir cambios: revisar el código, probar y construir las imágenes, y por otro camino publicar el modelo C4. Las imágenes se quedan en el runner: no hay registro ni un paso que las instale en el servidor.",
+        "En cada push a main o master y en cada pull request se revisa Python sin las pruebas de integración, se prueba WhatsApp y se construye la consola; las imágenes con etiqueta :ci esperan solo a los dos primeros y no se publican. El modelo C4 se publica en GitHub Pages cuando cambia docs/c4 en main, master o docs/c4-context, o por disparo manual.",
       mermaid: `flowchart TB
-  trigger["push a main o master<br/>o un pull request"]
-  lint["job lint-test<br/>Python 3.12"]
-  ruff["ruff check ."]
-  pytest["pytest, sin pruebas de integración"]
-  wa["job whatsapp-test<br/>Node 20"]
-  npmtest["npm test en whatsapp/"]
-  build["job build-images<br/>espera a los dos jobs"]
-  images["docker build, etiqueta :ci<br/>memory, agents, gateway,<br/>comms, whatsapp y mcp<br/>no se publican en un registro"]
-  compose["docker compose config<br/>en infra/"]
-
-  c4["cambio en docs/c4<br/>o disparo manual"]
-  likec4["npx likec4 build docs/c4"]
-  pages["despliegue a GitHub Pages"]
-
-  trigger --> lint
-  trigger --> wa
-  lint --> ruff --> pytest --> build
-  wa --> npmtest --> build
-  build --> images --> compose
-  c4 --> likec4 --> pages`,
+  ini(["Inicio"]) --> d1{"¿Qué flujo?"}
+  d1 -->|código| py["Revisar Python<br/>(3.12, ruff y pytest)"]
+  d1 -->|código| wa["Probar WhatsApp<br/>(Node 20)"]
+  d1 -->|código| dash["Construir consola<br/>(Node 24)"]
+  py --> img["Construir imágenes<br/>(etiqueta :ci)"]
+  wa --> img
+  img --> cmp["Validar Compose"]
+  cmp --> finImg(["Fin: sin publicar"])
+  dash --> finDash(["Fin: consola"])
+  d1 -->|modelo C4| c4["Construir sitio LikeC4"]
+  c4 --> pub["Publicar en Pages"]
+  pub --> finC4(["Fin: Pages"])`,
       basedOn: [".github/workflows/ci.yml", ".github/workflows/c4-pages.yml", "docs/c4/README.md"],
     },
     {
@@ -178,30 +181,35 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de ambientes de desarrollo",
       status: "generated",
       description:
-        "Compara el arranque local sin Docker, que solo levanta memory, agents y gateway con datos en memoria, el stack de contenedores y el servidor Ubuntu al que ese archivo está destinado. El corte a producción sigue abierto: no hay un script que lleve el compose a esa máquina.",
-      mermaid: `flowchart TB
-  subgraph local["Sin Docker, scripts/dev_stack.py"]
-    memL["memory, 127.0.0.1:8001<br/>base y archivos en memoria<br/>embeddings simulados"]
-    agL["agents, 127.0.0.1:8002<br/>Claude si hay clave, si no demostración"]
-    gwL["gateway, 127.0.0.1:8000<br/>límite de peticiones en memoria"]
-    dashL["Dashboard aparte<br/>npm run dev, puerto 3000"]
+        "Sin Docker, Memory, Agents y Gateway escuchan en 127.0.0.1 con datos en memoria, el chat guarda hasta 200 conversaciones y los embeddings son léxicos; Telegram arranca solo si hay token y, si se detiene, el resto sigue. El Compose es el archivo previsto para el servidor Ubuntu y el repositorio no trae un script que lo instale.",
+      mermaid: `flowchart LR
+  subgraph local ["Sin Docker"]
+    dashL["Dashboard<br/>(Next.js, :3000)"]
+    tgL["Canal Telegram<br/>(si hay token)"]
+    gwL["Gateway<br/>(:8000, límite en memoria)"]
+    memL["Memory<br/>(:8001, en memoria)"]
+    agL["Agents<br/>(:8002, Claude o demostración)"]
   end
-  subgraph dockerEnv["Stack Docker, infra/docker-compose.yml"]
-    full["postgres, redis y migrate<br/>memory, agents, comms, whatsapp, mcp<br/>gateway y Traefik en 80 y 443<br/>Ollama en el host"]
+  tgApi["API de Telegram"]
+  subgraph dockerEnv ["Compose"]
+    stack["Traefik y servicios<br/>(Postgres, Redis; Ollama aparte)"]
   end
-  subgraph prod["Servidor de producción"]
-    ubuntu["Ubuntu 24/7, 16 GB, sin GPU<br/>mismo compose, MINDOS_ENV production<br/>corte del plan todavía abierto"]
+  subgraph prod ["Servidor previsto"]
+    ubuntu["Ubuntu 24/7<br/>(mismo Compose, sin script)"]
   end
-
-  dashL --> gwL
-  gwL --> memL
-  gwL --> agL
-  agL --> memL
-  full -.->|"mismo archivo, otro host"| ubuntu`,
+  dashL -->|HTTP| gwL
+  tgL -->|HTTP| gwL
+  tgL -->|HTTPS| tgApi
+  gwL -->|HTTP| memL
+  gwL -->|HTTP| agL
+  agL -->|HTTP| memL`,
       basedOn: [
         "scripts/dev_stack.py",
         "infra/docker-compose.yml",
         "dashboard/src/lib/api-client.ts",
+        "telegram/src/main.py",
+        "telegram/src/config.py",
+        "telegram/src/infrastructure/adapters/gateway_assistant.py",
         "plan/README.md",
         "plan/06-produccion-despliegue.md",
         "plan/07-runway-a-produccion.md",
@@ -213,43 +221,35 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de contenedores y orquestación",
       status: "generated",
       description:
-        "Lista cada contenedor, su tope de memoria y a quién espera para arrancar: Docker Compose en un solo host, un proceso por servicio, y las flechas son esa espera, no el tráfico. agents espera a Redis porque el compose lo declara, aunque su código todavía no abre esa conexión.",
-      mermaid: `flowchart TB
-  migrate["migrate<br/>imagen de memory<br/>alembic upgrade head, no se reinicia"]
-  memory["memory, 768m<br/>uvicorn, puerto 8001"]
-  agents["agents, 768m<br/>uvicorn, puerto 8002"]
-  comms["comms, 256m<br/>uvicorn, puerto 8003"]
-  whatsapp["whatsapp, 384m<br/>node, puerto 8004"]
-  mcp["mcp, 256m<br/>arranca solo, puerto 8005"]
-  gateway["gateway, 256m<br/>uvicorn, puerto 8000"]
-  pg["postgres, 2g<br/>pgvector/pgvector:pg16"]
-  redis["redis, 512m<br/>redis:7-alpine, AOF"]
-  traefik["traefik v3.1, 128m<br/>puertos 80 y 443<br/>lee docker.sock en solo lectura"]
-  volPg["volumen postgres_data"]
-  volRedis["volumen redis_data"]
-  volStorage["volumen storage_data"]
-  volWa["volumen whatsapp_auth"]
-  volCerts["volumen traefik_certs"]
-
-  migrate -->|"espera"| pg
-  memory -->|"espera"| migrate
-  memory -->|"espera"| pg
-  memory -->|"espera"| redis
-  agents -->|"espera"| memory
-  agents -->|"espera"| redis
-  comms -->|"espera"| redis
-  whatsapp -->|"espera"| comms
-  gateway -->|"espera"| memory
-  gateway -->|"espera"| agents
-  gateway -->|"espera"| comms
-  gateway -->|"espera"| mcp
-  gateway -->|"espera"| redis
-  traefik -->|"espera"| gateway
-  pg --- volPg
-  redis --- volRedis
-  memory --- volStorage
-  whatsapp --- volWa
-  traefik --- volCerts`,
+        "Cada contenedor es un proceso y la flecha va del requisito al servicio que lo espera; Traefik es el único con puertos y lee el socket de Docker en solo lectura. Agents espera a Redis porque el Compose lo declara, aunque no abre esa conexión, y cada migración usa la imagen de su servicio, corre una vez y no se reinicia.",
+      mermaid: `flowchart LR
+  pg[("PostgreSQL 16<br/>(2g, postgres_data)")]
+  redis[("Redis 7<br/>(512m, appendonly)")]
+  mig["Migrar Memory<br/>(alembic, una vez)"]
+  migA["Migrar Agents<br/>(alembic, una vez)"]
+  memory["Memory<br/>(768m, storage_data)"]
+  agents["Agents<br/>(768m)"]
+  comms["Comms<br/>(256m)"]
+  whatsapp["WhatsApp<br/>(384m, whatsapp_auth)"]
+  mcp["MCP<br/>(256m)"]
+  gateway["Gateway<br/>(256m)"]
+  traefik["Traefik v3.1<br/>(128m, traefik_certs)"]
+  pg -->|salud| mig
+  pg -->|salud| migA
+  pg -->|salud| memory
+  redis -->|salud| memory
+  mig -->|completo| memory
+  memory -->|salud| agents
+  redis -->|salud| agents
+  migA -->|completo| agents
+  redis -->|salud| comms
+  comms -->|salud| whatsapp
+  memory -->|salud| gateway
+  agents -->|salud| gateway
+  comms -->|salud| gateway
+  mcp -->|salud| gateway
+  redis -->|salud| gateway
+  gateway -->|salud| traefik`,
       basedOn: [
         "infra/docker-compose.yml",
         "memory/Dockerfile",
@@ -266,30 +266,32 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de recuperación ante desastres",
       status: "generated",
       description:
-        "Muestra qué queda en el disco del propio servidor si se recrea un contenedor, y qué se pierde con el proceso del asistente. No hay copias fuera de la máquina ni un procedimiento de restauración: el plan los pide y todavía no están en el repositorio.",
+        "Al recrear un contenedor, los servicios con unless-stopped vuelven a arrancar y los volúmenes de la máquina conservan la base, incluidas las tablas agent_*, Redis, los archivos, la sesión de WhatsApp y los certificados. Las aprobaciones y el registro de capacidades se pierden con el proceso, las migraciones no se reinician y no hay copias fuera de la máquina.",
       mermaid: `flowchart TB
-  evento["Se recrea un contenedor o se reinicia el proceso"]
-  politica["restart unless-stopped<br/>migrate no se reinicia"]
-  subgraph vive["Sigue en volúmenes locales del host"]
-    pg["postgres_data<br/>conocimiento, versiones y grafo"]
-    rd["redis_data<br/>appendonly yes"]
-    blobs["storage_data<br/>archivos de local_fs"]
-    sesion["whatsapp_auth<br/>sesión de Baileys"]
-    tls["traefik_certs"]
-  end
-  subgraph seVa["Se pierde con el proceso de agents"]
-    chat["InMemoryConversationStore<br/>conversaciones, tope 200"]
-    aprob["InMemoryApprovalStore<br/>aprobaciones pendientes"]
-  end
-
-  evento --> politica
-  evento -->|"el disco del host sigue"| vive
-  evento -->|"la RAM del proceso no"| seVa`,
+  ini(["Inicio"]) --> e1[/"Contenedor recreado"/]
+  e1 --> p1["Reiniciar servicio<br/>(unless-stopped)"]
+  p1 --> d1{"¿En volumen?"}
+  d1 -->|Sí| pg[("postgres_data<br/>(conocimiento y agent_*)")]
+  d1 -->|Sí| rd[("redis_data<br/>(appendonly)")]
+  d1 -->|Sí| st[("storage_data<br/>(archivos)")]
+  d1 -->|Sí| wa[("whatsapp_auth<br/>(sesión)")]
+  d1 -->|Sí| tls[("traefik_certs")]
+  d1 -->|No| ap["Descartar aprobaciones"]
+  d1 -->|No| cap["Descartar capacidades"]
+  pg --> finD(["Fin: en disco"])
+  rd --> finD
+  st --> finD
+  wa --> finD
+  tls --> finD
+  ap --> finR(["Fin: perdido"])
+  cap --> finR`,
       basedOn: [
         "infra/docker-compose.yml",
         "agents/src/main.py",
+        "agents/src/config.py",
         "agents/src/infrastructure/adapters/in_memory_conversation_store.py",
         "agents/src/infrastructure/adapters/in_memory_approval_store.py",
+        "agents/src/infrastructure/adapters/pg_conversation_store.py",
         "memory/src/infrastructure/adapters/local_fs_storage.py",
         "memory/src/main.py",
         "plan/06-produccion-despliegue.md",
@@ -301,30 +303,24 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de observabilidad y monitoreo",
       status: "generated",
       description:
-        "Sigue el identificador de cada petición hasta el registro de texto, y las comprobaciones de vida que Docker ya usa. No hay paneles de métricas, trazas ni alertas: /health del Gateway responde 200 aunque el cuerpo diga que un servicio está degradado, así que el contenedor puede seguir contando como sano.",
+        "Cada petición recibe un X-Correlation-Id, uno nuevo si falta o no es un UUID, y el proxy lo reenvía al servicio. El registro lo adjunta cuando un servicio escribe, en JSON si MINDOS_ENV es production; no hay métricas ni alertas, y el HEALTHCHECK de la imagen acepta cualquier HTTP 200, así que un cuerpo degraded no marca el contenedor como enfermo.",
       mermaid: `flowchart LR
-  peticion["Cualquier petición al Gateway"]
-  medio["Middleware<br/>crea o reenvía X-Correlation-Id"]
-  abajo["Lo reenvía al servicio interno"]
-  logs["structlog, a stdout<br/>JSON si MINDOS_ENV es production<br/>consola en desarrollo"]
-
-  subgraph vida["Comprobaciones que existen"]
-    gwH["GET /health del Gateway<br/>pregunta a memory, agents, comms y mcp"]
-    liv["Esos /health solo dicen<br/>que el proceso responde"]
-    datos["postgres: pg_isready<br/>redis: redis-cli ping"]
-    waH["whatsapp /health<br/>cuerpo ok o degraded, HTTP 200"]
-    imgH["HEALTHCHECK de la imagen, cada 10 s<br/>vale con que el HTTP sea 200"]
-    compH["Healthcheck del compose, cada 5 s"]
-  end
-
-  peticion --> medio
-  medio --> abajo
-  medio --> logs
-  imgH --> gwH
-  imgH --> liv
-  gwH --> liv
-  imgH --> waH
-  compH --> datos`,
+  pet[/"Petición al Gateway"/]
+  mid["Asignar<br/>X-Correlation-Id"]
+  fwd["Reenviar al servicio"]
+  logs["Adjuntar al registro<br/>(JSON si production)"]
+  img["HEALTHCHECK de imagen<br/>(cada 10 s)"]
+  gw["GET /health<br/>(Gateway)"]
+  proc["GET /health<br/>(proceso vivo)"]
+  comp["Comprobación Compose<br/>(cada 5 s)"]
+  datos["pg_isready y ping"]
+  pet --> mid
+  mid --> fwd
+  mid --> logs
+  img --> gw
+  img --> proc
+  gw --> proc
+  comp --> datos`,
       basedOn: [
         "common/mindos_common/logging.py",
         "common/mindos_common/context.py",
@@ -337,6 +333,7 @@ export const infraestructura: DiagramCategory = {
         "infra/docker-compose.yml",
         "gateway/Dockerfile",
         "memory/Dockerfile",
+        "whatsapp/Dockerfile",
       ],
     },
     {
@@ -345,24 +342,31 @@ export const infraestructura: DiagramCategory = {
       title: "Diagrama de escalabilidad",
       status: "generated",
       description:
-        "Explica el techo de hoy: un proceso por servicio, topes de memoria en el compose y el chat del asistente guardado solo en esa RAM. Duplicar el proceso choca con el disco local y con una sola base. El margen inmediato es la memoria del servidor de 16 GB.",
-      mermaid: `flowchart TB
-  host["Un solo host de 16 GB<br/>un proyecto Compose, sin réplicas"]
-  proc["Un proceso por servicio<br/>uvicorn y node, sin workers"]
-  topes["mem_limit del compose<br/>postgres 2g, redis 512m<br/>memory y agents 768m<br/>comms, gateway y mcp 256m<br/>whatsapp 384m, traefik 128m"]
-  subgraph traba["Impide una segunda copia del mismo servicio"]
-    ram["Chat y aprobaciones<br/>en la RAM de agents"]
-    disco["STORAGE_TYPE local_fs<br/>volumen storage_data de ese host"]
-    uno["Una sola base Postgres<br/>sin réplica de lectura"]
+        "Hay un proceso por servicio y sin réplicas; los topes son Postgres 2g, Redis 512m, Memory y Agents 768m, WhatsApp 384m, Comms, Gateway y MCP 256m, y Traefik 128m. Una segunda copia choca con los archivos locales, la sesión de WhatsApp y el estado en memoria; las conversaciones del Compose están en Postgres y el límite es de 120 peticiones por minuto y por origen, en Redis.",
+      mermaid: `flowchart LR
+  host["Una máquina de 16 GB<br/>(un Compose, sin réplicas)"]
+  proc["Un proceso por servicio<br/>(uvicorn y node)"]
+  topes["Topes del Compose<br/>(2g a 128m)"]
+  subgraph techo ["Límite de hoy"]
+    ram["Estado en memoria<br/>(aprobaciones y capacidades)"]
+    disco["Archivos en local_fs"]
+    uno["PostgreSQL sin réplica"]
+    wa["Una sesión de WhatsApp"]
   end
-  subgraph margen["Margen que el codigo ya deja"]
-    vertical["Subir un tope<br/>mientras quepa junto a Ollama"]
-    ollama["Ollama en el host<br/>qwen3:8b, fuera del compose"]
-    limite["Límite de peticiones del Gateway<br/>en Redis, no en la RAM del proceso"]
+  subgraph margen ["Cabe hoy"]
+    vertical["Subir un tope"]
+    ollama["Ollama en la máquina<br/>(qwen3:8b)"]
+    limite["Límite del Gateway<br/>(120 por minuto, por origen)"]
   end
-
-  host --> proc --> topes --> traba
-  host --> margen`,
+  host --> proc
+  proc --> topes
+  topes --> ram
+  topes --> disco
+  topes --> uno
+  topes --> wa
+  host --> vertical
+  host --> ollama
+  host --> limite`,
       basedOn: [
         "infra/docker-compose.yml",
         "agents/Dockerfile",
@@ -373,11 +377,14 @@ export const infraestructura: DiagramCategory = {
         "mcp_server/Dockerfile",
         "mcp_server/mindos_mcp/main.py",
         "agents/src/main.py",
+        "agents/src/config.py",
         "agents/src/infrastructure/adapters/in_memory_conversation_store.py",
         "agents/src/infrastructure/adapters/in_memory_approval_store.py",
+        "agents/src/infrastructure/adapters/pg_conversation_store.py",
         "memory/src/infrastructure/adapters/local_fs_storage.py",
         "memory/src/main.py",
         "gateway/src/main.py",
+        "gateway/src/config.py",
         "plan/README.md",
       ],
     },

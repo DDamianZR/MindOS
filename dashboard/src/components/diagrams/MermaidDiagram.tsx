@@ -18,11 +18,16 @@ function nextRenderId(): string {
 
 function loadMermaid(): Promise<typeof import("mermaid").default> {
   if (!mermaidPromise) {
-    mermaidPromise = import("mermaid")
-      .then((mod) => {
+    mermaidPromise = Promise.all([import("mermaid"), import("@mermaid-js/layout-elk")])
+      .then(([mod, elk]) => {
         const mermaid = mod.default;
-        const fontFamily =
-          getComputedStyle(document.body).fontFamily || "Inter, ui-sans-serif, system-ui, sans-serif";
+        // ELK enruta las aristas en ángulo recto y alinea los nodos por capas, como se dibuja
+        // a mano en draw.io o Visio; el acomodo por defecto (dagre + curvas) cruza las flechas.
+        mermaid.registerLayoutLoaders(elk.default);
+        // Arial/Helvetica, la tipografía de las herramientas de diagramación, no la de la consola.
+        const fontFamily = "Arial, Helvetica, sans-serif";
+        const ink = "#1f2328";
+        const rule = "#3d434b";
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
@@ -30,57 +35,88 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
           suppressErrorRendering: true,
           darkMode: false,
           theme: "base",
+          layout: "elk",
+          elk: {
+            mergeEdges: false,
+            // Brandes-Köpf alinea los nodos en columnas y deja las aristas rectas siempre que puede.
+            nodePlacementStrategy: "BRANDES_KOEPF",
+            // Los ciclos (un reintento que vuelve arriba) se rompen respetando el orden en que se
+            // declaran los nodos: así el Inicio siempre queda arriba y el regreso va por el costado.
+            cycleBreakingStrategy: "MODEL_ORDER",
+            considerModelOrder: "NODES_AND_EDGES",
+          },
+          // Con ELK las aristas ya llegan ortogonales; `linear` las dibuja tal cual, sin suavizar.
+          flowchart: { curve: "linear", padding: 12, nodeSpacing: 40, rankSpacing: 48 },
+          class: { curve: "linear" } as never,
+          state: { curve: "linear" } as never,
+          sequence: { mirrorActors: false, actorMargin: 60, noteAlign: "left" },
           fontFamily,
           themeVariables: {
             fontFamily,
-            fontSize: "16px",
+            fontSize: "14px",
             darkMode: false,
             useGradient: false,
             dropShadow: "none",
-            background: "#fafafb",
-            primaryColor: "#8052ff",
-            primaryTextColor: "#ffffff",
-            primaryBorderColor: "#8052ff",
-            secondaryColor: "#ffffff",
-            secondaryTextColor: "#17191c",
-            secondaryBorderColor: "#c9cbd1",
+            background: "#ffffff",
+            primaryColor: "#ffffff",
+            primaryTextColor: ink,
+            primaryBorderColor: ink,
+            secondaryColor: "#f3f4f6",
+            secondaryTextColor: ink,
+            secondaryBorderColor: ink,
             tertiaryColor: "#ffffff",
-            tertiaryTextColor: "#17191c",
-            tertiaryBorderColor: "#c9cbd1",
-            lineColor: "#5f636e",
-            textColor: "#17191c",
+            tertiaryTextColor: ink,
+            tertiaryBorderColor: ink,
+            lineColor: rule,
+            textColor: ink,
             mainBkg: "#ffffff",
             nodeBkg: "#ffffff",
-            nodeBorder: "#c9cbd1",
-            nodeTextColor: "#17191c",
-            clusterBkg: "#ffffff",
-            clusterBorder: "#c9cbd1",
-            defaultLinkColor: "#5f636e",
-            titleColor: "#17191c",
+            nodeBorder: ink,
+            nodeTextColor: ink,
+            clusterBkg: "#f7f8fa",
+            clusterBorder: "#8c939d",
+            defaultLinkColor: rule,
+            titleColor: ink,
             edgeLabelBackground: "#ffffff",
-            arrowheadColor: "#5f636e",
+            arrowheadColor: rule,
             actorBkg: "#ffffff",
-            actorBorder: "#c9cbd1",
-            actorTextColor: "#17191c",
-            actorLineColor: "#5f636e",
-            signalColor: "#5f636e",
-            signalTextColor: "#17191c",
-            noteBkgColor: "#ffffff",
-            noteTextColor: "#17191c",
-            noteBorderColor: "#c9cbd1",
-            activationBorderColor: "#8052ff",
-            activationBkgColor: "#efeaff",
+            actorBorder: ink,
+            actorTextColor: ink,
+            actorLineColor: "#8c939d",
+            signalColor: rule,
+            signalTextColor: ink,
+            noteBkgColor: "#fff8db",
+            noteTextColor: ink,
+            noteBorderColor: "#b59a3b",
+            activationBorderColor: ink,
+            activationBkgColor: "#eef0f3",
             labelBoxBkgColor: "#ffffff",
-            labelTextColor: "#17191c",
-            loopTextColor: "#17191c",
+            labelBoxBorderColor: ink,
+            labelTextColor: ink,
+            loopTextColor: ink,
             taskBkgColor: "#ffffff",
-            taskBorderColor: "#c9cbd1",
-            taskTextColor: "#17191c",
-            activeTaskBorderColor: "#8052ff",
+            taskBorderColor: ink,
+            taskTextColor: ink,
+            activeTaskBkgColor: "#eef0f3",
+            activeTaskBorderColor: ink,
+            doneTaskBkgColor: "#d9dde3",
+            doneTaskBorderColor: ink,
+            critBkgColor: "#fde2e1",
+            critBorderColor: "#b42318",
             sectionBkgColor: "#ffffff",
-            altSectionBkgColor: "#fafafb",
-            gridColor: "#c9cbd1",
+            altSectionBkgColor: "#f7f8fa",
+            gridColor: "#d0d4da",
+            todayLineColor: "#b42318",
           },
+          // Esquinas rectas y trazo de 1 px: el acabado de un diagrama técnico, no de una tarjeta.
+          themeCSS: `
+            .node rect, .node polygon, .node path, .cluster rect { rx: 0; ry: 0; stroke-width: 1px; }
+            .node .label, .edgeLabel { font-size: 13px; }
+            .edgeLabel, .edgeLabel p, .edgeLabel rect { background-color: #ffffff; fill: #ffffff; }
+            .edgeLabel p { padding: 0 3px; }
+            .flowchart-link, .edgePath .path, .relation, .transition { stroke-width: 1px; }
+            .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; font-size: 12px; }
+          `,
         });
         return mermaid;
       })
@@ -90,6 +126,25 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
       });
   }
   return mermaidPromise;
+}
+
+// El mapa mental tiene su propio acomodo radial; con ELK no se dibuja.
+const OWN_LAYOUT = /^\s*mindmap\b/;
+
+function withLayout(code: string): string {
+  return OWN_LAYOUT.test(code) ? `---\nconfig:\n  layout: dagre\n---\n${code}` : code;
+}
+
+// El layout de ELK fija `curve = "rounded"` en cada arista, sin opción para cambiarlo: dibuja cada
+// quiebre como una curva cuadrática cuyo punto de control es el vértice. Volver a unir con rectas
+// hasta ese vértice deja la esquina en ángulo recto, como en un plano.
+const ROUNDED_CORNER = /Q\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s+(-?[\d.]+)[\s,]+(-?[\d.]+)/g;
+
+function sharpenCorners(root: SVGSVGElement) {
+  for (const path of root.querySelectorAll<SVGPathElement>("path.flowchart-link")) {
+    const d = path.getAttribute("d");
+    if (d?.includes("Q")) path.setAttribute("d", d.replace(ROUNDED_CORNER, "L$1,$2 L$3,$4"));
+  }
 }
 
 function messageOf(err: unknown): string {
@@ -155,6 +210,7 @@ function presentSvg(markup: string, fit: "contain" | "natural"): SVGSVGElement {
   if (!(imported instanceof SVGSVGElement)) {
     throw new Error("El dibujo no devolvió un SVG válido.");
   }
+  sharpenCorners(imported);
   if (fit === "natural") prefixSvgIds(imported, "full");
 
   const widthAttr = imported.getAttribute("width");
@@ -168,7 +224,10 @@ function presentSvg(markup: string, fit: "contain" | "natural"): SVGSVGElement {
   if (fit === "contain") {
     imported.removeAttribute("width");
     imported.removeAttribute("height");
-    imported.style.maxWidth = "100%";
+    // A su tamaño natural como máximo: ampliar un diagrama chico engorda el trazo y el texto.
+    const viewBoxWidth = imported.viewBox.baseVal?.width;
+    imported.style.maxWidth = viewBoxWidth ? `min(100%, ${Math.ceil(viewBoxWidth)}px)` : "100%";
+    imported.style.marginInline = "auto";
     imported.style.width = "100%";
     imported.style.height = "auto";
   } else {
@@ -224,7 +283,7 @@ export function MermaidDiagram({
       }
       try {
         const mermaid = await loadMermaid();
-        const { svg, bindFunctions } = await mermaid.render(id, code, host);
+        const { svg, bindFunctions } = await mermaid.render(id, withLayout(code), host);
         if (cancelled) return;
         if (!svg.trim()) throw new Error("El dibujo volvió vacío.");
         host.replaceChildren(presentSvg(svg, "contain"));

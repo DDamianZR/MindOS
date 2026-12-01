@@ -1,6 +1,5 @@
 @startuml 01-conocimiento
 !include ../_tema.iuml
-title Dominio de Conocimiento — Knowledge Graph (servicio Memory)
 hide empty members
 
 class ObjetoCognitivo <<aggregate root>> {
@@ -147,18 +146,18 @@ EventoLog ..> ObjetoCognitivo : narra cambios\n(created / updated /\narchived / 
 EventoLog ..> Relacion : narra cambios\n(created / deleted)
 
 note right of Relacion
-  Las relaciones llevan semántica de razonamiento:
-  CONTRADICTS (detector F2-T5), DUPLICATE_OF (dedup F1-T5),
-  EVIDENCES / DECIDES / ANSWERS (Thinking Graph),
-  RELATED_TO / PART_OF / MENTIONS… (auto-enlazado F3-T5).
-  Un tipo fuera del catálogo se normaliza a CUSTOM y se
-  conserva en metadata.custom_relation_type.
+  CONTRADICTS, DUPLICATE_OF, EVIDENCES, DECIDES
+  y ANSWERS las crean mecanismos propios.
+  El auto-enlazado solo propone RELATED_TO, PART_OF,
+  MENTIONS, CAUSED_BY, DERIVED_FROM y LEADS_TO.
+  Un tipo fuera del catálogo se guarda como CUSTOM
+  y el original queda en metadata.custom_relation_type.
 end note
 
 note bottom of VersionObjeto
-  Ciclo de vida del estado:
-  draft → active → hypothesis → fact → superseded → archived.
-  Cambiar el contenido NO muta la versión: crea la siguiente
-  (numero + 1) con parentVersionId = versión anterior.
+  El estado pasa por draft, active, hypothesis,
+  fact, superseded y archived.
+  Cambiar el contenido crea la versión siguiente,
+  con parentVersionId igual a la versión anterior.
 end note
 @enduml

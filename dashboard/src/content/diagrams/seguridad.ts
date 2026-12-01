@@ -5,7 +5,7 @@ export const seguridad: DiagramCategory = {
   slug: "seguridad",
   title: "Seguridad",
   summary:
-    "Muestra quién puede entrar, qué le está permitido y por dónde pasa lo que la persona guarda.",
+    "Credenciales, permisos y recorrido de los datos que el usuario guarda.",
   diagrams: [
     {
       id: "7.1",
@@ -13,7 +13,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de modelado de amenazas",
       status: "generated",
       description:
-        "Amenazas visibles en el código, agrupadas por componente. Recoge suplantación, manipulación, repudio, divulgación, denegación y elevación solo donde hay un hecho concreto que contar.",
+        "Las amenazas con un hecho en el código se agrupan por componente. La clave de servicio autentica el proxy, pero recibe 403 al resolver una aprobación o al crear o activar una rutina.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/config.py",
@@ -25,14 +25,46 @@ export const seguridad: DiagramCategory = {
         "agents/src/application/assistant/toolbox.py",
         "agents/src/domain/executor/capability_executor.py",
         "plan/08-asistente-personal-claude.md",
+        "agents/src/main.py",
+        "agents/src/infrastructure/adapters/claude_personal_agent.py",
+        "memory/src/config.py",
       ],
-      mermaid: `flowchart TB
-  nav["Navegador<br/>Suplantación: el JWT de localStorage es la sesión durante 24 h<br/>Divulgación: token, id de conversación y capturas pendientes quedan en el dispositivo<br/>Denegación: sin red se sirve la cáscara cacheada, no la memoria"]
-  borde["Traefik<br/>Divulgación: TLS, con certificado público o el autofirmado<br/>Denegación: el host solo publica 80 y 443, y 80 redirige a HTTPS<br/>Elevación: es el único servicio con puertos hacia fuera"]
-  gw["Gateway<br/>Suplantación: el JWT y la clave de servicio abren las mismas rutas<br/>Repudio: cada respuesta lleva X-Correlation-Id, sin un diario de lecturas<br/>Denegación: 120 peticiones por minuto. Si Redis falla, deja pasar<br/>Elevación: una credencial válida alcanza todo el proxy, aprobaciones incluidas"]
-  red["Servicios de la red interna<br/>Divulgación: Memory y Agents no piden credencial en su puerto<br/>Manipulacion: el asistente puede guardar y no tiene herramienta para borrar<br/>Elevación: una capacidad con requires_approval espera a la persona"]
-  mcpn["MCP<br/>Suplantación: clave propia en HTTP. En stdio basta controlar el proceso<br/>Divulgación: sus herramientas buscan, capturan y explican"]
-  fuera["Proveedores<br/>Divulgación: con clave de Claude salen la pregunta, los fragmentos, las respuestas y el razonamiento<br/>Ollama, en el host, recibe el texto de embeddings y de contradicciones"]`,
+      mermaid: `flowchart LR
+  subgraph nav ["Navegador"]
+    direction TB
+    n1["Suplantar la sesión<br/>(JWT, 24 h)"]
+    n2["Divulgar datos locales<br/>(token y capturas)"]
+    n3["Servir la cáscara<br/>(sin red)"]
+  end
+  subgraph borde ["Traefik"]
+    direction TB
+    t1["Terminar TLS<br/>(público o autofirmado)"]
+    t2["Publicar 80 y 443<br/>(80 redirige)"]
+    t3["Concentrar los puertos<br/>del host"]
+  end
+  subgraph gw ["Gateway"]
+    direction TB
+    g1["Aceptar JWT o clave<br/>(rutas distintas)"]
+    g2["Trazar sin diario<br/>(X-Correlation-Id)"]
+    g3["Abrir si el límite cae<br/>(120 por minuto)"]
+    g4["Elevar con el JWT<br/>(rutas humanas)"]
+  end
+  subgraph red ["Red interna"]
+    direction TB
+    r1["Consultar sin credencial<br/>(Memory y Agents)"]
+    r2["Guardar sin borrar<br/>(asistente)"]
+    r3["Pausar la capacidad<br/>(requires_approval)"]
+  end
+  subgraph mcp ["MCP"]
+    direction TB
+    m1["Suplantar el transporte<br/>(stdio o MCP_API_KEY)"]
+    m2["Buscar y capturar<br/>(cinco herramientas)"]
+  end
+  subgraph ext ["Proveedores"]
+    direction TB
+    e1["Enviar el turno a Claude<br/>(fragmentos y razonamiento)"]
+    e2["Enviar texto a Ollama<br/>(embeddings y contradicciones)"]
+  end`,
     },
     {
       id: "7.2",
@@ -40,7 +72,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de límites de confianza",
       status: "generated",
       description:
-        "Dónde cambia la confianza. Traefik es el único publicado y enruta solo al Gateway. Dentro de la red, Agents habla con Memory sin pasar por esa puerta. Claude y Ollama quedan fuera de los contenedores.",
+        "Traefik es el único servicio con puertos en el host y solo enruta hacia el Gateway. Dentro de mindos-net, Agents llama a Memory sin credencial y MCP llama al Gateway con la clave de servicio; Claude y Ollama quedan fuera de los contenedores.",
       basedOn: [
         "infra/docker-compose.yml",
         "gateway/src/main.py",
@@ -51,39 +83,42 @@ export const seguridad: DiagramCategory = {
         "mcp_server/mindos_mcp/config.py",
         "memory/src/main.py",
       ],
-      mermaid: `flowchart TB
+      mermaid: `flowchart LR
   browser["Navegador"]
-  wa["Servidores de WhatsApp"]
-  claude["API de Claude"]
-  ollama["Ollama en el host"]
-  subgraph publicado ["Publicado al host"]
-    traefik["Traefik: 80, 443 y TLS"]
+  wa["WhatsApp"]
+  subgraph publicado ["Publicado"]
+    traefik["Traefik<br/>(80, 443, TLS)"]
   end
-  subgraph red ["mindos-net, sin puertos propios"]
+  subgraph red ["mindos-net"]
     gw["Gateway"]
     mem["Memory"]
     ag["Agents"]
     comms["Comms"]
     wab["Adaptador WhatsApp"]
     mcpn["MCP"]
-    pg["Postgres"]
-    rd["Redis"]
+    pg[("PostgreSQL")]
+    rd[("Redis")]
   end
-  browser --> traefik --> gw
+  claude["API de Claude"]
+  ollama["Ollama<br/>(en el host)"]
+  browser -->|HTTPS| traefik
+  traefik -->|HTTP| gw
   gw --> mem
   gw --> ag
   gw --> comms
   gw --> mcpn
-  gw -->|"límite por IP"| rd
-  ag -->|"directo, sin Gateway"| mem
-  ag --> claude
-  ag --> ollama
-  mem --> ollama
-  mem --> pg
+  gw -->|límite| rd
+  ag -->|HTTP| mem
+  ag -->|HTTPS| claude
+  ag -->|HTTP| ollama
+  mem -->|HTTP| ollama
+  mem -->|SQL| pg
+  ag -->|SQL| pg
+  mem --> rd
   comms --> rd
   wab --> comms
   wab --> wa
-  mcpn -->|"clave de servicio"| gw`,
+  mcpn -->|X-Api-Key| gw`,
     },
     {
       id: "7.3",
@@ -91,7 +126,7 @@ export const seguridad: DiagramCategory = {
       title: "Árbol de ataque",
       status: "generated",
       description:
-        "Caminos distintos para leer la memoria, según las credenciales y la red que ya existen. Basta uno. El de la red interna solo empieza dentro de mindos-net, porque Traefik no publica Memory.",
+        "Cuatro caminos llegan a leer la memoria y basta uno. En HTTP el cliente presenta MCP_API_KEY y, si pasa por el Gateway, también una credencial aceptada allí; Traefik no publica Memory, así que el acceso directo solo existe dentro de mindos-net.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/config.py",
@@ -101,24 +136,26 @@ export const seguridad: DiagramCategory = {
         "mcp_server/mindos_mcp/server.py",
         "mcp_server/mindos_mcp/auth_middleware.py",
         "mcp_server/README.md",
+        "mcp_server/mindos_mcp/main.py",
+        "mcp_server/mindos_mcp/mindos_client.py",
       ],
-      mermaid: `flowchart TD
-  meta["Leer la memoria de la persona"]
-  meta --> jwt["Tener el JWT del navegador"]
-  meta --> clave["Tener la clave de servicio"]
-  meta --> red["Estar en la red interna"]
+      mermaid: `flowchart TB
+  meta["Leer la memoria"]
+  meta --> jwt["Obtener el JWT<br/>del navegador"]
+  meta --> clave["Obtener la clave<br/>de servicio"]
+  meta --> red["Entrar a mindos-net<br/>(Memory sin puerto)"]
   meta --> mcpn["Usar el cliente MCP"]
-  jwt --> bearer["El Gateway acepta Authorization Bearer"]
-  clave --> apikey["El Gateway acepta X-Api-Key"]
-  bearer --> proxy["El proxy reenvía la lectura a Memory"]
+  jwt --> bearer["Presentar Bearer"]
+  clave --> apikey["Presentar X-Api-Key"]
+  bearer --> proxy["Reenviar la lectura<br/>a Memory"]
   apikey --> proxy
-  red --> muro["Traefik no publica Memory"]
-  muro --> directo["Memory responde en su puerto sin credencial"]
-  mcpn --> stdio["stdio: quien controla el proceso local"]
-  mcpn --> http["HTTP: la clave propia del MCP"]
-  stdio --> busca["mindos_search o mindos_context"]
+  a0(("A")) --> proxy
+  red --> directo["Consultar Memory<br/>sin credencial"]
+  mcpn --> stdio["Controlar el proceso<br/>stdio"]
+  mcpn --> http["Presentar MCP_API_KEY"]
+  stdio --> busca["Llamar mindos_search<br/>o mindos_context"]
   http --> busca
-  busca --> clave`,
+  busca -->|X-Api-Key| a1(("A"))`,
     },
     {
       id: "7.4",
@@ -126,7 +163,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de autenticación",
       status: "generated",
       description:
-        "Cómo se crea la sesión de la persona y cómo una llamada posterior entra con el token o con la clave de servicio. Las dos credenciales las comprueba el Gateway antes de reenviar. Un hash de contraseña vacío no coincide nunca.",
+        "El Gateway emite un JWT HS256 de 24 horas tras verificar la contraseña con Argon2id, o acepta la clave de servicio antes que el Bearer. Un hash vacío nunca coincide, y el límite de 120 peticiones por minuto corre antes de la ruta: si el limitador falla, la petición sigue.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/application/services/security.py",
@@ -137,29 +174,35 @@ export const seguridad: DiagramCategory = {
         "dashboard/src/app/login/page.tsx",
       ],
       mermaid: `sequenceDiagram
-  actor Persona
-  participant Dash as Dashboard
-  participant GW as Gateway
-  participant Down as Servicio interno
-  participant Cliente as Cliente con clave
-  Persona->>Dash: Usuario y contraseña
-  Dash->>GW: POST /api/v1/auth/login
-  Note over GW: Cuenta la petición por IP antes de la ruta
-  GW->>GW: verify_password con Argon2id
-  alt Coinciden con el único usuario
-    GW-->>Dash: access_token, vence a las 24 h
-    Dash->>Dash: Guarda mindos_session
-  else No coinciden
-    GW-->>Dash: 401 Usuario o contraseña incorrectos
+  actor Usuario
+  participant Dashboard
+  participant Gateway
+  participant Servicio
+  actor Cliente
+  Usuario->>Dashboard: usuario y contraseña
+  Dashboard->>Gateway: POST /api/v1/auth/login
+  Gateway->>Gateway: Contar por origen
+  Gateway->>Gateway: Verificar Argon2id
+  alt Usuario y hash válidos
+    Gateway-->>Dashboard: access_token
+    Dashboard->>Dashboard: Guardar mindos_session
+  else Credenciales inválidas
+    Gateway-->>Dashboard: 401
   end
-  Dash->>GW: Llamada con Authorization Bearer
-  GW->>GW: decode_access_token, HS256
-  GW->>Down: Proxy si el token trae sub
-  Down-->>Dash: Respuesta
-  Cliente->>GW: Llamada con X-Api-Key
-  GW->>Down: Si la clave coincide, la identidad es service
-  Down-->>Cliente: Respuesta
-  Note over GW,Down: Si pasa de 120 en un minuto, responde 429. Si Redis falla, deja pasar`,
+  Dashboard->>Gateway: Authorization Bearer
+  alt JWT con sub
+    Gateway->>Servicio: Reenviar petición
+    Servicio-->>Dashboard: Respuesta
+  else Token inválido
+    Gateway-->>Dashboard: 401
+  end
+  Cliente->>Gateway: X-Api-Key
+  alt Clave de servicio
+    Gateway->>Servicio: Reenviar como service
+    Servicio-->>Cliente: Respuesta
+  else Clave inválida
+    Gateway-->>Cliente: 401
+  end`,
     },
     {
       id: "7.5",
@@ -167,7 +210,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de autorización",
       status: "generated",
       description:
-        "El Gateway solo separa quien trae credencial de quien no. No elige permisos según la identidad. Aparte, una capacidad marcada para aprobación humana se queda en espera hasta que la persona aprueba o rechaza. Las herramientas del asistente no usan esa pausa.",
+        "GET /health y POST /api/v1/auth/login no piden credencial; si el limitador falla, la petición sigue. La clave de servicio recibe 403 al resolver una aprobación o al crear o activar una rutina, y las herramientas del asistente no pasan por requires_approval.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/config.py",
@@ -178,25 +221,27 @@ export const seguridad: DiagramCategory = {
         "schemas/mindos_schemas/capabilities.py",
         "dashboard/src/app/(dashboard)/approvals/page.tsx",
       ],
-      mermaid: `flowchart TD
-  subgraph puerta ["Gateway"]
-    req["Llega una petición"] --> cupo{"Cabe en el límite por IP"}
-    cupo -->|no| muchas["429 Demasiadas peticiones"]
-    cupo -->|si| ruta{"Qué ruta es"}
-    ruta -->|"/health o el login"| abierta["Sigue sin credencial"]
-    ruta -->|"Ruta del proxy"| cred{"JWT válido o clave de servicio"}
-    cred -->|no| denegada["401 Credenciales inválidas o ausentes"]
-    cred -->|si| proxy["Entra. La identidad no filtra la ruta"]
-  end
-  proxy --> lectura["Buscar, grafo, tiempo o explicar: responde"]
-  proxy --> asistente["Pregunta al asistente: sus herramientas corren"]
-  proxy --> ejecutor["El grafo de agentes mira la capacidad"]
-  ejecutor --> bandera{"requires_approval"}
-  bandera -->|no| corre["Ejecuta la capacidad"]
-  bandera -->|si| espera["pending_approval, sin llamar al destino"]
-  espera --> persona{"La persona en Aprobaciones"}
-  persona -->|aprueba| corre
-  persona -->|rechaza| quieta["La capacidad no se ejecuta"]`,
+      mermaid: `flowchart TB
+  ini(["Inicio"]) --> d1{"¿Dentro del límite?<br/>(120 por minuto)"}
+  d1 -->|No| f1(["Fin: 429"])
+  d1 -->|Sí| d2{"¿Ruta pública?"}
+  d2 -->|Sí| f2(["Fin: sin credencial"])
+  d2 -->|No| d3{"¿Credencial válida?"}
+  d3 -->|No| f3(["Fin: 401"])
+  d3 -->|Sí| d4{"¿Ruta humana?"}
+  d4 -->|No| p1["Reenviar al servicio"]
+  d4 -->|Sí| d5{"¿Identidad service?"}
+  d5 -->|Sí| f4(["Fin: 403"])
+  d5 -->|No| p1
+  p1 --> d6{"¿Ejecuta capacidad?"}
+  d6 -->|No| fin(["Fin"])
+  d6 -->|Sí| d7{"¿Requiere aprobación?"}
+  d7 -->|No| p2["Ejecutar capacidad"]
+  d7 -->|Sí| p3["Registrar pending_approval"]
+  p3 --> d8{"¿Aprueba el usuario?"}
+  d8 -->|Sí| p2
+  d8 -->|No| f6(["Fin: rechazada"])
+  p2 --> fin`,
     },
     {
       id: "7.6",
@@ -204,7 +249,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de identidades y accesos (IAM)",
       status: "generated",
       description:
-        "Las identidades que el código distingue y con qué secreto se presentan. La persona es la única cuenta. El asistente no inicia sesión: llama a Memory por la red interna y usa su clave solo hacia Claude.",
+        "Hay una sola cuenta y el JWT lleva sub, iat y exp durante 24 horas. Desde fuera, el Bearer entra al Gateway y MCP_API_KEY sigue hasta MCP; en stdio no hay clave propia y el asistente llama a Memory sin sesión.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/config.py",
@@ -217,19 +262,26 @@ export const seguridad: DiagramCategory = {
         "agents/src/infrastructure/adapters/http_memory_gateway.py",
         "agents/src/config.py",
         "agents/src/main.py",
+        "mcp_server/mindos_mcp/main.py",
+        "mcp_server/mindos_mcp/mindos_client.py",
       ],
-      mermaid: `flowchart TB
-  persona["Persona administradora<br/>Un solo usuario, MINDOS_ADMIN_USERNAME<br/>La contraseña se comprueba con Argon2id<br/>El JWT lleva sub, iat y exp, y vive en el navegador"]
-  servicio["Servicios<br/>X-Api-Key igual a MINDOS_API_KEY<br/>El Gateway los nombra service<br/>El servidor MCP llama así al Gateway"]
-  cliente["Cliente MCP<br/>En HTTP presenta MCP_API_KEY<br/>En stdio no hay clave propia: manda el proceso local<br/>Desde fuera, el token va al Gateway y esta clave al MCP"]
-  agente["Asistente<br/>No inicia sesión en el Gateway<br/>Llama a Memory por la URL interna<br/>ANTHROPIC_API_KEY solo sirve hacia Claude"]
-  persona -->|"Authorization Bearer"| gw["Gateway"]
-  servicio -->|"X-Api-Key"| gw
-  cliente -->|"desde fuera, token más su clave"| gw
-  cliente -->|"en la red interna, su clave"| mcpn["MCP"]
+      mermaid: `flowchart LR
+  usuario["Usuario<br/>(Argon2id, JWT 24 h)"]
+  servicio["Clave de servicio<br/>(identidad service)"]
+  cliente["Cliente MCP<br/>(MCP_API_KEY o stdio)"]
+  agente["Asistente<br/>(sin sesión)"]
+  gw["Gateway"]
+  mcpn["MCP"]
+  mem["Memory"]
+  claude["API de Claude"]
+  usuario -->|Bearer| gw
+  servicio -->|X-Api-Key| gw
+  cliente -->|Bearer| gw
+  cliente -->|MCP_API_KEY| mcpn
+  cliente -->|stdio| mcpn
   mcpn --> servicio
-  agente -->|"sin credencial de MindOS"| mem["Memory"]
-  agente -->|"clave de Claude"| claude["API de Claude"]`,
+  agente -->|HTTP| mem
+  agente -->|HTTPS| claude`,
     },
     {
       id: "7.7",
@@ -237,7 +289,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de roles y permisos (RBAC)",
       status: "generated",
       description:
-        "Permisos de cada principal que el código ya distingue. La persona y la clave de servicio alcanzan las mismas rutas del proxy. El cliente MCP y el asistente tienen listas cerradas de herramientas, ambas sin borrar.",
+        "El JWT y la clave de servicio comparten el proxy, excepto resolver una aprobación y crear o activar una rutina. El cliente MCP y el asistente tienen listas cerradas y ninguno borra; la rutina que crea el asistente queda pendiente de activación.",
       basedOn: [
         "gateway/src/main.py",
         "gateway/src/config.py",
@@ -247,12 +299,35 @@ export const seguridad: DiagramCategory = {
         "dashboard/src/lib/auth.tsx",
         "dashboard/src/app/(dashboard)/approvals/page.tsx",
       ],
-      mermaid: `flowchart TB
-  anon["Sin credencial<br/>GET /health<br/>POST /api/v1/auth/login"]
-  persona["Persona con JWT<br/>Menú completo<br/>Cualquier ruta del proxy<br/>Aprobar o rechazar<br/>Cerrar sesión en este navegador"]
-  servicio["Clave de servicio<br/>Las mismas rutas del proxy<br/>También resolver aprobaciones<br/>Sin sesión de navegador"]
-  cliente["Cliente MCP ya admitido<br/>mindos_search y mindos_context<br/>mindos_ingest<br/>mindos_ask_cognitive y mindos_explain"]
-  agente["Asistente<br/>search_memory y save_memory<br/>list_decisions y find_contradictions<br/>recall_past_thinking<br/>explain_knowledge y get_history<br/>Sin herramienta de borrar ni archivar"]`,
+      mermaid: `flowchart LR
+  anon["Sin credencial"]
+  usuario["Usuario con JWT"]
+  servicio["Clave de servicio"]
+  cliente["Cliente MCP"]
+  agente["Asistente"]
+  health["GET /health"]
+  login["POST /api/v1/auth/login"]
+  proxy["Rutas del proxy"]
+  humanas["Rutas humanas<br/>(aprobar y rutinas)"]
+  salir["Cerrar sesión<br/>(este navegador)"]
+  denegado["Rechazar rutas humanas<br/>(403)"]
+  lee["mindos_search, mindos_context<br/>mindos_ingest"]
+  explica["mindos_ask_cognitive<br/>mindos_explain"]
+  memoria["search_memory, save_memory<br/>list_decisions, find_contradictions"]
+  traza["recall_past_thinking<br/>explain_knowledge, get_history"]
+  rutinas["create_routine, list_routines<br/>(sin borrar ni archivar)"]
+  anon --> health
+  anon --> login
+  usuario --> proxy
+  usuario --> humanas
+  usuario --> salir
+  servicio --> proxy
+  servicio --> denegado
+  cliente --> lee
+  cliente --> explica
+  agente --> memoria
+  agente --> traza
+  agente --> rutinas`,
     },
     {
       id: "7.8",
@@ -260,7 +335,7 @@ export const seguridad: DiagramCategory = {
       title: "Diagrama de flujo de datos sensibles",
       status: "generated",
       description:
-        "Por dónde pasan la contraseña, el token, las claves y el contenido de la memoria. A Claude salen la pregunta, los fragmentos recuperados, las respuestas y el razonamiento del asistente. Los embeddings y las contradicciones se quedan en Ollama, en el host.",
+        "La contraseña solo viaja en el login; el token queda en localStorage, el id de conversación en sessionStorage y, sin red, la captura en IndexedDB o en la caché. Con proveedor anthropic, Claude recibe la pregunta, los fragmentos, las respuestas y el razonamiento; Ollama, en el host, calcula embeddings y contradicciones.",
       basedOn: [
         "gateway/src/application/services/security.py",
         "gateway/src/config.py",
@@ -276,26 +351,47 @@ export const seguridad: DiagramCategory = {
         "agents/src/application/assistant/toolbox.py",
         "plan/08-asistente-personal-claude.md",
         "infra/docker-compose.yml",
+        "agents/src/infrastructure/adapters/demo_personal_agent.py",
+        "memory/src/config.py",
+        "memory/src/application/services/contradiction_detector.py",
+        "agents/src/main.py",
       ],
       mermaid: `flowchart LR
-  env["Entorno del servidor<br/>hash Argon2id, JWT_SECRET y claves"]
-  persona["Persona"] -->|"contraseña, solo al entrar"| gw["Gateway"]
+  usuario["Usuario"]
+  env["Entorno<br/>(hash y secretos)"]
+  aparato[("Cola local")]
+  gw["Gateway"]
+  nav["Navegador<br/>(sesión local)"]
+  comms["Comms"]
+  rd[("Redis")]
+  pipe[["Ingesta"]]
+  mem["Memory"]
+  pg[("PostgreSQL")]
+  ollama["Ollama"]
+  ag["Agents"]
+  d1{"¿Proveedor anthropic?"}
+  claude["API de Claude"]
+  demo["Buscar en Memory"]
+  usuario -->|contraseña| gw
   env --> gw
-  gw -->|"JWT 24 h"| nav["Navegador<br/>mindos_session y id de conversación"]
-  nav -->|"Bearer"| gw
-  persona -->|"pregunta, nota o archivo"| gw
-  movil["Compartir o captura sin red"] --> aparato["Cache o IndexedDB del teléfono"]
-  aparato --> gw
-  gw --> comms["Comms"]
-  comms --> pipe["Pipeline de ingesta"]
-  pipe --> mem["Memory"]
-  mem --> pg["Postgres"]
-  mem -->|"embeddings y contradicciones"| ollama["Ollama en el host"]
-  ag["Agents"] -->|"herramientas, llamada directa"| mem
+  gw -->|JWT| nav
+  nav -->|Bearer| gw
+  usuario -->|contenido| gw
+  usuario -->|captura| aparato
+  aparato -->|nota| gw
+  gw -->|nota| comms
+  gw -->|pregunta| ag
+  gw -->|lectura| mem
+  comms -->|evento| rd
+  rd -->|evento| pipe
+  pipe --> mem
+  mem -->|SQL| pg
+  mem -->|texto| ollama
+  ag -->|HTTP| mem
   env --> ag
-  ag --> clave{"Hay clave de Claude"}
-  clave -->|si| claude["API de Claude<br/>pregunta, fragmentos, respuestas y razonamiento"]
-  clave -->|no| demo["Modo demostración<br/>busca en Memory y no llama a Claude"]
+  ag --> d1
+  d1 -->|Sí| claude
+  d1 -->|No| demo
   demo --> mem`,
     },
   ],

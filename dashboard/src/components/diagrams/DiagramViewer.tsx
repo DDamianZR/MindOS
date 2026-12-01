@@ -121,6 +121,9 @@ function ExistingFigures({ svgs }: { svgs: Array<{ src: string; caption: string 
 }
 
 function DiagramBody({ diagram }: { diagram: Diagram }) {
+  if (diagram.status === "generated" && diagram.plantuml) {
+    return <ExistingFigures svgs={diagram.svgs ?? []} />;
+  }
   if (diagram.status === "generated") {
     return <MermaidDiagram code={diagram.mermaid ?? ""} label={diagram.title} />;
   }
@@ -161,6 +164,11 @@ export function DiagramViewer({ diagram }: { diagram: Diagram }) {
             ))}
           </ul>
         </div>
+      )}
+      {diagram.plantuml && (
+        <p className="mt-6 text-body-sm text-slate">
+          Fuente PlantUML: <span className="font-mono text-mono break-all">{diagram.plantuml}</span>
+        </p>
       )}
       {diagram.status === "generated" && diagram.mermaid && (
         <details className="mt-8">

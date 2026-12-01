@@ -1,0 +1,71 @@
+@startuml 5.5-service-blueprint
+!include ../../tema.iuml
+
+|Usuario|
+|Dashboard|
+|Gateway|
+|Agents|
+|Memory|
+|Ollama|
+|PostgreSQL|
+|API de Claude|
+
+|Usuario|
+start
+:Escribir mensaje;
+
+|Dashboard|
+:POST /api/v1/agents/assistant/chat;
+
+|Gateway|
+:Validar JWT;
+:Reenviar SSE;
+
+|Agents|
+if (¿Usa Claude?) then (Sí)
+  |API de Claude|
+  :Pedir search_memory;
+else (No)
+endif
+
+|Agents|
+:POST /api/v1/memory/context;
+
+|Memory|
+:Pedir embedding;
+
+|Ollama|
+:Devolver vector\n(en el host);
+
+|Memory|
+:Consultar nodos;
+
+|PostgreSQL|
+:Devolver nodos\n(pgvector);
+
+|Memory|
+:Armar contexto citable;
+
+|Agents|
+if (¿Usa Claude?) then (Sí)
+  |API de Claude|
+  :Redactar respuesta;
+else (No)
+  |Agents|
+  :Redactar texto fijo;
+endif
+
+|Agents|
+:Emitir texto y fuentes;
+
+|Dashboard|
+:Mostrar texto en vivo\ny fuentes;
+
+|Usuario|
+:Leer respuesta;
+:Abrir cita;
+
+|Dashboard|
+:Abrir /explain;
+stop
+@enduml

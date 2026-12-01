@@ -1,6 +1,5 @@
 @startuml 00-modelo-dominio
 !include ../_tema.iuml
-title Modelo de dominio de MindOS — vista integrada
 left to right direction
 hide empty members
 

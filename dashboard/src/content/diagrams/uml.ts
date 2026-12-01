@@ -5,7 +5,7 @@ export const uml: DiagramCategory = {
   slug: "uml",
   title: "UML",
   summary:
-    "Muestra para qué usa la persona MindOS, cómo están armados los servicios y cómo se hablan en un turno.",
+    "Vistas UML del sistema: casos de uso, estructura de los servicios y mensajes de un turno.",
   diagrams: [
     {
       id: "1.1",
@@ -13,7 +13,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de casos de uso",
       status: "existing",
       description:
-        "Qué puede hacer la persona con MindOS: capturar por los canales que ya existen, y consultar, explicar o pedir una meta al asistente.",
+        "Casos de uso de captura y de consulta. La extracción de texto aplica cuando la captura trae imagen, PDF o audio, y la detección de contradicciones cuando el objeto es fact o hypothesis.",
       svgs: [
         {
           src: "/diagrams/uml/comportamiento/casos-de-uso-captura.svg",
@@ -35,7 +35,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de clases",
       status: "existing",
       description:
-        "Las clases del conocimiento versionado, de la memoria, de los agentes y las que salen solas al leer el código de cada servicio.",
+        "Clases del modelo de dominio, de la memoria hexagonal y de los agentes, más las extraídas del código de cada servicio. El objeto cognitivo queda separado de sus versiones, de la fuente y de las relaciones.",
       svgs: [
         {
           src: "/diagrams/uml/estructura/clases-dominio.svg",
@@ -127,7 +127,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de secuencia",
       status: "existing",
       description:
-        "El orden de los mensajes en cuatro recorridos que ya están construidos: entrar por el Gateway, capturar, ejecutar una meta y resolver una aprobación.",
+        "Orden de los mensajes al entrar por el Gateway, al capturar por WhatsApp, al ejecutar una meta y al resolver una aprobación. Si Redis no responde, el límite de peticiones deja pasar la llamada.",
       svgs: [
         {
           src: "/diagrams/uml/interaccion/secuencia-gateway-auth.svg",
@@ -159,7 +159,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de actividades",
       status: "existing",
       description:
-        "Los pasos de la ingesta, del ciclo del agente y de los recorridos del modelo de dominio, desde la captura hasta la explicación.",
+        "Actividades de la ingesta, del ciclo Planner, Executor y Reviewer, y de los recorridos del modelo de dominio. El grafo se pausa cuando una capacidad exige aprobación y reintenta hasta tres veces.",
       svgs: [
         {
           src: "/diagrams/uml/comportamiento/actividad-ingesta.svg",
@@ -221,7 +221,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de estados",
       status: "existing",
       description:
-        "En qué estados puede estar una versión de un objeto de conocimiento, y en cuáles un episodio de razonamiento o una aprobación.",
+        "Estados de una versión de objeto, de un episodio de razonamiento y de una aprobación. Archivar escribe tombstoned_at en la versión vigente y el registro sigue en la base; resolver una aprobación ya cerrada responde 409.",
       svgs: [
         {
           src: "/diagrams/uml/comportamiento/estados-objeto-cognitivo.svg",
@@ -243,7 +243,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de componentes",
       status: "existing",
       description:
-        "Los servicios que se ven desde fuera y, en más detalle, las piezas internas del servicio de memoria.",
+        "Servicios visibles del sistema y el despiece interno de Memory. El servidor MCP entra al Gateway con clave de API.",
       svgs: [
         {
           src: "/diagrams/uml/estructura/componentes.svg",
@@ -265,7 +265,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de despliegue",
       status: "existing",
       description:
-        "Dónde corre cada pieza en el servidor: contenedores, red interna, base de datos y los puertos que se publican.",
+        "Contenedores del compose, volúmenes, el navegador y la estación de trabajo. Traefik publica los puertos 80 y 443 hacia el anfitrión.",
       svgs: [
         {
           src: "/diagrams/uml/estructura/despliegue.svg",
@@ -280,34 +280,57 @@ export const uml: DiagramCategory = {
       title: "Diagrama de objetos",
       status: "generated",
       description:
-        "Una foto de ejemplo, con los mismos campos que guarda Postgres: una decisión con dos versiones, la fuente de la captura, la nota que la respalda y la relación EVIDENCES entre ambas.",
+        "Instancia de ejemplo en PostgreSQL: una decisión con dos versiones que conviven, la fuente cli, la evidencia y la relación EVIDENCES. El embedding tiene 768 dimensiones; con tombstoned_at y valid_to vacíos el registro y la relación siguen vigentes.",
       mermaid: `classDiagram
     direction LR
-    class nodo["nodo : DbCognitiveObject"]
-    class v1["v1 : DbObjectVersion"]
-    class v2["v2 : DbObjectVersion"]
-    class fuente["fuente : DbSource"]
-    class evidencia["evidencia : DbCognitiveObject"]
-    class enlace["enlace : DbCognitiveRelation"]
-
-    nodo --> v1 : "version 1"
-    nodo --> v2 : "version 2"
+    class nodo["nodo : DbCognitiveObject"] {
+        id : 00a1
+        object_type : decision
+    }
+    class v1["v1 : DbObjectVersion"] {
+        id : 00b1
+        version : 1
+        status : active
+        confidence : 0.7
+        parent_version_id : nulo
+        embedding : 768
+        tombstoned_at : nulo
+    }
+    class v2["v2 : DbObjectVersion"] {
+        version : 2
+        status : active
+        confidence : 0.9
+        parent_version_id : 00b1
+        embedding : 768
+        tombstoned_at : nulo
+    }
+    class fuente["fuente : DbSource"] {
+        id : 00c1
+        kind : cli
+        uri : cli:nota-postgres
+    }
+    class evidencia["evidencia : DbCognitiveObject"] {
+        id : 00a2
+        object_type : evidence
+    }
+    class enlace["enlace : DbCognitiveRelation"] {
+        relation_type : EVIDENCES
+        valid_from : 2026-07-21
+        valid_to : nulo
+    }
+    nodo --> v1 : "versión 1"
+    nodo --> v2 : "versión 2"
     v2 --> v1 : parent_version_id
     v1 --> fuente : source_id
     v2 --> fuente : source_id
     enlace --> evidencia : source_id
-    enlace --> nodo : target_id
-
-    note for nodo "knowledge_nodes. id 01932a10-7c3e-7a00-8000-0000000000a1. object_type decision. created_at 2026-07-21."
-    note for v1 "knowledge_node_versions. version 1. title Usar Postgres con pgvector. status active. confidence 0.7. importance 0.8. salience 0.5. author usuario. parent_version_id nulo. embedding presente, 768 dimensiones. tombstoned_at nulo."
-    note for v2 "version 2, la vigente. title Migraciones hasta el Thinking Graph. status active. confidence 0.9. parent_version_id 01932a10-7c3e-7a00-8000-0000000000b1. source_id el de la fuente."
-    note for fuente "sources. id 01932a10-7c3e-7a00-8000-0000000000c1. kind cli. uri cli:nota-postgres. raw_ref nota-postgres. captured_at 2026-07-21. metadata vacío."
-    note for evidencia "Otro knowledge_nodes. id 01932a10-7c3e-7a00-8000-0000000000a2. object_type evidence. Es el otro extremo de la relación."
-    note for enlace "relations. source_id el de evidencia, target_id el de la decisión, relation_type EVIDENCES, valid_from 2026-07-21, valid_to nulo."`,
+    enlace --> nodo : target_id`,
       basedOn: [
         "memory/src/infrastructure/database/models.py",
+        "memory/src/config.py",
         "schemas/mindos_schemas/domain/object_type.py",
         "schemas/mindos_schemas/domain/relation_type.py",
+        "schemas/mindos_schemas/domain/source.py",
       ],
     },
     {
@@ -316,7 +339,7 @@ export const uml: DiagramCategory = {
       title: "Diagrama de paquetes",
       status: "existing",
       description:
-        "Cómo se agrupa el código de cada servicio Python. El Dashboard no tiene paquetes propios en este juego: sus tipos están en el diagrama de clases.",
+        "Paquetes Python de memoria, agentes, Gateway, comunicaciones, MCP, código común y contratos. Los tipos del Dashboard están en el diagrama de clases.",
       svgs: [
         {
           src: "/diagrams/uml/generated/python/packages_memory.svg",
@@ -363,19 +386,22 @@ export const uml: DiagramCategory = {
       title: "Diagrama de estructura compuesta",
       status: "generated",
       description:
-        "El interior del servicio de agentes tal como lo arma el arranque. La flecha continua es «usa» y la punteada es «cumple ese puerto». En el chat entra un solo asistente, Claude o el de demostración, y en el modelo entra uno de los tres adaptadores.",
-      mermaid: `flowchart TB
+        "La flecha continua indica uso y la punteada indica realización del puerto. El chat usa ClaudePersonalAgent o DemoPersonalAgent y el grafo usa AnthropicLlm, OllamaLlm o MockLlm; la ejecución de una meta inyecta HttpReasoningRecorder y el grafo usa NoOpReasoningRecorder cuando no recibe otro.",
+      mermaid: `flowchart LR
     subgraph entradas ["Entradas"]
+        direction TB
         router["assistant_router"]
         grafo["PlannerExecutorReviewerGraph"]
     end
-    subgraph piezas ["Piezas que orquestan"]
+    subgraph orquestacion ["Orquestación"]
+        direction TB
         planner["LlmPlanner"]
         reviewer["LlmReviewer"]
         executor["CapabilityExecutor"]
         toolbox["AssistantToolbox"]
     end
     subgraph puertos ["Puertos"]
+        direction TB
         pap["PersonalAgentPort"]
         csp["ConversationStorePort"]
         mgp["MemoryGatewayPort"]
@@ -385,6 +411,7 @@ export const uml: DiagramCategory = {
         crp["CapabilityRegistryPort"]
     end
     subgraph adaptadores ["Adaptadores"]
+        direction TB
         claude["ClaudePersonalAgent"]
         demo["DemoPersonalAgent"]
         conv["InMemoryConversationStore"]
@@ -397,33 +424,33 @@ export const uml: DiagramCategory = {
         appr["InMemoryApprovalStore"]
         reg["InMemoryCapabilityRegistry"]
     end
-
     router --> pap
     router --> csp
-    claude -.-> pap
-    demo -.-> pap
-    claude --> toolbox
-    demo --> toolbox
-    toolbox --> mgp
-    httpmem -.-> mgp
-    conv -.-> csp
     grafo --> planner
     grafo --> reviewer
     grafo --> executor
     grafo --> rrp
     planner --> llp
     reviewer --> llp
+    executor --> crp
+    executor --> ap
+    claude --> toolbox
+    demo --> toolbox
+    toolbox --> mgp
+    claude -.-> pap
+    demo -.-> pap
+    conv -.-> csp
+    httpmem -.-> mgp
     anth -.-> llp
     oll -.-> llp
     mock -.-> llp
-    executor --> crp
-    executor --> ap
     rec -.-> rrp
     noop -.-> rrp
     appr -.-> ap
     reg -.-> crp`,
       basedOn: [
         "agents/src/main.py",
+        "agents/src/config.py",
         "agents/src/api/assistant_router.py",
         "agents/src/domain/planner/agent_graph.py",
         "agents/src/domain/planner/llm_planner.py",
@@ -456,91 +483,101 @@ export const uml: DiagramCategory = {
       title: "Diagrama de perfiles",
       status: "generated",
       description:
-        "Los cuatro estereotipos de la arquitectura hexagonal aplicados a clases que ya existen en agentes: puerto, adaptador, servicio y contrato de la API. No es un perfil UML publicado aparte: el código usa clases abstractas y modelos Pydantic.",
+        "Estereotipos puerto, adaptador, servicio y contrato sobre clases de Agents. El código los expresa con clases abstractas y modelos Pydantic, sin un perfil UML publicado aparte.",
       mermaid: `classDiagram
     direction TB
     class PersonalAgentPort {
-        <<port>>
+        <<puerto>>
         +stream_reply()
     }
     class MemoryGatewayPort {
-        <<port>>
+        <<puerto>>
         +search_context()
         +ingest()
         +explain()
     }
     class LlmPort {
-        <<port>>
+        <<puerto>>
         +generate()
         +chat()
     }
     class ReasoningRecorderPort {
-        <<port>>
+        <<puerto>>
         +start_episode()
         +record_step()
         +close_episode()
     }
     class ClaudePersonalAgent {
-        <<adapter>>
+        <<adaptador>>
+    }
+    class DemoPersonalAgent {
+        <<adaptador>>
     }
     class HttpMemoryGateway {
-        <<adapter>>
+        <<adaptador>>
     }
     class AnthropicLlm {
-        <<adapter>>
+        <<adaptador>>
     }
     class OllamaLlm {
-        <<adapter>>
+        <<adaptador>>
+    }
+    class MockLlm {
+        <<adaptador>>
     }
     class HttpReasoningRecorder {
-        <<adapter>>
+        <<adaptador>>
     }
     class NoOpReasoningRecorder {
-        <<adapter>>
+        <<adaptador>>
     }
     class LlmPlanner {
-        <<service>>
+        <<servicio>>
         +plan()
     }
     class AssistantToolbox {
-        <<service>>
+        <<servicio>>
         +execute()
     }
     class PlannerExecutorReviewerGraph {
-        <<service>>
+        <<servicio>>
     }
     class AssistantChatRequest {
-        <<dto>>
+        <<contrato>>
         +message
         +conversation_id
     }
     class ContextBundle {
-        <<dto>>
+        <<contrato>>
         +query
         +fragments
     }
-
     PersonalAgentPort <|.. ClaudePersonalAgent
+    PersonalAgentPort <|.. DemoPersonalAgent
     MemoryGatewayPort <|.. HttpMemoryGateway
     LlmPort <|.. AnthropicLlm
     LlmPort <|.. OllamaLlm
+    LlmPort <|.. MockLlm
     ReasoningRecorderPort <|.. HttpReasoningRecorder
     ReasoningRecorderPort <|.. NoOpReasoningRecorder
     ClaudePersonalAgent --> AssistantToolbox
+    DemoPersonalAgent --> AssistantToolbox
     AssistantToolbox --> MemoryGatewayPort
     PlannerExecutorReviewerGraph --> ReasoningRecorderPort
     LlmPlanner --> LlmPort
-    HttpMemoryGateway ..> ContextBundle : "JSON de /memory/context"
-    note for AssistantChatRequest "Cuerpo de POST /api/v1/agents/assistant/chat. Lo lee assistant_router."`,
+    HttpMemoryGateway ..> ContextBundle : "POST /api/v1/memory/context"
+    note for AssistantChatRequest "Cuerpo de POST /api/v1/agents/assistant/chat"`,
       basedOn: [
         "agents/src/application/ports/personal_agent.py",
         "agents/src/application/ports/memory_gateway.py",
         "agents/src/application/ports/llm.py",
         "agents/src/application/ports/reasoning_recorder.py",
         "agents/src/infrastructure/adapters/claude_personal_agent.py",
+        "agents/src/infrastructure/adapters/demo_personal_agent.py",
         "agents/src/infrastructure/adapters/http_memory_gateway.py",
         "agents/src/infrastructure/adapters/anthropic_llm.py",
         "agents/src/infrastructure/adapters/ollama_llm.py",
+        "agents/src/infrastructure/adapters/mock_llm.py",
         "agents/src/infrastructure/adapters/http_reasoning_recorder.py",
         "agents/src/infrastructure/adapters/noop_reasoning_recorder.py",
         "agents/src/application/assistant/toolbox.py",
@@ -556,26 +593,25 @@ export const uml: DiagramCategory = {
       title: "Diagrama de comunicación",
       status: "generated",
       description:
-        "Un turno del asistente en el que Claude pide buscar en la memoria. Los números son el orden. Agents llama a Memory directo. El Gateway solo autentica y deja pasar el stream.",
+        "Turno del asistente en el que Claude pide search_memory y Agents consulta Memory en directo, con claude-sonnet-5-5 como modelo por defecto. Si la conversación ya tiene un turno en curso, Agents responde 409.",
       mermaid: `flowchart LR
-    dash["Dashboard"]
-    gw["Gateway"]
-    ag["Agents"]
-    mem["Memory"]
+    dash["Dashboard<br/>(Next.js)"]
+    gw["Gateway<br/>(FastAPI)"]
+    ag["Agents<br/>(FastAPI)"]
     claude["API de Claude"]
-
-    dash -->|"1. POST /api/v1/agents/assistant/chat con JWT"| gw
-    gw -->|"2. Proxy del POST, Accept event-stream"| ag
+    mem["Memory<br/>(FastAPI)"]
+    dash -->|"1. POST /api/v1/agents/assistant/chat"| gw
+    gw -->|"2. proxy SSE"| ag
     ag -->|"3. SSE conversation"| gw
-    gw -->|"4. Reenvía el evento"| dash
-    ag -->|"5. messages.stream, modelo claude-sonnet-5-5"| claude
+    gw -->|"4. SSE conversation"| dash
+    ag -->|"5. beta.messages.stream"| claude
     claude -->|"6. tool_use search_memory"| ag
     ag -->|"7. POST /api/v1/memory/context"| mem
-    mem -->|"8. Fragmentos de ContextBundle"| ag
+    mem -->|"8. ContextBundle"| ag
     ag -->|"9. tool_result"| claude
-    claude -->|"10. Deltas de texto"| ag
-    ag -->|"11. SSE text y luego done"| gw
-    gw -->|"12. El stream sigue hasta done"| dash`,
+    claude -->|"10. deltas de texto"| ag
+    ag -->|"11. SSE text, done"| gw
+    gw -->|"12. SSE text, done"| dash`,
       basedOn: [
         "dashboard/src/lib/assistant-client.ts",
         "gateway/src/main.py",
@@ -585,6 +621,7 @@ export const uml: DiagramCategory = {
         "agents/src/infrastructure/adapters/claude_personal_agent.py",
         "agents/src/infrastructure/adapters/http_memory_gateway.py",
         "agents/src/application/assistant/toolbox.py",
+        "agents/src/application/ports/personal_agent.py",
         "memory/src/main.py",
       ],
     },
@@ -594,22 +631,24 @@ export const uml: DiagramCategory = {
       title: "Diagrama de tiempos",
       status: "generated",
       description:
-        "La misma charla, en una línea de tiempo. Las barras están en milisegundos aproximados, no medidos: primero la entrada, luego Claude pide buscar, Memory arma el contexto y el texto vuelve en vivo hasta el cierre.",
+        "Línea de tiempo del turno en el que Claude pide buscar en la memoria y Memory arma el contexto. Los intervalos son estimaciones en milisegundos.",
       mermaid: `gantt
-    title Turno del asistente en milisegundos aproximados
     dateFormat x
     axisFormat %S
-    section Entrada
-    El navegador envía el mensaje :t1, 0, 40
-    El Gateway valida la sesión y abre el proxy :t2, 40, 110
-    Agents anuncia la conversacion :t3, 110, 150
-    section Modelo
-    Claude decide buscar en la memoria :t4, 150, 1100
-    section Memoria
-    Memory arma el contexto citable :t5, 1100, 1700
-    section Respuesta
-    Claude redacta y el texto llega en vivo :t6, 1700, 3400
-    Agents cierra el turno con done :t7, 3400, 3460`,
+    section Dashboard
+    Enviar mensaje :t1, 0, 40
+    section Gateway
+    Validar sesión :t2, 40, 110
+    section Agents
+    Anunciar conversación :t3, 110, 150
+    section Claude
+    Pedir búsqueda :t4, 150, 1100
+    section Memory
+    Armar contexto :t5, 1100, 1700
+    section Claude
+    Redactar respuesta :t6, 1700, 3400
+    section Agents
+    Cerrar turno :t7, 3400, 3460`,
       basedOn: [
         "dashboard/src/lib/assistant-client.ts",
         "gateway/src/main.py",
@@ -626,23 +665,34 @@ export const uml: DiagramCategory = {
       title: "Diagrama global de interacciones",
       status: "generated",
       description:
-        "El hilo principal, de la captura a la explicación. Consultar y explicar no ocurren solos al guardar: leen lo que la ingesta dejó. Si el mensaje era una pregunta, el pipeline además dispara una meta del agente.",
-      mermaid: `flowchart TD
-    captura["Captura por CLI, REST o WhatsApp"] --> evento["Comms publica com.mindos.communication.message.received en mindos.comms"]
-    evento --> pipeline["IngestionPipelineService"]
-    pipeline --> medios["Si hay imagen o audio, guarda el archivo y extrae el texto"]
-    medios --> ingesta["POST /api/v1/memory/ingest"]
-    ingesta --> enlace["Si hay parecido real, POST /api/v1/memory/relation"]
-    enlace --> guardado["Queda un nodo con versión y fuente"]
-    pipeline --> agente["Si el texto pide respuesta, POST /api/v1/agents/execute"]
-    guardado --> consulta["Consulta posterior, POST /api/v1/memory/context"]
-    agente --> consulta
-    consulta --> explicacion["GET /api/v1/thinking/explain/node_id"]`,
+        "Recorrido desde la captura por CLI, REST o WhatsApp hasta la explicación de un nodo. Memory lee com.mindos.communication.message.received en mindos.comms y llama a la ingesta dentro del mismo proceso; el enlace exige parecido de al menos 0.65 y confirmación del LLM, y la consulta y la explicación son lecturas posteriores.",
+      mermaid: `flowchart TB
+    ini(["Inicio"]) --> e1[/"Captura CLI, REST o WhatsApp"/]
+    e1 --> p1["Publicar message.received<br/>en mindos.comms"]
+    p1 --> d1{"¿Hay adjunto?"}
+    d1 -->|Sí| p2["Extraer texto<br/>(OCR o STT)"]
+    d1 -->|No| d2{"¿Hay texto?"}
+    p2 --> d2
+    d2 -->|No| f1(["Fin: descartado"])
+    d2 -->|Sí| p3["Ingerir nota<br/>POST /api/v1/memory/ingest"]
+    p3 --> d3{"¿Enlace confirmado?"}
+    d3 -->|Sí| p4["Crear relación<br/>POST /api/v1/memory/relation"]
+    d3 -->|No| d4{"¿Es pregunta?"}
+    p4 --> d4
+    d4 -->|Sí| p5["Ejecutar meta<br/>POST /api/v1/agents/execute"]
+    d4 -->|No| a1(("A"))
+    p5 --> a2(("A"))
+    a0(("A")) --> p6["Consultar contexto<br/>POST /api/v1/memory/context"]
+    p6 --> p7["Explicar nodo<br/>GET /api/v1/thinking/explain/{node_id}"]
+    p7 --> fin(["Fin"])`,
       basedOn: [
         "comms/src/config.py",
+        "comms/src/main.py",
+        "comms/src/cli.py",
         "comms/src/infrastructure/adapters/event_bus_inbound_handler.py",
         "schemas/mindos_schemas/events/v1/communication_events.py",
         "memory/src/main.py",
+        "memory/src/config.py",
         "memory/src/application/services/ingestion_pipeline.py",
         "memory/src/application/services/context_builder.py",
         "memory/src/application/services/explainability.py",
