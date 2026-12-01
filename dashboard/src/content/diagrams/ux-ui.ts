@@ -5,7 +5,7 @@ export const uxUi: DiagramCategory = {
   slug: "ux-ui",
   title: "UX/UI",
   summary:
-    "Muestra cómo entra una persona, cómo está organizado el menú y cómo una captura acaba en una respuesta con fuentes.",
+    "Entrada a la consola, agrupación del menú y recorrido desde una captura hasta una respuesta con fuentes.",
   diagrams: [
     {
       id: "5.1",
@@ -13,32 +13,41 @@ export const uxUi: DiagramCategory = {
       title: "User Flow",
       status: "generated",
       description:
-        "Camino desde abrir MindOS hasta leer una respuesta del asistente y seguir una de sus fuentes. Si la sesión ya existía, el login se salta. Si venías de otra vista, al entrar vuelves a esa vista.",
+        "Recorrido desde abrir la consola hasta seguir una fuente de la respuesta. Si la consola publicada apunta a un Gateway en localhost, el formulario no llama al login; las fuentes de memoria abren /explain y las fuentes web, su URL.",
       basedOn: [
         "dashboard/src/app/page.tsx",
         "dashboard/src/app/login/page.tsx",
         "dashboard/src/app/(dashboard)/layout.tsx",
         "dashboard/src/app/(dashboard)/assistant/page.tsx",
         "dashboard/src/lib/auth.tsx",
+        "dashboard/src/lib/api-client.ts",
         "dashboard/src/lib/assistant-client.ts",
         "dashboard/src/components/assistant/AnswerProse.tsx",
         "dashboard/src/components/assistant/Marginalia.tsx",
+        "gateway/src/main.py",
       ],
-      mermaid: `flowchart TD
-  abrir["Abre MindOS"] --> sesion{"Hay sesión guardada"}
-  sesion -->|no| login["Login: usuario y contraseña"]
-  login --> ok{"Coinciden"}
-  ok -->|no| aviso["Aviso de usuario o contraseña incorrectos"]
-  aviso --> login
-  ok -->|si| volver["Vuelve a la vista de origen o a Inicio"]
-  sesion -->|si| asistente
-  volver --> asistente["Asistente: pregunta o completa una frase"]
-  asistente --> envia["Envía el mensaje"]
-  envia --> vivo["Ve el estado: leyendo, pensando o la consulta en curso"]
-  vivo --> respuesta["Lee la respuesta y las fuentes al margen"]
-  respuesta --> cita["Abre una cita en Razonamiento"]
-  vivo -->|falla o la detiene| reintento["Vuelve a intentar"]
-  reintento --> envia`,
+      mermaid: `flowchart TB
+  ini(["Inicio"]) --> d1{"¿Hay sesión?"}
+  d1 -->|Sí| pInicio["Abrir /inicio"]
+  d1 -->|No| e1[/"Usuario y contraseña"/]
+  a0(("A")) --> e1
+  e1 --> pLogin["POST /api/v1/auth/login"]
+  pLogin --> d2{"¿Sesión creada?"}
+  d2 -->|No| pErr["Mostrar error"]
+  pErr --> a1(("A"))
+  d2 -->|Sí| pFrom["Abrir from o /inicio"]
+  pFrom --> pAsis["Abrir /assistant"]
+  pInicio --> pAsis
+  pAsis --> e2[/"Mensaje"/]
+  b0(("B")) --> e2
+  e2 --> pSend["POST /api/v1/agents/assistant/chat<br/>(SSE)"]
+  pSend --> pEstado["Mostrar estado<br/>(leyendo, pensando o herramienta)"]
+  pEstado --> d3{"¿Turno completo?"}
+  d3 -->|No| pRetry["Reintentar envío"]
+  pRetry --> b1(("B"))
+  d3 -->|Sí| pResp["Mostrar respuesta<br/>y fuentes"]
+  pResp --> pCita["Abrir cita<br/>(/explain)"]
+  pCita --> fin(["Fin"])`,
     },
     {
       id: "5.2",
@@ -46,12 +55,15 @@ export const uxUi: DiagramCategory = {
       title: "Sitemap",
       status: "generated",
       description:
-        "Rutas del menú y de la entrada. La app instalada abre Capturar, y compartir desde otra app también llega ahí. Inicio, Rutinas y Diagramas están en el menú.",
+        "Árbol de rutas públicas y de las secciones del menú. Compartir hace POST /api/share-target; si el service worker aún no está activo, la ruta redirige a /capture y el contenido no se conserva.",
       basedOn: [
         "dashboard/src/components/TopNav.tsx",
         "dashboard/src/app/page.tsx",
         "dashboard/src/app/login/page.tsx",
         "dashboard/src/app/(dashboard)/layout.tsx",
+        "dashboard/src/app/(dashboard)/inicio/page.tsx",
+        "dashboard/src/app/(dashboard)/routines/page.tsx",
+        "dashboard/src/app/(dashboard)/diagrams/page.tsx",
         "dashboard/src/app/manifest.ts",
         "dashboard/public/sw.js",
         "dashboard/src/app/api/share-target/route.ts",
@@ -65,28 +77,28 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/app/(dashboard)/contradictions/page.tsx",
         "dashboard/src/app/(dashboard)/approvals/page.tsx",
       ],
-      mermaid: `flowchart TD
-  app["MindOS"] --> fuera["Sin sesión"]
-  app --> dentro["Con sesión"]
-  fuera --> portada["/ abre Inicio o Login"]
-  fuera --> login["/login"]
-  dentro --> inicio["/inicio Inicio"]
-  dentro --> asistente["/assistant Asistente"]
-  dentro --> memoria["Memoria"]
-  memoria --> buscar["/search Buscar"]
-  memoria --> grafo["/graph Grafo"]
-  memoria --> tiempo["/timeline Línea de tiempo"]
-  memoria --> capturar["/capture Capturar"]
-  dentro --> pensamiento["Pensamiento"]
-  pensamiento --> razonar["/explain Razonamiento"]
-  pensamiento --> preguntas["/cognitive Siete preguntas"]
-  pensamiento --> contras["/contradictions Contradicciones"]
-  dentro --> agentes["Agentes"]
-  agentes --> rutinas["/routines Rutinas"]
-  agentes --> aprobaciones["/approvals Aprobaciones"]
-  dentro --> diagramas["/diagrams Diagramas"]
-  instalada["App instalada"] --> capturar
-  compartir["Compartir desde otra app"] --> capturar`,
+      mermaid: `flowchart TB
+  mindos["MindOS"] --> publico["Público"]
+  mindos --> privado["Con sesión"]
+  publico --> raiz["/<br/>/inicio o /login"]
+  publico --> login["/login"]
+  privado --> inicio["/inicio<br/>Inicio"]
+  privado --> asistente["/assistant<br/>Asistente"]
+  privado --> memoria["Memoria"]
+  memoria --> buscar["/search<br/>Buscar"]
+  memoria --> grafo["/graph<br/>Grafo"]
+  memoria --> tiempo["/timeline<br/>Línea de tiempo"]
+  memoria --> capturar["/capture<br/>Capturar"]
+  privado --> pensamiento["Pensamiento"]
+  pensamiento --> razonar["/explain<br/>Razonamiento"]
+  pensamiento --> preguntas["/cognitive<br/>Siete preguntas"]
+  pensamiento --> contras["/contradictions<br/>Contradicciones"]
+  privado --> agentes["Agentes"]
+  agentes --> rutinas["/routines<br/>Rutinas"]
+  agentes --> aprobaciones["/approvals<br/>Aprobaciones"]
+  privado --> diagramas["/diagrams<br/>Diagramas"]
+  pwa["PWA<br/>(start_url)"] --> capturar
+  compartir["POST /api/share-target"] --> capturar`,
     },
     {
       id: "5.3",
@@ -94,11 +106,12 @@ export const uxUi: DiagramCategory = {
       title: "Wireflow",
       status: "generated",
       description:
-        "Pantallas con lo que muestran y las acciones que saltan a otra. El menú abre cada sección. Las flechas sueltas son los saltos que hace la propia pantalla: entrar, citar, razonar, compartir y guardar sin red.",
+        "Pantallas del menú y los saltos propios de cada una: citas, ficha, la séptima pregunta, compartir y la cola sin red. La cola en IndexedDB solo guarda el envío que no llega a completarse; un error del Gateway se muestra y no se reintenta solo.",
       basedOn: [
         "dashboard/src/components/TopNav.tsx",
         "dashboard/src/app/login/page.tsx",
         "dashboard/src/app/(dashboard)/layout.tsx",
+        "dashboard/src/app/(dashboard)/inicio/page.tsx",
         "dashboard/src/app/(dashboard)/assistant/page.tsx",
         "dashboard/src/app/(dashboard)/search/page.tsx",
         "dashboard/src/app/(dashboard)/graph/page.tsx",
@@ -108,29 +121,34 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/app/(dashboard)/cognitive/page.tsx",
         "dashboard/src/app/(dashboard)/contradictions/page.tsx",
         "dashboard/src/app/(dashboard)/approvals/page.tsx",
+        "dashboard/src/app/(dashboard)/routines/page.tsx",
+        "dashboard/src/app/(dashboard)/diagrams/page.tsx",
         "dashboard/src/components/NodeDetailPanel.tsx",
         "dashboard/src/components/assistant/Marginalia.tsx",
         "dashboard/public/sw.js",
         "dashboard/src/lib/offline-queue.ts",
       ],
-      mermaid: `flowchart TD
-  login["Login<br/>Usuario, contraseña y Entrar"] -->|"Entra"| menu["Menú"]
-  menu --> asistente["Asistente<br/>Frases para empezar, respuesta y fuentes"]
-  menu --> buscar["Buscar<br/>Consulta, resultados y ficha del nodo"]
-  menu --> grafo["Grafo<br/>Vecinos a partir de un nodo"]
-  menu --> tiempo["Línea de tiempo<br/>Versiones y un momento pasado"]
-  menu --> capturar["Capturar<br/>Nota, archivo y pendientes de red"]
-  menu --> razonar["Razonamiento<br/>Evidencia de un nodo o un episodio"]
+      mermaid: `flowchart TB
+  login["Login<br/>Usuario y contraseña"] -->|sesión| menu["Menú"]
+  menu --> inicio["Inicio<br/>Cifras y accesos"]
+  menu --> asistente["Asistente<br/>Frases y fuentes"]
+  menu --> buscar["Buscar<br/>Consulta y ficha"]
+  menu --> grafo["Grafo<br/>Vecinos de un nodo"]
+  menu --> tiempo["Línea de tiempo<br/>Versiones"]
+  menu --> capturar["Capturar<br/>Nota o archivo"]
+  menu --> razonar["Razonamiento<br/>Nodo o episodio"]
   menu --> preguntas["Siete preguntas<br/>Seis consultas"]
-  menu --> contras["Contradicciones<br/>Barrido general o un tema"]
+  menu --> contras["Contradicciones<br/>Barrido o tema"]
+  menu --> rutinas["Rutinas<br/>Lista y activación"]
   menu --> aprobaciones["Aprobaciones<br/>Aprobar o rechazar"]
-  asistente -->|"Abre una cita"| razonar
-  buscar -->|"Ver razonamiento"| razonar
-  grafo -->|"Ver razonamiento"| razonar
-  preguntas -->|"La séptima pregunta"| razonar
-  compartir["Otra app comparte"] -->|"Llena el texto o el archivo"| capturar
-  capturar -->|"Sin red"| cola["Queda en el teléfono"]
-  cola -->|"Vuelve la red"| capturar`,
+  menu --> diagramas["Diagramas<br/>Catálogo"]
+  asistente -->|cita| razonar
+  buscar -->|ficha| razonar
+  grafo -->|ficha| razonar
+  preguntas -->|conclusión| razonar
+  compartir["Otra aplicación"] -->|texto o archivo| capturar
+  capturar -->|sin red| cola[("IndexedDB")]
+  cola -->|conexión| capturar`,
     },
     {
       id: "5.4",
@@ -138,7 +156,7 @@ export const uxUi: DiagramCategory = {
       title: "Customer Journey Map",
       status: "generated",
       description:
-        "Experiencia de guardar algo desde el móvil y recuperarlo semanas después preguntando. La espera sin red es el tramo menos cómodo. Encontrarlo citado es el tramo que cierra el recorrido.",
+        "Recorrido de instalar la consola, compartir una nota y recuperarla después con el asistente. La puntuación más baja es instalar e iniciar sesión; sin red la captura queda en IndexedDB hasta que Capturar vuelve a tener conexión.",
       basedOn: [
         "dashboard/src/app/manifest.ts",
         "dashboard/public/sw.js",
@@ -150,15 +168,15 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/components/ServiceWorkerRegistration.tsx",
       ],
       mermaid: `journey
-    title Capturar en el móvil y recuperarlo después
+    title Capturar y recuperar
     section Hoy
-      Instalar la app y entrar: 3: Persona
-      Compartir una nota o una foto: 5: Persona
-      Verla lista en Capturar: 5: Persona
-      Enviarla al volver la red: 4: Persona
+      Instalar e iniciar sesión: 3: Usuario
+      Compartir nota o archivo: 5: Usuario
+      Ver la captura: 5: Usuario
+      Enviar al volver la red: 4: Usuario
     section Semanas después
-      Preguntar por aquello: 5: Persona
-      Leer la respuesta y abrir la cita: 5: Persona`,
+      Preguntar al asistente: 5: Usuario
+      Abrir la cita: 5: Usuario`,
     },
     {
       id: "5.5",
@@ -166,47 +184,31 @@ export const uxUi: DiagramCategory = {
       title: "Service Blueprint",
       status: "generated",
       description:
-        "Una pregunta al asistente, en cuatro carriles: lo que hace la persona, lo que ve, lo que resuelven los servicios y lo que sostiene la respuesta. Con clave de Claude el texto sale a esa API. Sin clave, el asistente busca igual y responde en modo demostración.",
+        "Turno del asistente desde el compositor hasta la cita en /explain. El contexto de Memory mezcla similitud vectorial, expansión por el grafo y reranking; la prosa la escribe la API de Claude solo si el proveedor efectivo es anthropic y, si no, es un texto fijo.",
       basedOn: [
         "dashboard/src/app/(dashboard)/assistant/page.tsx",
         "dashboard/src/lib/assistant-client.ts",
         "dashboard/src/components/assistant/Marginalia.tsx",
         "gateway/src/main.py",
+        "agents/src/main.py",
+        "agents/src/api/assistant_router.py",
         "agents/src/application/assistant/toolbox.py",
         "agents/src/infrastructure/adapters/http_memory_gateway.py",
         "agents/src/infrastructure/adapters/claude_personal_agent.py",
+        "agents/src/infrastructure/adapters/demo_personal_agent.py",
+        "memory/src/main.py",
+        "memory/src/infrastructure/vector/pgvector.py",
         "plan/08-asistente-personal-claude.md",
         "infra/docker-compose.yml",
       ],
-      mermaid: `flowchart TB
-  subgraph persona ["Persona"]
-    p1["Escribe o completa una frase"]
-    p2["Lee la respuesta y las fuentes"]
-    p3["Abre una cita"]
-  end
-  subgraph pantalla ["Lo que se ve"]
-    f1["Compositor del Asistente"]
-    f2["Texto en vivo y margen con fuentes"]
-    f3["Razonamiento de ese nodo"]
-  end
-  subgraph servicios ["Servicios"]
-    b1["Gateway comprueba la sesión y reenvía el flujo"]
-    b2["El asistente consulta la memoria"]
-    b3["Memory devuelve fragmentos citables"]
-  end
-  subgraph soporte ["Soporte"]
-    s1["Postgres"]
-    s2["Ollama en el host, para embeddings"]
-    s3["API de Claude, si hay clave"]
-    s4["Modo demostración, si no hay clave"]
-  end
-  p1 --> f1 --> b1 --> b2 --> b3
-  b3 --> s1
-  b3 --> s2
-  b2 --> s3
-  b2 --> s4
-  b3 --> f2 --> p2
-  p3 --> f3`,
+      plantuml: "docs/diagramas/src/ux-ui/5.5-service-blueprint.puml",
+      svgs: [
+        {
+          src: "/diagrams/catalogo/5.5-service-blueprint.svg",
+          caption:
+            "Carriles: Usuario, Dashboard, Gateway, Agents, Memory, Ollama, PostgreSQL y API de Claude.",
+        },
+      ],
     },
     {
       id: "5.6",
@@ -214,7 +216,7 @@ export const uxUi: DiagramCategory = {
       title: "Storyboard",
       status: "generated",
       description:
-        "Viñetas, en orden, de guardar algo desde el móvil y volver a encontrarlo en una respuesta. Es el mismo recorrido que el mapa de experiencia, contado como escenas.",
+        "Escenas de compartir un contenido y volver a encontrarlo citado. El service worker conserva título, texto y enlace en un solo campo, y como mucho el primer archivo.",
       basedOn: [
         "dashboard/src/app/manifest.ts",
         "dashboard/public/sw.js",
@@ -225,15 +227,15 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/components/assistant/Marginalia.tsx",
       ],
       mermaid: `timeline
-    title Capturar y volver a encontrarlo
+    title Capturar y recuperar
     section En el momento
-        Compartir : Otra app envía un texto, un enlace o un archivo
-        Captura : La nota queda lista para guardar
-        Sin red : Se queda en el teléfono y sale cuando vuelve la conexión
+        Compartir : Texto, enlace o archivo
+        Capturar : Nota lista para guardar
+        Esperar : Cola en IndexedDB
     section Semanas después
-        Preguntar : El asistente busca en lo guardado
-        Cita : La respuesta muestra de qué nota salió
-        Seguir : La fuente abre el razonamiento de ese nodo`,
+        Preguntar : Búsqueda en lo guardado
+        Citar : Fuente de la respuesta
+        Seguir : Abrir /explain`,
     },
     {
       id: "5.7",
@@ -241,12 +243,15 @@ export const uxUi: DiagramCategory = {
       title: "Diagrama de navegación",
       status: "generated",
       description:
-        "Cómo se pasa de una vista a otra: el menú, el logo hacia Inicio, las citas y la ficha de un nodo hacia Razonamiento, y el regreso al login al cerrar sesión. La app instalada y compartir abren Capturar.",
+        "Pasos entre la raíz, el login y las vistas del menú. El mismo menú acompaña a todas las vistas autenticadas, y el logo enlaza con /inicio.",
       basedOn: [
         "dashboard/src/components/TopNav.tsx",
         "dashboard/src/app/page.tsx",
         "dashboard/src/app/login/page.tsx",
         "dashboard/src/app/(dashboard)/layout.tsx",
+        "dashboard/src/app/(dashboard)/inicio/page.tsx",
+        "dashboard/src/app/(dashboard)/routines/page.tsx",
+        "dashboard/src/app/(dashboard)/diagrams/page.tsx",
         "dashboard/src/lib/auth.tsx",
         "dashboard/src/app/manifest.ts",
         "dashboard/public/sw.js",
@@ -255,31 +260,34 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/components/NodeDetailPanel.tsx",
         "dashboard/src/app/(dashboard)/cognitive/page.tsx",
       ],
-      mermaid: `flowchart TD
-  portada["/"] -->|sin sesión| login["Login"]
-  portada -->|con sesión| inicio["Inicio"]
-  login -->|"Entra"| inicio
-  login -->|"Volvía de otra vista"| destino["Esa vista"]
-  guard["Vista sin sesión"] -->|"Pide login y recuerda el destino"| login
+      mermaid: `flowchart TB
+  raiz["/"] --> d1{"¿Hay sesión?"}
+  d1 -->|Sí| inicio["/inicio"]
+  d1 -->|No| login["/login"]
+  a0(("A")) --> login
+  login -->|sin from| inicio
+  login -->|from| destino["Vista de origen"]
   logo["Logo"] --> inicio
-  inicio --> asistente["Asistente"]
-  inicio --> buscar["Buscar"]
-  inicio --> grafo["Grafo"]
-  inicio --> tiempo["Línea de tiempo"]
-  inicio --> capturar["Capturar"]
-  inicio --> razonar["Razonamiento"]
-  inicio --> preguntas["Siete preguntas"]
-  inicio --> contras["Contradicciones"]
-  inicio --> rutinas["Rutinas"]
-  inicio --> aprobaciones["Aprobaciones"]
-  inicio --> diagramas["Diagramas"]
-  asistente -->|"Cita"| razonar
-  buscar -->|"Ficha del nodo"| razonar
-  grafo -->|"Ficha del nodo"| razonar
-  preguntas -->|"La séptima pregunta"| razonar
-  salir["Cerrar sesión"] --> login
-  instalada["App instalada"] --> capturar
-  compartir["Compartir"] --> capturar`,
+  inicio --> asistente["/assistant"]
+  inicio --> buscar["/search"]
+  inicio --> grafo["/graph"]
+  inicio --> tiempo["/timeline"]
+  inicio --> capturar["/capture"]
+  b0(("B")) --> capturar
+  inicio --> razonar["/explain"]
+  inicio --> preguntas["/cognitive"]
+  inicio --> contras["/contradictions"]
+  inicio --> rutinas["/routines"]
+  inicio --> aprobaciones["/approvals"]
+  inicio --> diagramas["/diagrams"]
+  asistente -->|cita| razonar
+  buscar -->|ficha| razonar
+  grafo -->|ficha| razonar
+  preguntas -->|conclusión| razonar
+  guard["Ruta privada"] -->|from| a1(("A"))
+  salir["Cerrar sesión"] -->|from| a2(("A"))
+  pwa["PWA<br/>(start_url)"] --> b1(("B"))
+  compartir["Compartir"] --> b2(("B"))`,
     },
     {
       id: "5.8",
@@ -287,7 +295,7 @@ export const uxUi: DiagramCategory = {
       title: "Diagrama de arquitectura de información",
       status: "generated",
       description:
-        "Cómo está agrupado lo que la persona viene a hacer. El asistente añade la conversación y las fuentes. Capturar también es la puerta de la app instalada y de lo que se comparte desde el móvil.",
+        "Jerarquía de las vistas con la misma agrupación que el menú. La aplicación instalada arranca en /capture, y compartir solo entrega el contenido si el service worker ya interceptó la petición.",
       basedOn: [
         "dashboard/src/components/TopNav.tsx",
         "dashboard/src/app/(dashboard)/assistant/page.tsx",
@@ -295,23 +303,24 @@ export const uxUi: DiagramCategory = {
         "dashboard/src/app/manifest.ts",
         "dashboard/src/app/(dashboard)/capture/page.tsx",
         "dashboard/src/app/(dashboard)/cognitive/page.tsx",
+        "dashboard/public/sw.js",
       ],
       mermaid: `mindmap
   root((MindOS))
     Inicio
     Asistente
-      ["Conversación"]
+      Conversación
       Fuentes
     Memoria
       Buscar
       Grafo
-      ["Línea de tiempo"]
+      Línea de tiempo
       Capturar
-        ["App instalada"]
+        App instalada
         Compartir
     Pensamiento
       Razonamiento
-      ["Siete preguntas"]
+      Siete preguntas
       Contradicciones
     Agentes
       Rutinas
