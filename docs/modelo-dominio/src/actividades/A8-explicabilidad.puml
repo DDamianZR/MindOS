@@ -1,59 +1,70 @@
 @startuml A8-explicabilidad
 !include ../_tema.iuml
-title A8 · Algoritmo: explicar "¿cómo llegué a esto?" — recorrido hacia atrás del grafo (F2-T3 / F2-T4)
+
+|Usuario|
+|Memory|
 
 |Usuario|
 start
-:Pregunta "¿Cómo llegué a esta conclusión?"\n(GET /thinking/explain/{nodo})\no "¿Qué respalda esta recomendación?" (GET /cognitive/support);
+switch (¿Qué consulta?)
+case (explicar nodo)
+  :GET /api/v1/thinking/explain/:id;
+case (respaldo)
+  :GET /api/v1/cognitive/support;
+case (episodio)
+  :GET /api/v1/thinking/explain/episode/:id;
+endswitch
 
-|Memory (Explainability)|
-:Elegir **filtro de aristas** según la pregunta:\n• explain → {DECIDES, EVIDENCES, DERIVED_FROM, ANSWERS}\n• support → {SUPPORTS, EVIDENCES};
-:Obtener versión vigente del nodo raíz\n(**incluye archivados**);
-if (¿El nodo existe?) then (no)
-  :404;
+|Memory|
+if (¿Es un episodio?) then (Sí)
+  if (¿Existe el episodio?) then (No)
+    :Responder 404;
+    stop
+  else (Sí)
+  endif
+  :Narrar los pasos del episodio\n(plan, execute, review, conclude);
+  |Usuario|
+  :Ver la narración;
   stop
+else (No)
 endif
 
-:Consultar aristas **entrantes** hasta profundidad 3\n(CTE recursiva sobre relaciones);
-:Quedarse solo con aristas cuyo tipo esté en el filtro;
-:Agrupar aristas por nodo destino\n(índice de hijos por padre);
+if (¿Es explicar un nodo?) then (Sí)
+  :Filtrar DECIDES, EVIDENCES,\nDERIVED_FROM y ANSWERS;
+else (No)
+  :Filtrar SUPPORTS y EVIDENCES;
+endif
+:Leer la versión vigente\n(incluye archivados);
+if (¿Existe el nodo?) then (No)
+  :Responder 404;
+  stop
+else (Sí)
+endif
 
-partition "construirÁrbol(nodo, visitados) — recursivo" {
-  :hijos = aristas que llegan a **nodo**;
-  while (¿Quedan aristas por procesar?) is (sí)
-    if (¿El origen ya está en visitados?) then (sí)
-      :Omitir (protección contra ciclos);
-    else (no)
-      :Obtener versión del origen (con caché);
-      if (¿Sin versión?) then (sí)
-        :Omitir;
-      else (no)
-        :Resolver la **Fuente** de origen (provenance);
-        :Construir recursivamente el sustento del origen\n(visitados ∪ {origen});
-        :Crear **ExplainEvidenceDto**\n(tipo de relación, confianza, importancia,\nfuente, sustento anidado);
-      endif
+:Leer aristas entrantes\n(profundidad 3);
+:Quedarse con el filtro elegido;
+
+while (¿Quedan aristas hacia el nodo?) is (Sí)
+  if (¿El origen ya se visitó?) then (Sí)
+    :Omitir el origen;
+  else (No)
+    :Leer la versión del origen;
+    if (¿Hay versión?) then (No)
+      :Omitir el origen;
+    else (Sí)
+      :Resolver la fuente;
+      :Repetir el recorrido desde el origen;
     endif
-  endwhile (no)
-}
+  endif
+endwhile (No)
 
-if (¿Pregunta = explain?) then (sí)
-  |Thinking Graph|
-  :Obtener los **episodios de razonamiento** que\nprodujeron o citaron el nodo (knowledgeRefs);
-  |Memory (Explainability)|
-else (no)
+if (¿Es explicar un nodo?) then (Sí)
+  :Adjuntar episodios que citan el nodo;
+else (No)
 endif
-
-:Responder con el nodo, el árbol de evidencia\ny (si aplica) los episodios;
+:Responder con el nodo y el árbol;
 
 |Usuario|
-:Ve la cadena de sustento con su origen en cada nivel;
-
-|Memory (Explainability)|
-note right
-  Variante "explicar episodio": narra el episodio paso a paso
-  (Planificación / Replanificación / Ejecución con capacidad /
-  Revisión aprobada o rechazada / Conclusión / Resultado final).
-end note
-|Usuario|
+:Ver la cadena de sustento;
 stop
 @enduml

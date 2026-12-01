@@ -1,95 +1,108 @@
 @startuml A6-ciclo-planner-executor-reviewer
 !include ../_tema.iuml
-title A6 · Algoritmo de IA: ciclo de agente Planner → Executor → Reviewer (LangGraph) con registro en el Thinking Graph
+
+|Agents|
+|Memory|
+|Comms|
 
 |Agents|
 start
-:POST /agents/execute (goal, correlation_id?, reply_to?);
+:Recibir POST /api/v1/agents/execute;
 
 |Memory|
-:Obtener contexto GraphRAG (limit 3, depth 1) → ver **A5**;
-note right: Si Memory no responde, el contexto\nes "no disponible" y se sigue.
+:Construir contexto GraphRAG\n(límite 3, profundidad 1);
 
 |Agents|
-:Cargar capacidades del registro\n(si está vacío, registrar **search_knowledge**);
-:Estado inicial: pasos = [], reintentos = 0, **máx. reintentos = 3**;
+if (¿Memory respondió?) then (No)
+  :Continuar sin contexto;
+else (Sí)
+endif
+
+:Cargar capacidades del registro;
+if (¿El registro está vacío?) then (Sí)
+  :Registrar search_knowledge\n(POST /api/v1/memory/search);
+else (No)
+endif
+:Iniciar el estado\n(máximo 3 reintentos);
 
 repeat
-  '--- Nodo plan_step
-    if (¿Primer plan?) then (sí)
-      |Memory|
-      :Crear **EpisodioRazonamiento** (id = correlation_id);
-      |Agents|
-    endif
-    :Si hay feedback previo, **añadirlo al contexto**\n("[ATENCIÓN – Feedback de Error Anterior]");
-    :**LLM Planner** (JSON): descompone la meta en pasos\ncon capacidad y salida esperada;
+  if (¿Es el primer plan?) then (Sí)
     |Memory|
-    :Registrar paso **plan** (o **replan**);
+    :Crear el episodio\n(id = correlation_id);
     |Agents|
-    note right
-      Observación: no hay arista condicional tras plan_step;
-      si la planificación falla, el grafo igual avanza a
-      execute_step con la lista de pasos vacía.
-    end note
+  else (No)
+  endif
+  if (¿Hay feedback?) then (Sí)
+    :Añadir el feedback al contexto;
+  else (No)
+  endif
+  :Descomponer la meta en pasos\n(LLM, JSON);
+  |Memory|
+  :Registrar paso plan o replan;
+  |Agents|
+  note right
+    No hay decisión tras planificar. Si el plan
+    falla y no quedan pasos, la ejecución lanza
+    IndexError y la petición responde HTTP 500.
+  end note
 
   repeat
-  '--- Nodo execute_step
-      :Tomar el paso actual → estado = running;
-      :**Executor** despacha la capacidad → ver **A7** si\nrequiere aprobación;
-      |Memory|
-      :Registrar paso **execute**\n(capacidad, salida, nodos citados);
-      |Agents|
-
-    if (¿Paso en **pending_approval**?) then (sí)
-      :Guardar salida "Ejecución pausada…";
+    :Ejecutar el paso actual;
+    |Memory|
+    :Registrar paso execute;
+    |Agents|
+    if (¿Paso en pending_approval?) then (Sí)
+      :Guardar la pausa;
       break
+    else (No)
     endif
-  '--- Nodo review_step
-      :**LLM Reviewer** (JSON): compara salida real\nvs. salida esperada → {aprobado, feedback};
-      |Memory|
-      :Registrar paso **review**;
-      |Agents|
-      if (¿Aprobado?) then (sí)
-        :Avanzar al siguiente paso;
-        if (¿Era el último?) then (sí)
-          :salida_final = salida del último paso;
-        endif
-      else (no)
-        :reintentos += 1;
-        if (¿reintentos ≥ 3?) then (sí)
-          :error = "máximo de reintentos alcanzado";\nsalida_final = mensaje de error;
-        else (no)
-          :feedback = "paso rechazado + corrección";
-        endif
+    :Revisar la salida real\ncontra la esperada (LLM);
+    |Memory|
+    :Registrar paso review;
+    |Agents|
+    if (¿Revisión aprobada?) then (Sí)
+      :Avanzar al paso siguiente;
+      if (¿Era el último paso?) then (Sí)
+        :Guardar la salida final;
+      else (No)
       endif
-  repeat while (¿Sin error, sin feedback\ny quedan pasos?) is (continuar) not (salir)
-repeat while (¿Hay feedback y no error?) is (**replanificar**) not (fin)
-  '--- Cierre del episodio
-  if (¿error?) then (sí)
-    :estado = **failed**;
-  elseif (¿Algún paso pending_approval?) then (sí)
-    :estado = **pending_approval**;
-  else (no)
-    :estado = **completed**;
-  endif
-  |Memory|
-  :Cerrar episodio con su estado y salida final;
-  |Agents|
+    else (No)
+      :Incrementar reintentos;
+      if (¿Reintentos ≥ 3?) then (Sí)
+        :Abortar con error;
+      else (No)
+        :Guardar el feedback de rechazo;
+      endif
+    endif
+  repeat while (¿Sin error, sin feedback y quedan pasos?) is (Sí) not (No)
+repeat while (¿Hay feedback y no hay error?) is (Sí) not (No)
 
-if (¿completed **y** hay salida final?) then (sí)
-  |Memory|
-  :Ingerir nodo **outcome** (autor AgentsService)\ncon la evidencia = nodos de contexto;
-  :Crear aristas **EVIDENCES** (contexto → outcome);
-  :Registrar paso **conclude** con el nodo creado;
-  |Agents|
+|Memory|
+if (¿Hay error?) then (Sí)
+  :Cerrar episodio failed;
+elseif (¿Hay paso en pending_approval?) then (Sí)
+  :Cerrar episodio pending_approval;
+else (No)
+  :Cerrar episodio completed;
 endif
 
-if (¿Hay reply_to **y** estado ∈ {completed, failed}?) then (sí)
+|Agents|
+if (¿Completado y hay salida?) then (Sí)
+  |Memory|
+  :Ingerir nodo outcome\n(autor AgentsService);
+  :Crear aristas EVIDENCES;
+  :Registrar paso conclude;
+  |Agents|
+else (No)
+endif
+
+if (¿Hay reply_to y estado completed o failed?) then (Sí)
   |Comms|
-  :POST /comms/outbound → el usuario recibe\nel resultado por su canal de origen;
-  |Agents|
+  :POST /api/v1/comms/outbound;
+else (No)
 endif
 
-:Responder {plan_id, goal, pasos, salida, correlation_id};
+|Agents|
+:Responder plan, pasos y salida;
 stop
 @enduml

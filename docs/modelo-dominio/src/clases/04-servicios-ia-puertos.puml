@@ -1,6 +1,5 @@
 @startuml 04-servicios-ia-puertos
 !include ../_tema.iuml
-title Servicios de dominio con IA y sus puertos (arquitectura hexagonal de Memory)
 hide empty members
 
 package "Servicios de aplicación (algoritmos de IA)" #F8FAFC {
