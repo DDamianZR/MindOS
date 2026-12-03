@@ -22,6 +22,7 @@ Hay tres niveles, de menos a más preparación:
 | Consola publicada | <https://mindos-five.vercel.app> | Cómo se ve la consola. Es una **vista previa**: no deja entrar porque no hay servidor público. Desde ahí se abre el despliegue objetivo |
 | Despliegue objetivo | <https://mindos-five.vercel.app/produccion> | Cómo quedaría en un servidor: Traefik, servicios, PostgreSQL, Redis y respaldo |
 | Diagramas UML | [`docs/uml/`](../docs/uml/) y [`docs/modelo-dominio/`](../docs/modelo-dominio/) | Los SVG se ven directo en GitHub: clases, secuencia, actividades, estados, componentes, despliegue |
+| Documento de entregables (Word) | [`documento-word/Entregables_MindOS_AyDS.docx`](documento-word/Entregables_MindOS_AyDS.docx) | Todos los artefactos juntos, con capturas de la consola y de los diagramas. Faltan apellidos, profesora y grupo en la portada |
 | Estado de los entregables | [`README.md`](README.md) de esta carpeta | Qué pide el curso, qué ya está (✅), qué está a medias (🟡) y qué falta (❌), y quién hace qué |
 
 **Para una revisión rápida:** abre el video, luego el C4 interactivo y termina en la tabla de estado
