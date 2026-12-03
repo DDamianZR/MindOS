@@ -20,7 +20,7 @@ Contenido de esta carpeta:
 | [`guion-del-video.md`](guion-del-video.md) | Plantilla de guion del video ejecutivo (5 ± 2 min). |
 | [`como-mostrar-el-avance.md`](como-mostrar-el-avance.md) (y [en Word](como-mostrar-el-avance.docx)) | Cómo enseñar el avance: enlaces, levantar el sistema en tu laptop y el recorrido. |
 | [`video/`](video/) | Video de presentación de 40 s (MP4) y su código fuente para cambiar las voces. |
-| [`documento-word/`](documento-word/) | Documento de artefactos y entregables en Word (`Entregables_MindOS_AyDS.docx`), con capturas, y el script que lo arma. |
+| [`documento-word/`](documento-word/) | Documento de artefactos, entregables y manual de usuario en Word (`Entregables_MindOS_AyDS.docx`). Los diagramas van como capturas de draw.io; sus archivos editables están en `drawio/`. El script `generar_documento.py` lo arma a partir de los borradores. |
 | [`plantillas/artefacto.md`](plantillas/artefacto.md) | Formato común: carátula de versiones y sección «Uso de IA». |
 | `borradores/<persona>/` | Borradores de los artefactos que faltan, uno por archivo. |
 

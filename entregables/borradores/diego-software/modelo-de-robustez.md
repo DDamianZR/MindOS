@@ -50,6 +50,7 @@ La captura por canal guarda siempre `object_type: "note"` (`ingestion_pipeline.p
 ```plantuml
 @startuml CU-01 Capturar
 title CU-01 Capturar — robustez
+allowmixing
 left to right direction
 skinparam linetype ortho
 
@@ -111,6 +112,7 @@ Un segundo mensaje de la misma conversación, mientras el primero sigue en curso
 ```plantuml
 @startuml CU-03 Preguntar al asistente
 title CU-03 Preguntar al asistente — robustez
+allowmixing
 left to right direction
 skinparam linetype ortho
 
@@ -173,6 +175,7 @@ Una API key no puede hacer este `POST`. `_requires_human` responde 403 y el prox
 ```plantuml
 @startuml CU-04 Resolver aprobación
 title CU-04 Resolver aprobación — robustez
+allowmixing
 left to right direction
 skinparam linetype ortho
 

@@ -1,0 +1,245 @@
+"""Pasa la sección «Contenido» de un borrador en Markdown a párrafos de Word.
+
+Soporta lo que usan los borradores de `entregables/borradores/`: títulos, párrafos, listas
+(con un nivel de anidación), tablas, bloques de código, citas y formato en línea (negritas,
+cursivas, código y enlaces).
+
+Los `[[PENDIENTE: …]]` no se resuelven aquí: las preguntas de reflexión se juntan por
+responsable para el anexo y en el texto queda una marca resaltada; los datos que faltan
+quedan resaltados como «Por completar».
+"""
+import re
+from pathlib import Path
+
+from docx.enum.text import WD_COLOR_INDEX
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+REPO = "https://github.com/DDamianZR/MindOS/blob/master/"
+PEND = re.compile(r"\[\[PENDIENTE(?::\s*(.*?))?\]\]", re.S)
+INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|(?<![\w*])\*[^*\s][^*]*\*(?![\w*])|<https?://[^>]+>|⟦P\d+⟧)")
+REFLEXION = ("qué cambiarías", "decisión de diseño y por qué", "con tus palabras", "justifica", "defiende")
+
+
+def contenido(path: Path) -> str:
+    """Lo que hay entre «## Contenido» y «## Referencias» o «## Uso de IA»."""
+    s = path.read_text(encoding="utf-8")
+    m = re.search(r"^## Contenido\s*$(.*?)(?=^## (?:Referencias|Uso de IA)\s*$|\Z)", s, re.M | re.S)
+    return (m.group(1) if m else s).strip()
+
+
+class Pendientes:
+    """Junta los pendientes por responsable y artefacto."""
+
+    def __init__(self):
+        self.items = []  # (responsable, artefacto, tipo, texto)
+
+    def add(self, resp, artefacto, texto):
+        texto = (texto or "").strip()
+        tipo = "reflexion" if (texto.startswith("¿") or any(k in texto.lower() for k in REFLEXION)) else "dato"
+        self.items.append((resp, artefacto, tipo, texto))
+        n = sum(1 for r, *_ in self.items if r == resp)
+        return tipo, n
+
+
+def _link(par, text, url):
+    r_id = par.part.relate_to(
+        url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True
+    )
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    c = OxmlElement("w:color")
+    c.set(qn("w:val"), "1F5FBF")
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rpr.append(c)
+    rpr.append(u)
+    run.append(rpr)
+    t = OxmlElement("w:t")
+    t.text = text
+    t.set(qn("xml:space"), "preserve")
+    run.append(t)
+    h.append(run)
+    par._p.append(h)
+
+
+class Render:
+    def __init__(self, doc, pendientes: Pendientes, size=10.5):
+        self.doc = doc
+        self.pend = pendientes
+        self.size = size
+        self.ancho_cm = 16.5
+        self.diagrama = None  # función(n) que pone el n-ésimo diagrama del borrador
+        self.marks = {}
+
+    # ---------- en línea ----------
+    def _prep(self, text, resp, artefacto):
+        """Cambia cada PENDIENTE por una marca ⟦Pn⟧ y guarda su texto."""
+        def rep(m):
+            tipo, n = self.pend.add(resp, artefacto, m.group(1))
+            key = f"⟦P{len(self.marks)}⟧"
+            self.marks[key] = (tipo, n, resp, m.group(1))
+            return key
+        return PEND.sub(rep, text)
+
+    def inline(self, par, text, size=None, bold=False):
+        size = size or self.size
+        for piece in INLINE.split(text):
+            if not piece:
+                continue
+            r = None
+            if piece.startswith("⟦P"):
+                tipo, n, resp, body = self.marks[piece]
+                if tipo == "reflexion":
+                    r = par.add_run(f"[Reflexión de {resp}: anexo A, punto {n}]")
+                else:
+                    r = par.add_run(f"[Por completar{': ' + body.strip() if body else ''}]")
+                r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+                r.font.size = Pt(size - 1)
+                continue
+            if piece.startswith("**"):
+                r = par.add_run(piece[2:-2])
+                r.bold = True
+            elif piece.startswith("`"):
+                r = par.add_run(piece[1:-1])
+                r.font.name = "Consolas"
+                r.font.size = Pt(size - 1.5)
+                r.font.color.rgb = RGBColor(0x33, 0x33, 0x55)
+                continue
+            elif piece.startswith("[") and "](" in piece:
+                m = re.match(r"\[([^\]]+)\]\(([^)]+)\)", piece)
+                label, url = m.group(1).strip("`"), m.group(2)
+                if url.startswith("http"):
+                    _link(par, label, url)
+                    continue
+                if url.startswith("/diagrams?d="):
+                    r = par.add_run(f"{label} (diagrama {url.split('=')[1]} de la consola)")
+                else:
+                    r = par.add_run(label)
+            elif piece.startswith("<http"):
+                _link(par, piece[1:-1], piece[1:-1])
+                continue
+            elif piece.startswith("*") and piece.endswith("*"):
+                r = par.add_run(piece[1:-1])
+                r.italic = True
+            else:
+                r = par.add_run(piece)
+            r.font.size = Pt(size)
+            if bold:
+                r.bold = True
+
+    # ---------- bloques ----------
+    def table(self, rows, resp, art, shade):
+        t = self.doc.add_table(rows=len(rows), cols=max(len(r) for r in rows))
+        t.style = "Table Grid"
+        for i, row in enumerate(rows):
+            for j, val in enumerate(row):
+                cell = t.cell(i, j)
+                cell.text = ""
+                par = cell.paragraphs[0]
+                par.paragraph_format.space_after = Pt(0)
+                self.inline(par, self._prep(val.replace("<br>", " ").replace("<br/>", " "), resp, art),
+                            size=self.size - 1.5, bold=(i == 0))
+                if i == 0:
+                    shade(cell, "DCE6F1")
+        # Columnas proporcionales a lo que traen: las cortas (ID, prioridad) no se comen el ancho.
+        ncols = len(t.columns)
+        peso = []
+        for j in range(ncols):
+            largos = [len(r[j]) if j < len(r) else 0 for r in rows]
+            medio = sum(largos) / len(largos)
+            peso.append(min(max(medio, max(largos[:1] + [0]) * 0.8, 4), 70) + 3)
+        total = sum(peso)
+        ancho = self.ancho_cm
+        for row in t.rows:
+            for j, cell in enumerate(row.cells[:ncols]):
+                cell.width = Cm(ancho * peso[j] / total)
+        self.doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    def render(self, md, resp, artefacto, base_level, shade):
+        lines = md.splitlines()
+        n_diag = 0
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            s = line.strip()
+            if not s or s == "---":
+                i += 1
+                continue
+            if s.startswith("```"):
+                lang = s[3:].strip().lower()
+                code = []
+                i += 1
+                while i < len(lines) and not lines[i].strip().startswith("```"):
+                    code.append(lines[i])
+                    i += 1
+                if lang in ("mermaid", "plantuml") and self.diagrama:
+                    # El diagrama va como captura de draw.io, no como código.
+                    n_diag += 1
+                    self.diagrama(n_diag)
+                    i += 1
+                    continue
+                par = self.doc.add_paragraph()
+                par.paragraph_format.left_indent = Pt(14)
+                r = par.add_run("\n".join(code))
+                r.font.name = "Consolas"
+                r.font.size = Pt(8.5)
+                i += 1
+                continue
+            if s.startswith("|"):
+                rows = []
+                while i < len(lines) and lines[i].strip().startswith("|"):
+                    row = lines[i].strip()
+                    if not re.match(r"^\|[\s\-|:]+\|$", row):
+                        cells = re.split(r"(?<!\\)\|", row.strip("|"))
+                        rows.append([c.strip().replace("\\|", "|") for c in cells])
+                    i += 1
+                self.table(rows, resp, artefacto, shade)
+                continue
+            m = re.match(r"^(#{2,6})\s+(.*)$", s)
+            if m:
+                level = min(9, base_level + len(m.group(1)) - 3)
+                self.doc.add_heading(re.sub(r"`", "", m.group(2)), level=max(1, level))
+                i += 1
+                continue
+            if s.startswith("!["):
+                i += 1
+                continue
+            if s.startswith(">"):
+                text = s.lstrip("> ")
+                while i + 1 < len(lines) and lines[i + 1].strip().startswith(">"):
+                    i += 1
+                    text += " " + lines[i].strip().lstrip("> ")
+                par = self.doc.add_paragraph()
+                par.paragraph_format.left_indent = Pt(18)
+                self.inline(par, self._prep(text, resp, artefacto))
+                for r in par.runs:
+                    r.italic = True
+                i += 1
+                continue
+            lm = re.match(r"^(\s*)([-*]|\d+[.)])\s+(.*)$", line)
+            if lm:
+                indent = len(lm.group(1).replace("\t", "    "))
+                numbered = lm.group(2)[0].isdigit()
+                text = lm.group(3)
+                while i + 1 < len(lines) and lines[i + 1].startswith(" " * (indent + 2)) and lines[i + 1].strip() \
+                        and not re.match(r"^\s*([-*]|\d+[.)])\s+", lines[i + 1]):
+                    i += 1
+                    text += " " + lines[i].strip()
+                style = ("List Number" if numbered else "List Bullet") + (" 2" if indent >= 2 else "")
+                par = self.doc.add_paragraph(style=style)
+                self.inline(par, self._prep(text, resp, artefacto))
+                i += 1
+                continue
+            text = s
+            while i + 1 < len(lines) and lines[i + 1].strip() and not re.match(
+                r"^\s*(#|\||```|>|[-*]\s|\d+[.)]\s|!\[)", lines[i + 1]
+            ) and lines[i + 1].strip() != "---":
+                i += 1
+                text += " " + lines[i].strip()
+            par = self.doc.add_paragraph()
+            self.inline(par, self._prep(text, resp, artefacto))
+            i += 1
