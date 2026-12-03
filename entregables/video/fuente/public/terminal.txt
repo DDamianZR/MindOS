@@ -1,0 +1,9 @@
+PS C:\MindOS> python scripts/dev_stack.py
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+MindOS local: Gateway en http://localhost:8000
+Canal de Telegram: en marcha.
+[info] Canal de Telegram en marcha  bot=@mindos_bot  authorized_users=1

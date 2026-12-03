@@ -18,6 +18,8 @@ Contenido de esta carpeta:
 | [`guia-de-commits.md`](guia-de-commits.md) | Cómo escribir commits y trabajar con ramas y PR. |
 | [`preguntas-de-defensa.md`](preguntas-de-defensa.md) | Preguntas por artefacto y por persona para preparar el video. |
 | [`guion-del-video.md`](guion-del-video.md) | Plantilla de guion del video ejecutivo (5 ± 2 min). |
+| [`como-mostrar-el-avance.md`](como-mostrar-el-avance.md) (y [en Word](como-mostrar-el-avance.docx)) | Cómo enseñar el avance: enlaces, levantar el sistema en tu laptop y el recorrido. |
+| [`video/`](video/) | Video de presentación de 40 s (MP4) y su código fuente para cambiar las voces. |
 | [`plantillas/artefacto.md`](plantillas/artefacto.md) | Formato común: carátula de versiones y sección «Uso de IA». |
 | `borradores/<persona>/` | Borradores de los artefactos que faltan, uno por archivo. |
 
@@ -82,7 +84,7 @@ Contenido de esta carpeta:
 
 | Artefacto | Estado | Dónde está o estará | Responsable | Prioridad | Esfuerzo |
 |---|---|---|---|---|---|
-| Video ejecutivo (5 ± 2 min, cámara abierta) | ❌ | [`guion-del-video.md`](guion-del-video.md) | Los cuatro | **Muy alta** | 4 h (ensayo y grabación) |
+| Video ejecutivo (5 ± 2 min, cámara abierta) | 🟡 | Apertura de 40 s lista en [`video/`](video/) (voces provisionales); falta grabar el ejecutivo con [`guion-del-video.md`](guion-del-video.md) | Los cuatro | **Muy alta** | 4 h (ensayo y grabación) |
 | Capturas de IU (máx. 10, en diapositivas) | ❌ | `borradores/jenifer-ux/capturas-y-diapositivas.md` | Jenifer | Alta | 2 h |
 
 **Resumen:** lo que más pesa y más falta es la **especificación de requerimientos** y el **video**,
