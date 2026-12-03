@@ -57,7 +57,9 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
           fontFamily,
           themeVariables: {
             fontFamily,
-            fontSize: "12px",
+            // Se mide a 13 px y se pinta a 12 px (abajo): deja aire para que ninguna etiqueta, ni
+            // los títulos de grupo en negrita, pierda su última letra.
+            fontSize: "13px",
             darkMode: false,
             useGradient: false,
             dropShadow: "none",
