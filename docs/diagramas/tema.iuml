@@ -1,30 +1,31 @@
 ' Tema común de los diagramas PlantUML de MindOS (ver docs/diagramas/convenciones.md).
-' Monocromo, trazo de 1 px, Arial y conectores ortogonales: el mismo acabado que los diagramas
-' Mermaid del catálogo de la consola.
+' El acabado de draw.io, igual que el catálogo de la consola: Helvetica, trazo negro de 1 px,
+' conectores ortogonales y su paleta pastel (azul proceso, amarillo decisión y notas, verde
+' inicio y fin, morado datos, gris contenedores).
 
 skinparam shadowing false
 skinparam roundCorner 0
 skinparam linetype ortho
-skinparam defaultFontName Arial
+skinparam defaultFontName Helvetica
 skinparam defaultFontSize 12
-skinparam defaultFontColor #1F2328
+skinparam defaultFontColor #000000
 skinparam wrapWidth 260
 skinparam maxMessageSize 200
 skinparam backgroundColor #FFFFFF
-skinparam ArrowColor #3D434B
+skinparam ArrowColor #000000
 skinparam ArrowThickness 1
 skinparam ArrowFontSize 11
 skinparam TitleFontSize 14
 skinparam TitleFontStyle bold
-skinparam NoteBackgroundColor #FFF8DB
-skinparam NoteBorderColor #B59A3B
+skinparam NoteBackgroundColor #FFF2CC
+skinparam NoteBorderColor #D6B656
 skinparam LegendBackgroundColor #FFFFFF
-skinparam LegendBorderColor #8C939D
+skinparam LegendBorderColor #666666
 
 skinparam class {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
-  HeaderBackgroundColor #F3F4F6
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
+  HeaderBackgroundColor #DAE8FC
   AttributeFontSize 11
 }
 skinparam stereotypeCBackgroundColor #FFFFFF
@@ -33,82 +34,82 @@ skinparam stereotypeABackgroundColor #FFFFFF
 skinparam stereotypeEBackgroundColor #FFFFFF
 
 skinparam package {
-  BackgroundColor #FFFFFF
-  BorderColor #8C939D
+  BackgroundColor #F5F5F5
+  BorderColor #666666
   FontStyle bold
 }
 
 skinparam component {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
 }
 
 skinparam node {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BackgroundColor #F5F5F5
+  BorderColor #666666
 }
 
 skinparam database {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BackgroundColor #E1D5E7
+  BorderColor #9673A6
 }
 
 skinparam queue {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BackgroundColor #E1D5E7
+  BorderColor #9673A6
 }
 
 skinparam usecase {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
 }
 
 skinparam actor {
   BackgroundColor #FFFFFF
-  BorderColor #1F2328
+  BorderColor #000000
 }
 
 skinparam sequence {
-  LifeLineBorderColor #8C939D
-  ParticipantBackgroundColor #FFFFFF
-  ParticipantBorderColor #1F2328
+  LifeLineBorderColor #666666
+  ParticipantBackgroundColor #DAE8FC
+  ParticipantBorderColor #6C8EBF
   ActorBackgroundColor #FFFFFF
-  ActorBorderColor #1F2328
-  GroupBackgroundColor #F7F8FA
-  GroupBorderColor #8C939D
-  BoxBackgroundColor #F7F8FA
-  BoxBorderColor #8C939D
+  ActorBorderColor #000000
+  GroupBackgroundColor #F5F5F5
+  GroupBorderColor #666666
+  BoxBackgroundColor #F5F5F5
+  BoxBorderColor #666666
 }
 
 skinparam activity {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
-  DiamondBackgroundColor #FFFFFF
-  DiamondBorderColor #1F2328
-  StartColor #1F2328
-  EndColor #1F2328
-  BarColor #1F2328
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
+  DiamondBackgroundColor #FFF2CC
+  DiamondBorderColor #D6B656
+  StartColor #000000
+  EndColor #000000
+  BarColor #000000
 }
 
 skinparam swimlane {
-  BorderColor #8C939D
+  BorderColor #666666
   BorderThickness 1
   TitleFontStyle bold
   TitleFontSize 12
-  TitleBackgroundColor #F7F8FA
+  TitleBackgroundColor #F5F5F5
 }
 
 skinparam partition {
-  BackgroundColor #FFFFFF
-  BorderColor #8C939D
+  BackgroundColor #F5F5F5
+  BorderColor #666666
   FontStyle bold
 }
 
 skinparam state {
-  BackgroundColor #FFFFFF
-  BorderColor #1F2328
-  StartColor #1F2328
-  EndColor #1F2328
+  BackgroundColor #DAE8FC
+  BorderColor #6C8EBF
+  StartColor #000000
+  EndColor #000000
 }
 
 ' En UML las acciones de un diagrama de actividad son rectángulos de esquinas redondeadas.

@@ -24,10 +24,14 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
         // ELK enruta las aristas en ángulo recto y alinea los nodos por capas, como se dibuja
         // a mano en draw.io o Visio; el acomodo por defecto (dagre + curvas) cruza las flechas.
         mermaid.registerLayoutLoaders(elk.default);
-        // Arial/Helvetica, la tipografía de las herramientas de diagramación, no la de la consola.
-        const fontFamily = "Arial, Helvetica, sans-serif";
-        const ink = "#1f2328";
-        const rule = "#3d434b";
+        // El acabado de draw.io, la herramienta con que se dibujan estos planos: Helvetica de 12 px,
+        // trazo negro de 1 px, flechas de punta clásica y su paleta pastel por tipo de símbolo
+        // (ver DRAWIO_KINDS abajo). Los diagramas que no son de flujo toman el azul de proceso.
+        const fontFamily = "Helvetica, Arial, sans-serif";
+        const ink = "#000000";
+        const blue = { fill: "#dae8fc", stroke: "#6c8ebf" };
+        const yellow = { fill: "#fff2cc", stroke: "#d6b656" };
+        const gray = { fill: "#f5f5f5", stroke: "#666666" };
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
@@ -46,76 +50,79 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
             considerModelOrder: "NODES_AND_EDGES",
           },
           // Con ELK las aristas ya llegan ortogonales; `linear` las dibuja tal cual, sin suavizar.
-          flowchart: { curve: "linear", padding: 12, nodeSpacing: 40, rankSpacing: 48 },
+          flowchart: { curve: "linear", padding: 10, nodeSpacing: 40, rankSpacing: 48 },
           class: { curve: "linear" } as never,
           state: { curve: "linear" } as never,
           sequence: { mirrorActors: false, actorMargin: 60, noteAlign: "left" },
           fontFamily,
           themeVariables: {
             fontFamily,
-            fontSize: "14px",
+            // Se mide a 13 px y se pinta a 12 px (abajo): deja aire para que ninguna etiqueta, ni
+            // los títulos de grupo en negrita, pierda su última letra.
+            fontSize: "13px",
             darkMode: false,
             useGradient: false,
             dropShadow: "none",
             background: "#ffffff",
-            primaryColor: "#ffffff",
+            primaryColor: blue.fill,
             primaryTextColor: ink,
-            primaryBorderColor: ink,
-            secondaryColor: "#f3f4f6",
+            primaryBorderColor: blue.stroke,
+            secondaryColor: yellow.fill,
             secondaryTextColor: ink,
-            secondaryBorderColor: ink,
-            tertiaryColor: "#ffffff",
+            secondaryBorderColor: yellow.stroke,
+            tertiaryColor: gray.fill,
             tertiaryTextColor: ink,
-            tertiaryBorderColor: ink,
-            lineColor: rule,
+            tertiaryBorderColor: gray.stroke,
+            lineColor: ink,
             textColor: ink,
-            mainBkg: "#ffffff",
-            nodeBkg: "#ffffff",
-            nodeBorder: ink,
+            mainBkg: blue.fill,
+            nodeBkg: blue.fill,
+            nodeBorder: blue.stroke,
             nodeTextColor: ink,
-            clusterBkg: "#f7f8fa",
-            clusterBorder: "#8c939d",
-            defaultLinkColor: rule,
+            clusterBkg: gray.fill,
+            clusterBorder: gray.stroke,
+            defaultLinkColor: ink,
             titleColor: ink,
             edgeLabelBackground: "#ffffff",
-            arrowheadColor: rule,
-            actorBkg: "#ffffff",
-            actorBorder: ink,
+            arrowheadColor: ink,
+            actorBkg: blue.fill,
+            actorBorder: blue.stroke,
             actorTextColor: ink,
-            actorLineColor: "#8c939d",
-            signalColor: rule,
+            actorLineColor: gray.stroke,
+            signalColor: ink,
             signalTextColor: ink,
-            noteBkgColor: "#fff8db",
+            noteBkgColor: yellow.fill,
             noteTextColor: ink,
-            noteBorderColor: "#b59a3b",
-            activationBorderColor: ink,
-            activationBkgColor: "#eef0f3",
-            labelBoxBkgColor: "#ffffff",
-            labelBoxBorderColor: ink,
+            noteBorderColor: yellow.stroke,
+            activationBorderColor: blue.stroke,
+            activationBkgColor: "#ffffff",
+            labelBoxBkgColor: gray.fill,
+            labelBoxBorderColor: gray.stroke,
             labelTextColor: ink,
             loopTextColor: ink,
-            taskBkgColor: "#ffffff",
-            taskBorderColor: ink,
+            taskBkgColor: blue.fill,
+            taskBorderColor: blue.stroke,
             taskTextColor: ink,
-            activeTaskBkgColor: "#eef0f3",
-            activeTaskBorderColor: ink,
-            doneTaskBkgColor: "#d9dde3",
-            doneTaskBorderColor: ink,
-            critBkgColor: "#fde2e1",
-            critBorderColor: "#b42318",
+            activeTaskBkgColor: yellow.fill,
+            activeTaskBorderColor: yellow.stroke,
+            doneTaskBkgColor: "#d5e8d4",
+            doneTaskBorderColor: "#82b366",
+            critBkgColor: "#f8cecc",
+            critBorderColor: "#b85450",
             sectionBkgColor: "#ffffff",
-            altSectionBkgColor: "#f7f8fa",
-            gridColor: "#d0d4da",
-            todayLineColor: "#b42318",
+            altSectionBkgColor: gray.fill,
+            gridColor: "#e6e6e6",
+            todayLineColor: "#b85450",
           },
-          // Esquinas rectas y trazo de 1 px: el acabado de un diagrama técnico, no de una tarjeta.
+          // Esquinas rectas y trazo de 1 px; cada símbolo de flujo con su color de draw.io.
           themeCSS: `
             .node rect, .node polygon, .node path, .cluster rect { rx: 0; ry: 0; stroke-width: 1px; }
-            .node .label, .edgeLabel { font-size: 13px; }
+            .node .label, .edgeLabel { font-size: 12px; color: #000; }
             .edgeLabel, .edgeLabel p, .edgeLabel rect { background-color: #ffffff; fill: #ffffff; }
-            .edgeLabel p { padding: 0 3px; }
+            .edgeLabel p { padding: 0 2px; }
             .flowchart-link, .edgePath .path, .relation, .transition { stroke-width: 1px; }
             .cluster-label .nodeLabel, .cluster-label span { font-weight: 700; font-size: 12px; }
+            ${DRAWIO_CSS}
           `,
         });
         return mermaid;
@@ -126,6 +133,50 @@ function loadMermaid(): Promise<typeof import("mermaid").default> {
       });
   }
   return mermaidPromise;
+}
+
+// Paleta de draw.io por símbolo ISO 5807. La forma de cada nodo se lee del código (ver tagKinds).
+const DRAWIO_KINDS: Record<string, { fill: string; stroke: string }> = {
+  process: { fill: "#dae8fc", stroke: "#6c8ebf" },
+  subprocess: { fill: "#dae8fc", stroke: "#6c8ebf" },
+  decision: { fill: "#fff2cc", stroke: "#d6b656" },
+  terminal: { fill: "#d5e8d4", stroke: "#82b366" },
+  io: { fill: "#ffe6cc", stroke: "#d79b00" },
+  database: { fill: "#e1d5e7", stroke: "#9673a6" },
+  connector: { fill: "#f5f5f5", stroke: "#666666" },
+};
+const DRAWIO_CSS = Object.entries(DRAWIO_KINDS)
+  .map(([kind, c]) => `.node[data-kind="${kind}"] :is(rect, polygon, path, circle) { fill: ${c.fill} !important; stroke: ${c.stroke} !important; }`)
+  .join("\n");
+
+// Apertura de la forma en Mermaid → símbolo. El orden importa: las de dos caracteres primero.
+const SHAPE_OPENERS: Array<[string, string]> = [
+  ["([", "terminal"], ["[(", "database"], ["[[", "subprocess"], ["[/", "io"],
+  ["((", "connector"], ["{", "decision"], ["[", "process"], ["(", "process"],
+];
+const NODE_DECL = /(?:^|[\s;&>|-])([A-Za-z][\w]*)\s*(\(\[|\[\(|\[\[|\[\/|\(\(|\{|\[|\()/g;
+
+function nodeKinds(code: string): Map<string, string> {
+  const kinds = new Map<string, string>();
+  if (!/^\s*(flowchart|graph)\b/.test(code)) return kinds;
+  // Sin el texto entre comillas: un paréntesis dentro de una etiqueta no declara nada.
+  const structure = code.replace(/"[^"]*"/g, '""');
+  for (const [, id, opener] of structure.matchAll(NODE_DECL)) {
+    if (id === "subgraph" || kinds.has(id)) continue;
+    const kind = SHAPE_OPENERS.find(([open]) => open === opener)?.[1];
+    if (kind) kinds.set(id, kind);
+  }
+  return kinds;
+}
+
+function tagKinds(root: SVGSVGElement, code: string) {
+  const kinds = nodeKinds(code);
+  if (kinds.size === 0) return;
+  for (const node of root.querySelectorAll<SVGGElement>("g.node")) {
+    const id = node.id.match(/flowchart-(.+)-\d+$/)?.[1];
+    const kind = id ? kinds.get(id) : undefined;
+    if (kind) node.setAttribute("data-kind", kind);
+  }
 }
 
 // El mapa mental tiene su propio acomodo radial; con ELK no se dibuja.
@@ -196,7 +247,7 @@ function prefixSvgIds(root: SVGSVGElement, prefix: string) {
   }
 }
 
-function presentSvg(markup: string, fit: "contain" | "natural"): SVGSVGElement {
+function presentSvg(markup: string, fit: "contain" | "natural", code = ""): SVGSVGElement {
   // Analizador HTML, no XML: las etiquetas de los flowcharts van en <foreignObject> como HTML y
   // traen <br> sin cerrar, que es HTML válido pero XML inválido. Con "image/svg+xml" todos los
   // diagramas con saltos de línea fallaban. El SVG ya viene saneado por Mermaid (securityLevel strict).
@@ -211,6 +262,7 @@ function presentSvg(markup: string, fit: "contain" | "natural"): SVGSVGElement {
     throw new Error("El dibujo no devolvió un SVG válido.");
   }
   sharpenCorners(imported);
+  tagKinds(imported, code);
   if (fit === "natural") prefixSvgIds(imported, "full");
 
   const widthAttr = imported.getAttribute("width");
@@ -286,7 +338,7 @@ export function MermaidDiagram({
         const { svg, bindFunctions } = await mermaid.render(id, withLayout(code), host);
         if (cancelled) return;
         if (!svg.trim()) throw new Error("El dibujo volvió vacío.");
-        host.replaceChildren(presentSvg(svg, "contain"));
+        host.replaceChildren(presentSvg(svg, "contain", code));
         try {
           bindFunctions?.(host);
         } catch {
@@ -320,7 +372,7 @@ export function MermaidDiagram({
     const markup = svgRef.current;
     if (!dialog || !host || !markup || dialog.open) return;
     try {
-      host.replaceChildren(presentSvg(markup, "natural"));
+      host.replaceChildren(presentSvg(markup, "natural", code));
     } catch {
       host.textContent = "No se pudo ampliar este diagrama.";
     }
