@@ -25,6 +25,7 @@ interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   { label: "Inicio", href: "/inicio" },
   { label: "Asistente", href: "/assistant" },
+  { label: "Telegram", href: "/telegram" },
   {
     label: "Memoria",
     href: "/search",

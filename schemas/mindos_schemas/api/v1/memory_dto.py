@@ -353,3 +353,8 @@ class ContradictionScanResponse(BaseModel):
     """Respuesta de `POST /memory/contradictions/scan` (F2-T5, modo batch)."""
     nodes_checked: int = Field(..., description="Cantidad de nodos activos recientes evaluados")
     contradictions_detected: int = Field(..., description="Nuevas contradicciones confirmadas por el LLM")
+
+
+class TranscribeResponse(BaseModel):
+    """Respuesta de `POST /memory/transcribe`: el texto de un audio (vacío si no hay habla)."""
+    text: str = Field(..., description="Transcripción del audio")

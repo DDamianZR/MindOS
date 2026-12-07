@@ -234,7 +234,7 @@ class RoutineRunner:
             return "No se pudo completar la rutina.", True
 
     async def _consume(self, routine: Routine, run_id: str) -> tuple[str, bool]:
-        conversation = await self._conversations.create()
+        conversation = await self._conversations.create(channel="rutina")
         chunks: list[str] = []
         error: str | None = None
         started = time.perf_counter()

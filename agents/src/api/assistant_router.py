@@ -10,11 +10,12 @@ import time
 from collections.abc import AsyncIterator
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from mindos_common.logging import get_logger
 from mindos_schemas.api.v1.assistant_dto import (
     AssistantChatRequest,
+    AssistantConversationListResponse,
     AssistantConversationResponse,
     AssistantCostBreakdown,
     AssistantCountItem,
@@ -73,7 +74,9 @@ async def assistant_chat(
                 detail="Esa conversación ya no existe (el servicio se reinició). Empieza una nueva.",
             )
     else:
-        conversation = await store.create()
+        conversation = await store.create(
+            channel=request.channel or "consola", participant=request.participant
+        )
 
     if conversation.id in _busy_conversations:
         raise HTTPException(
@@ -130,6 +133,29 @@ async def assistant_chat(
     )
 
 
+def _conversation_response(conversation) -> AssistantConversationResponse:
+    return AssistantConversationResponse(
+        conversation_id=conversation.id,
+        started_at=conversation.started_at,
+        messages=conversation.transcript,
+        channel=conversation.channel,
+        participant=conversation.participant,
+        updated_at=conversation.updated_at,
+    )
+
+
+@router.get("/conversations", response_model=AssistantConversationListResponse)
+async def list_conversations(
+    channel: str | None = Query(default=None, pattern=r"^[a-z_]{1,32}$"),
+    limit: int = Query(default=20, ge=1, le=100),
+    store: ConversationStorePort = Depends(get_conversation_store),
+):
+    conversations = await store.list_recent(limit=limit, channel=channel)
+    return AssistantConversationListResponse(
+        conversations=[_conversation_response(c) for c in conversations]
+    )
+
+
 @router.get("/conversations/{conversation_id}", response_model=AssistantConversationResponse)
 async def get_conversation(
     conversation_id: str,
@@ -138,11 +164,7 @@ async def get_conversation(
     conversation = await store.get(conversation_id)
     if not conversation:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversación no encontrada.")
-    return AssistantConversationResponse(
-        conversation_id=conversation.id,
-        started_at=conversation.started_at,
-        messages=conversation.transcript,
-    )
+    return _conversation_response(conversation)
 
 
 @router.get("/stats", response_model=AssistantStatsResponse)

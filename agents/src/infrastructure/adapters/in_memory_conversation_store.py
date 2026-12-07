@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from datetime import datetime
+from datetime import datetime, timezone
 
 from mindos_common.ids import new_id
 
@@ -34,9 +34,13 @@ class InMemoryConversationStore(ConversationStorePort):
         self._conversations: OrderedDict[str, Conversation] = OrderedDict()
         self._max = max_conversations
 
-    async def create(self) -> Conversation:
+    async def create(self, channel: str = "consola", participant: str | None = None) -> Conversation:
         conversation = Conversation(
-            id=str(new_id()), started_at=describe_moment(datetime.now().astimezone())
+            id=str(new_id()),
+            started_at=describe_moment(datetime.now().astimezone()),
+            channel=channel,
+            participant=participant,
+            updated_at=datetime.now(timezone.utc),
         )
         self._conversations[conversation.id] = conversation
         while len(self._conversations) > self._max:
@@ -45,9 +49,18 @@ class InMemoryConversationStore(ConversationStorePort):
 
     async def save(self, conversation: Conversation) -> None:
         # En memoria el objeto ya es el guardado (se comparte por referencia); solo se refresca
-        # su posición para el descarte por antigüedad.
+        # su posición para el descarte por antigüedad y la hora del último turno.
         if conversation.id in self._conversations:
+            conversation.updated_at = datetime.now(timezone.utc)
             self._conversations.move_to_end(conversation.id)
+
+    async def list_recent(self, limit: int = 20, channel: str | None = None) -> list[Conversation]:
+        matching = [
+            c for c in self._conversations.values() if channel is None or c.channel == channel
+        ]
+        epoch = datetime.min.replace(tzinfo=timezone.utc)
+        matching.sort(key=lambda c: c.updated_at or epoch, reverse=True)
+        return matching[:limit]
 
     async def get(self, conversation_id: str) -> Conversation | None:
         conversation = self._conversations.get(conversation_id)

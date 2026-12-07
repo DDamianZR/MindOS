@@ -27,5 +27,10 @@ class AssistantUnavailableError(Exception):
 
 class AssistantPort(ABC):
     @abstractmethod
-    async def reply(self, message: str, conversation_id: str | None) -> AssistantReply:
-        """Envía un mensaje al asistente y devuelve el turno completo. Nulo abre conversación."""
+    async def reply(
+        self, message: str, conversation_id: str | None, participant: str | None = None
+    ) -> AssistantReply:
+        """
+        Envía un mensaje al asistente y devuelve el turno completo. Nulo abre conversación;
+        `participant` (quién escribe) queda anotado en la conversación nueva.
+        """

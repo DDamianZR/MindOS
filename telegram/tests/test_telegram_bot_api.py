@@ -53,3 +53,33 @@ async def test_los_errores_no_filtran_el_token():
 
     assert TOKEN not in str(error.value)
     assert error.value.__cause__ is None
+
+
+async def test_receive_lee_notas_de_voz_y_audios():
+    def handler(request):
+        return httpx.Response(200, json={"ok": True, "result": [
+            {"update_id": 1, "message": {"chat": {"id": 5}, "from": {"id": 1001},
+                                         "voice": {"file_id": "v1", "mime_type": "audio/ogg", "duration": 4}}},
+            {"update_id": 2, "message": {"chat": {"id": 5}, "from": {"id": 1001}, "caption": "resúmelo",
+                                         "audio": {"file_id": "a1", "mime_type": "audio/mpeg", "file_size": 900}}},
+        ]})
+
+    batch = await _api(handler).receive(None, 1)
+
+    voice, audio = batch.messages
+    assert (voice.audio.file_id, voice.audio.mime_type, voice.audio.duration_seconds) == ("v1", "audio/ogg", 4)
+    assert (audio.audio.file_id, audio.audio.mime_type, audio.text) == ("a1", "audio/mpeg", "resúmelo")
+
+
+async def test_download_pide_la_ruta_y_baja_el_archivo():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        if request.url.path.endswith("/getFile"):
+            assert json.loads(request.content) == {"file_id": "v1"}
+            return httpx.Response(200, json={"ok": True, "result": {"file_path": "voice/file_7.oga"}})
+        return httpx.Response(200, content=b"OggS-audio")
+
+    assert await _api(handler).download("v1") == b"OggS-audio"
+    assert seen == [f"/bot{TOKEN}/getFile", f"/file/bot{TOKEN}/voice/file_7.oga"]

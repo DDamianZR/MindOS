@@ -118,3 +118,25 @@ async def test_conversation_store_contract(store):
     assert loaded.messages == _HISTORY_UPDATED
     assert loaded.transcript == _TRANSCRIPT_UPDATED
     assert loaded.started_at == created.started_at
+
+
+async def test_conversation_store_lists_recent_by_channel(store):
+    console = await store.create()
+    telegram = await store.create(channel="telegram", participant="Diego")
+    assert console.channel == "consola" and console.participant is None
+
+    loaded = await store.get(telegram.id)
+    assert loaded is not None
+    assert loaded.channel == "telegram" and loaded.participant == "Diego"
+
+    console.transcript = _TRANSCRIPT
+    await store.save(console)  # la de la consola pasa a ser la más reciente
+
+    recent = await store.list_recent()
+    assert [c.id for c in recent] == [console.id, telegram.id]
+    assert recent[0].transcript == _TRANSCRIPT
+    assert recent[0].updated_at is not None
+
+    only_telegram = await store.list_recent(channel="telegram")
+    assert [c.id for c in only_telegram] == [telegram.id]
+    assert len(await store.list_recent(limit=1)) == 1

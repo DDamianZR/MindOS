@@ -38,3 +38,13 @@ async def test_transcribes_silence_as_empty_or_near_empty_text():
     stt = FasterWhisperStt(model_size="tiny")
     result = await stt.transcribe(_silent_wav_bytes(), "audio/wav")
     assert isinstance(result, str)
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_transcribes_from_memory_without_a_temporary_file():
+    """En Windows un archivo temporal abierto no se puede reabrir por nombre: se decodifica el
+    audio desde memoria, con el idioma fijado si se configuró."""
+    stt = FasterWhisperStt(model_size="tiny", language="es")
+    assert stt.language == "es"
+    assert isinstance(await stt.transcribe(_silent_wav_bytes(), "audio/ogg"), str)

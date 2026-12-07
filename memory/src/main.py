@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 import httpx
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, status
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, status
 from mindos_common.context import set_correlation_id
 from mindos_common.event_bus import RedisEventBus
 from mindos_common.ids import new_id
@@ -28,6 +28,7 @@ from mindos_schemas.api.v1.memory_dto import (
     SourceDto,
     TimeTravelRelationDto,
     TimeTravelResponse,
+    TranscribeResponse,
     VersionProvenanceDto,
 )
 from mindos_schemas.capabilities import Capability, RegisterCapabilitiesRequest
@@ -122,7 +123,7 @@ def _make_stt():
     faster-whisper (100% local) o mock."""
     if settings.STT_PROVIDER == "faster_whisper":
         logger.info("STT via faster-whisper", model_size=settings.STT_MODEL_SIZE)
-        return FasterWhisperStt(settings.STT_MODEL_SIZE)
+        return FasterWhisperStt(settings.STT_MODEL_SIZE, language=settings.STT_LANGUAGE or None)
     logger.info("STT via Mock")
     return MockStt()
 
@@ -602,6 +603,33 @@ async def restore_node(
 # compensar el filtrado posterior sin tener que repetir la búsqueda vectorial.
 _SEARCH_OVERFETCH_FACTOR = 4
 _SEARCH_OVERFETCH_MAX = 50
+
+
+# Una nota de voz de varios minutos en Opus pesa unos cientos de KB; esto deja margen para MP3/M4A.
+_TRANSCRIBE_MAX_BYTES = 10 * 1024 * 1024
+
+
+@app.post("/api/v1/memory/transcribe", response_model=TranscribeResponse)
+async def transcribe_audio(request: Request):
+    """
+    Transcribe una nota de voz o un audio a texto con el STT del servicio (faster-whisper,
+    local). El cuerpo es el audio tal cual y `Content-Type` su formato (`audio/ogg`, `audio/mpeg`…).
+    No guarda nada en la memoria: lo usan los canales para entender lo que se les dice.
+    """
+    content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if not content_type.startswith("audio/"):
+        raise HTTPException(status_code=415, detail="Envía el audio con un Content-Type audio/*.")
+    body = await request.body()
+    if not body:
+        raise HTTPException(status_code=422, detail="El audio está vacío.")
+    if len(body) > _TRANSCRIBE_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="El audio es demasiado grande (máximo 10 MB).")
+    try:
+        text = await stt_provider.transcribe(body, content_type)
+    except Exception as e:
+        logger.error("No se pudo transcribir el audio", error=str(e), error_type=type(e).__name__)
+        raise HTTPException(status_code=422, detail="No se pudo leer ese audio.") from e
+    return TranscribeResponse(text=text)
 
 
 @app.post("/api/v1/memory/search", response_model=SearchKnowledgeResponse)

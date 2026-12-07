@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from typing import Any
 
 
@@ -18,6 +19,11 @@ class Conversation:
     started_at: str
     messages: list[Any] = field(default_factory=list)
     transcript: list[dict[str, Any]] = field(default_factory=list)
+    # Por dónde llegó: "consola", "telegram", "rutina"... y quién escribe, si el canal lo sabe.
+    channel: str = "consola"
+    participant: str | None = None
+    # Último turno guardado; lo llena el almacén.
+    updated_at: datetime | None = None
 
 
 # --- Eventos que emite un turno del asistente (se serializan tal cual a SSE) ---

@@ -1,7 +1,7 @@
 // Cliente del asistente personal (F7-T6). Igual que el resto de la Dashboard, habla solo con el
 // Gateway. La respuesta del chat es un stream SSE sobre un POST autenticado, así que no sirve
 // `EventSource` (no admite POST ni cabeceras): se lee el cuerpo con `fetch` y se parte a mano.
-import { ApiError, GATEWAY_URL, getAuthToken } from "./api-client";
+import { ApiError, GATEWAY_URL, getAuthToken, reportUnauthorized } from "./api-client";
 
 /** Fuente de una respuesta: un nodo de la memoria (`node_id`) o una página web (`url`). */
 export interface AssistantSource {
@@ -38,6 +38,12 @@ export interface AssistantConversation {
   conversation_id: string;
   started_at: string;
   messages: TranscriptMessage[];
+  /** Por dónde llegó: "consola", "telegram", "rutina"… */
+  channel?: string;
+  /** Quién escribe, si el canal lo sabe (p.ej. el nombre en Telegram). */
+  participant?: string | null;
+  /** Último turno guardado (ISO 8601). */
+  updated_at?: string | null;
 }
 
 export type AssistantEvent =
@@ -62,6 +68,7 @@ async function readError(resp: Response): Promise<ApiError> {
   } catch {
     // el cuerpo del error no era JSON: se conserva el statusText
   }
+  reportUnauthorized(resp.status);
   return new ApiError(resp.status, detail);
 }
 
@@ -77,6 +84,18 @@ export async function getConversation(conversationId: string): Promise<Assistant
   });
   if (!resp.ok) throw await readError(resp);
   return resp.json();
+}
+
+/** Las conversaciones con actividad más reciente primero; `channel` filtra por canal. */
+export async function listConversations(
+  options: { channel?: string; limit?: number } = {},
+): Promise<AssistantConversation[]> {
+  const url = new URL(`${GATEWAY_URL}/api/v1/agents/assistant/conversations`);
+  if (options.channel) url.searchParams.set("channel", options.channel);
+  if (options.limit) url.searchParams.set("limit", String(options.limit));
+  const resp = await fetch(url, { headers: authHeaders(), cache: "no-store" });
+  if (!resp.ok) throw await readError(resp);
+  return (await resp.json()).conversations;
 }
 
 function parseEventBlock(block: string): AssistantEvent | null {

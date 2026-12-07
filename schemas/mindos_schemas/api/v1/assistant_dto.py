@@ -1,4 +1,5 @@
 # DTOs API v1 — asistente personal (Fase 7)
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -10,6 +11,16 @@ class AssistantChatRequest(BaseModel):
     conversation_id: str | None = Field(
         default=None,
         description="Conversación a continuar. Nulo abre una nueva; su ID llega en el primer evento del stream.",
+    )
+    channel: str | None = Field(
+        default=None,
+        pattern=r"^[a-z_]{1,32}$",
+        description="Canal por el que llega (p.ej. 'telegram'). Solo cuenta al abrir una conversación; nulo = 'consola'.",
+    )
+    participant: str | None = Field(
+        default=None,
+        max_length=120,
+        description="Quién escribe, si el canal lo sabe (p.ej. el nombre en Telegram). Solo al abrir.",
     )
 
 
@@ -56,6 +67,14 @@ class AssistantConversationResponse(BaseModel):
     conversation_id: str
     started_at: str
     messages: list[AssistantTranscriptMessage]
+    channel: str = "consola"
+    participant: str | None = None
+    updated_at: datetime | None = None
+
+
+class AssistantConversationListResponse(BaseModel):
+    """Las conversaciones más recientes, con su transcripción, para seguirlas desde la consola."""
+    conversations: list[AssistantConversationResponse]
 
 
 class AssistantCountItem(BaseModel):

@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 import * as api from "./api-client";
-import { setAuthToken } from "./api-client";
+import { setAuthToken, setUnauthorizedHandler } from "./api-client";
 
 const STORAGE_KEY = "mindos_session";
 
@@ -26,6 +26,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** True si el JWT ya venció según su `exp` (sin verificar la firma: eso lo hace el Gateway). */
+function isExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<StoredSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -35,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (raw) {
       try {
         const parsed: StoredSession = JSON.parse(raw);
+        if (isExpired(parsed.token)) throw new Error("sesión vencida");
         // Hidratación desde localStorage (sistema externo): no hay valor a calcular durante
         // el render, solo leerlo.
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -60,6 +71,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthToken(null);
     setSession(null);
   }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
 
   return (
     <AuthContext.Provider

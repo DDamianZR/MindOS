@@ -16,10 +16,10 @@ function isLoopback(hostname: string): boolean {
 }
 
 /**
- * Vista previa: la consola publicada (p.ej. en Vercel) apunta a un Gateway en localhost, que
- * solo existe en la máquina de desarrollo. Ahí no se intenta entrar: se explica en vez de fallar.
+ * La consola publicada (p.ej. en Vercel) apunta a un Gateway en localhost, que solo existe en la
+ * máquina donde corre MindOS.
  */
-function previewSnapshot(): boolean {
+function remotePageLocalGatewaySnapshot(): boolean {
   try {
     return isLoopback(new URL(GATEWAY_URL).hostname) && !isLoopback(window.location.hostname);
   } catch {
@@ -30,8 +30,30 @@ function previewSnapshot(): boolean {
 // El origen de la página no cambia mientras está abierta: no hay nada a qué suscribirse.
 const subscribeNever = () => () => {};
 
+/**
+ * Vista previa: la consola publicada abierta en un equipo donde MindOS no está corriendo. Ahí no
+ * se intenta entrar: se explica en vez de fallar. Si el Gateway local responde (la consola de
+ * Vercel abierta en la misma máquina que el servidor), se entra con normalidad.
+ */
 function usePreviewMode(): boolean {
-  return useSyncExternalStore(subscribeNever, previewSnapshot, () => false);
+  const remote = useSyncExternalStore(subscribeNever, remotePageLocalGatewaySnapshot, () => false);
+  const [gatewayUp, setGatewayUp] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!remote) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    fetch(`${GATEWAY_URL}/health`, { signal: controller.signal, cache: "no-store" })
+      .then((res) => setGatewayUp(res.ok))
+      .catch(() => setGatewayUp(false))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [remote]);
+
+  return remote && gatewayUp === false;
 }
 
 const fieldClass =

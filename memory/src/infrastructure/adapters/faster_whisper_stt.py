@@ -1,15 +1,9 @@
 import asyncio
-import tempfile
+import io
 
 from faster_whisper import WhisperModel
 
 from memory.src.application.ports.stt import SttPort
-
-# WhatsApp entrega notas de voz como Opus dentro de un contenedor Ogg por defecto.
-_SUFFIX_BY_MIME = {
-    "audio/ogg": ".ogg", "audio/opus": ".ogg", "audio/mpeg": ".mp3", "audio/mp3": ".mp3",
-    "audio/mp4": ".m4a", "audio/wav": ".wav", "audio/x-wav": ".wav", "audio/webm": ".webm",
-}
 
 
 class FasterWhisperStt(SttPort):
@@ -19,8 +13,17 @@ class FasterWhisperStt(SttPort):
     primer uso (no en `__init__`): cargarlo de entrada bloquearía el arranque del servicio con
     una descarga/carga pesada aunque nunca llegue audio que transcribir.
     """
-    def __init__(self, model_size: str = "small", device: str = "cpu", compute_type: str = "int8"):
+    def __init__(
+        self,
+        model_size: str = "small",
+        device: str = "cpu",
+        compute_type: str = "int8",
+        language: str | None = None,
+    ):
         self.model_size = model_size
+        # Nulo = autodetección. Fijarlo ayuda con notas de voz cortas y modelos pequeños, que a
+        # veces confunden el idioma en los primeros segundos.
+        self.language = language or None
         self.device = device
         self.compute_type = compute_type
         self._model: WhisperModel | None = None
@@ -35,9 +38,9 @@ class FasterWhisperStt(SttPort):
 
     def _transcribe_sync(self, file_bytes: bytes, mime_type: str) -> str:
         model = self._get_model()
-        suffix = _SUFFIX_BY_MIME.get(mime_type, ".ogg")
-        with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
-            tmp.write(file_bytes)
-            tmp.flush()
-            segments, _info = model.transcribe(tmp.name, language=None)  # autodetección de idioma
-            return " ".join(segment.text.strip() for segment in segments).strip()
+        # Se decodifica desde memoria (PyAV detecta el formato: Ogg/Opus, MP3, M4A, WAV…). Un
+        # archivo temporal abierto no se puede reabrir por nombre en Windows.
+        segments, _info = model.transcribe(
+            io.BytesIO(file_bytes), language=self.language, vad_filter=True
+        )
+        return " ".join(segment.text.strip() for segment in segments).strip()
