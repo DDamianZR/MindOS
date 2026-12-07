@@ -55,8 +55,45 @@ Con `?guia=1` aparece un panel en la consola que lleva el recorrido de la secci�
 El panel no envía nada por ti: la pregunta del asistente y la nota de Capturar quedan escritas y
 las envías tú, para que el público vea el clic.
 
-> Todo corre en memoria. Si reinicias los servicios, vuelve a correr el paso 3.
+> Sin la base local (ver abajo), todo corre en memoria: si reinicias los servicios, vuelve a correr
+> el paso 3. Con la base local la demo se queda guardada; no la cargues dos veces, porque
+> `demo_escom.py` duplicaría las notas.
 > No cargues también `dev_stack.py seed`: son notas sobre MindOS que no van con el personaje.
+
+### Memoria que se guarda (base local)
+
+Si existe la base local, `dev_stack.py` la arranca y guarda ahí todo lo que importa: notas,
+versiones, relaciones, conversaciones del asistente, rutinas, uso y los archivos capturados. Al
+reiniciar el stack, o la laptop, todo sigue ahí. Es lo que conviene para el bot de Telegram que usa
+el equipo. Si la base no existe, el stack trabaja en memoria como siempre.
+
+Es un PostgreSQL aparte, con pgvector, en `~/MindOSData` y el puerto 5433: no toca otro
+PostgreSQL que tengas instalado ni necesita Docker ni permisos de administrador. Se crea una sola
+vez, con PostgreSQL 18 instalado y las Build Tools de Visual Studio (C++):
+
+1. Compila pgvector (en «x64 Native Tools Command Prompt for VS 2022»):
+
+   ```bat
+   git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git %USERPROFILE%\MindOSData\pgvector-src
+   cd %USERPROFILE%\MindOSData\pgvector-src
+   set "PGROOT=C:\Program Files\PostgreSQL\18"
+   nmake /F Makefile.win
+   ```
+
+   No hace falta `nmake install`: el script copia la extensión a la carpeta de la base.
+
+2. Crea la base y aplica las migraciones de Memory y Agents:
+
+   ```powershell
+   python scripts/local_db.py setup --pgvector $env:USERPROFILE\MindOSData\pgvector-src
+   ```
+
+Después, `python scripts/dev_stack.py` la usa solo y lo dice al arrancar («Memoria: se guarda
+en…»). PostgreSQL se queda corriendo al detener el stack; `python scripts/local_db.py stop` lo
+apaga y `status` dice cómo está. Para una demo desde cero sin tocar lo guardado:
+`$env:DEV_STACK_STORE = "in_memory"` antes de `dev_stack.py`.
+
+Todos los que usan el bot comparten esta memoria: lo que uno guarda, los demás lo ven.
 
 ### Telegram
 
@@ -227,7 +264,8 @@ hay tiempo, abre <http://localhost:3000/produccion> para mostrar el camino a pro
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| Inicio dice que la memoria está vacía | Se reiniciaron los servicios | `python scripts/demo_escom.py` |
+| Inicio dice que la memoria está vacía | Se reiniciaron los servicios y no hay base local | `python scripts/demo_escom.py`, o crea la base local para no perderla |
+| `dev_stack.py` dice «No se pudo preparar la base local» | PostgreSQL local no arrancó o falló una migración | Revisa `~/MindOSData/postgres.log`; para seguir sin guardar, `$env:DEV_STACK_STORE = "in_memory"` |
 | La búsqueda no encuentra algo | La búsqueda local es por palabras, no por sinónimos | Usa palabras que aparezcan en la nota (`baches`, `beca`, `parcial`) |
 | El asistente responde en «modo demostración» | No hay `ANTHROPIC_API_KEY` en el `.env` | Agrega la clave y reinicia `dev_stack.py` |
 | La guía dice «No encontré…» | La demo no está cargada o se reinició la memoria | `python scripts/demo_escom.py` y vuelve a pulsar Siguiente |
