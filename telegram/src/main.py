@@ -16,6 +16,7 @@ from mindos_common.logging import configure_logging, get_logger
 from telegram.src.application.services.conversation_service import TelegramConversationService
 from telegram.src.config import Settings, settings
 from telegram.src.infrastructure.adapters.gateway_assistant import GatewayAssistant
+from telegram.src.infrastructure.adapters.gateway_transcriber import GatewayTranscriber
 from telegram.src.infrastructure.adapters.telegram_bot_api import TelegramApiError, TelegramBotApi
 
 configure_logging("TelegramChannel")
@@ -46,6 +47,7 @@ async def run(config: Settings) -> int:
 
         service = TelegramConversationService(
             channel, GatewayAssistant(gateway_http, config.GATEWAY_URL, config.MINDOS_API_KEY), allowed,
+            transcriber=GatewayTranscriber(gateway_http, config.GATEWAY_URL, config.MINDOS_API_KEY),
         )
         logger.info("Canal de Telegram en marcha", bot=f"@{username}", authorized_users=len(allowed))
         if not allowed:

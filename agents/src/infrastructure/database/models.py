@@ -36,8 +36,12 @@ class DbConversation(Base):
     started_at_label = Column(Text, nullable=False)
     messages = Column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     transcript = Column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    channel = Column(String(32), nullable=False, server_default=text("'consola'"))
+    participant = Column(String(120), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    __table_args__ = (Index("ix_agent_conversations_channel_updated", "channel", "updated_at"),)
 
 
 class DbRoutine(Base):

@@ -27,9 +27,16 @@ class GatewayAssistant(AssistantPort):
         self._url = gateway_url.rstrip("/") + CHAT_PATH
         self._api_key = api_key
 
-    async def reply(self, message: str, conversation_id: str | None) -> AssistantReply:
+    async def reply(
+        self, message: str, conversation_id: str | None, participant: str | None = None
+    ) -> AssistantReply:
         headers = {"X-Api-Key": self._api_key, "Accept": "text/event-stream"}
-        payload = {"message": message, "conversation_id": conversation_id}
+        payload = {
+            "message": message,
+            "conversation_id": conversation_id,
+            "channel": "telegram",
+            "participant": (participant or "")[:120] or None,
+        }
         try:
             async with self._http.stream("POST", self._url, json=payload, headers=headers) as response:
                 if response.status_code == 404 and conversation_id:

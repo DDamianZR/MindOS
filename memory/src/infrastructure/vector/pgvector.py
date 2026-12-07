@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from memory.src.application.ports.vector_store import VectorSearchResult, VectorStorePort
-from memory.src.infrastructure.database.models import DbObjectVersion
+from memory.src.infrastructure.database.models import DbCognitiveObject, DbObjectVersion
 
 
 class PgVectorStoreRepository(VectorStorePort):
@@ -48,6 +48,13 @@ class PgVectorStoreRepository(VectorStorePort):
             .order_by(distance.asc())
             .limit(limit)
         )
+        # Mismo filtro que el almacén en memoria: `type` es el tipo del objeto cognitivo. Filtrar
+        # aquí y no después evita que los tipos más numerosos desplacen al que se busca.
+        object_type = (filters or {}).get("type")
+        if object_type:
+            stmt = stmt.join(DbCognitiveObject, DbCognitiveObject.id == DbObjectVersion.node_id).where(
+                DbCognitiveObject.object_type == object_type
+            )
         result = await self.session.execute(stmt)
         rows = result.all()  # tuplas (DbObjectVersion, distance)
 
@@ -58,7 +65,7 @@ class PgVectorStoreRepository(VectorStorePort):
                 score=1.0 - float(dist),
                 payload={
                     "title": v.title,
-                    "type": "note",
+                    "type": object_type or "note",
                     "metadata": v.metadata_json
                 }
             ) for v, dist in rows

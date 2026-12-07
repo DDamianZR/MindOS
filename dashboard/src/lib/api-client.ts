@@ -41,6 +41,21 @@ export function setAuthToken(token: string | null) {
   authToken = token;
 }
 
+let onUnauthorized: (() => void) | null = null;
+
+/** AuthProvider lo registra para cerrar la sesión cuando el Gateway rechaza el token. */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+/**
+ * Un 401 con sesión abierta significa que el token ya no vale (venció, o el servidor se reinició
+ * con otra clave): se cierra la sesión para volver a entrar, en vez de mostrar errores de conexión.
+ */
+export function reportUnauthorized(status: number) {
+  if (status === 401 && authToken) onUnauthorized?.();
+}
+
 /** Para clientes que no pueden pasar por `request()` (el stream del asistente, F7-T6). */
 export function getAuthToken(): string | null {
   return authToken;
@@ -77,6 +92,7 @@ export async function request<T>(
     } catch {
       // el body de error no era JSON, se conserva el statusText
     }
+    reportUnauthorized(resp.status);
     throw new ApiError(resp.status, detail);
   }
 

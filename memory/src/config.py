@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # STT (F3-T6): notas de voz capturadas por el pipeline de ingestión (F3-T5)
     STT_PROVIDER: str = "faster_whisper"  # 'faster_whisper' (real) | 'mock' (tests/dev)
     STT_MODEL_SIZE: str = "small"
+    # Idioma de las notas de voz (código ISO, p.ej. "es"). Vacío = autodetección.
+    STT_LANGUAGE: str = ""
 
     # Storage (F3-T6): blobs originales (PDFs, imágenes, audio) referenciados por `source`.
     # Default 'in_memory' (como DATABASE_TYPE): 'local_fs' escribe al disco en __init__, así

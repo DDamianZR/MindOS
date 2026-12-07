@@ -34,3 +34,13 @@ def test_comparte_terminos_ignorando_acentos_mayusculas_y_plurales():
 def test_es_determinista():
     a, b = _embed(["Tesis de visión por computadora", "Tesis de visión por computadora"])
     assert a == b
+
+
+def test_las_siglas_de_dos_letras_cuentan():
+    consulta, cercano, lejano = _embed([
+        "TT",
+        "Mi TT en la ESCOM: detección de baches",
+        "Receta de chilaquiles verdes para el domingo",
+    ])
+    assert _cosine(consulta, cercano) > 0.2
+    assert _cosine(consulta, lejano) < 0.05

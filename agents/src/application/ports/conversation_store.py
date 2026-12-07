@@ -7,8 +7,12 @@ class ConversationStorePort(ABC):
     """Puerto de persistencia de las conversaciones del asistente personal (F7-T3)."""
 
     @abstractmethod
-    async def create(self) -> Conversation:
-        """Abre una conversación nueva con un ID `uuid7`."""
+    async def create(self, channel: str = "consola", participant: str | None = None) -> Conversation:
+        """Abre una conversación nueva con un ID `uuid7`, anotando por qué canal llegó."""
+
+    @abstractmethod
+    async def list_recent(self, limit: int = 20, channel: str | None = None) -> list[Conversation]:
+        """Las conversaciones con actividad más reciente primero, opcionalmente de un solo canal."""
 
     @abstractmethod
     async def get(self, conversation_id: str) -> Conversation | None:

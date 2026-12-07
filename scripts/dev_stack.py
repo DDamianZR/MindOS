@@ -61,12 +61,23 @@ def persistent() -> bool:
     return os.environ.get("DEV_STACK_STORE", "").lower() != "in_memory" and local_db.is_set_up()
 
 
+def stt_provider() -> str:
+    """faster-whisper si está instalado; si no, el simulado (las notas de voz no se entienden)."""
+    import importlib.util
+
+    return "faster_whisper" if importlib.util.find_spec("faster_whisper") else "mock"
+
+
 def service_api_key() -> str:
     return os.environ.get("MINDOS_API_KEY") or DEV_API_KEY
 
 
 def service_env(service: str) -> dict[str, str]:
     env = dict(os.environ)
+    # Una variable vacía (PowerShell 7 la conserva con `$env:X = ''`) haría que el SDK de Claude
+    # use una URL en blanco y falle con «Connection error»: vacía es lo mismo que no definida.
+    if not env.get("ANTHROPIC_BASE_URL"):
+        env.pop("ANTHROPIC_BASE_URL", None)
     # Los paquetes compartidos se toman de ESTE checkout (importa en worktrees, donde la
     # instalación editable apunta al checkout principal).
     extra_paths = [str(ROOT), str(ROOT / "schemas"), str(ROOT / "common")]
@@ -91,7 +102,15 @@ def service_env(service: str) -> dict[str, str]:
             # marcha se puede pasar EMBEDDING_PROVIDER=ollama para embeddings reales.
             "EMBEDDING_PROVIDER": os.environ.get("EMBEDDING_PROVIDER", "lexical"),
             "LLM_PROVIDER": "mock",
-            "OCR_PROVIDER": "mock", "STT_PROVIDER": "mock",
+            "OCR_PROVIDER": "mock",
+            # Notas de voz (Telegram) con faster-whisper local si está instalado. `base` cabe en
+            # poca RAM; con más memoria, STT_MODEL_SIZE=small entiende mejor. La primera nota de
+            # voz descarga el modelo (~150 MB) y tarda más.
+            "STT_PROVIDER": os.environ.get("STT_PROVIDER") or stt_provider(),
+            "STT_MODEL_SIZE": os.environ.get("STT_MODEL_SIZE") or "base",
+            "STT_LANGUAGE": os.environ.get("STT_LANGUAGE", "es"),
+            # La descarga «xet» de Hugging Face se quedó en 0 bytes en Windows; la HTTP normal no.
+            "HF_HUB_DISABLE_XET": os.environ.get("HF_HUB_DISABLE_XET", "1"),
         })
     elif service == "agents":
         if persistent():

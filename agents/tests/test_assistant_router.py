@@ -71,6 +71,32 @@ def test_conversation_continues_across_messages_and_can_be_restored(client):
     assert messages[3]["tools"][0]["name"] == "search_memory"
 
 
+def test_conversations_can_be_listed_by_channel_with_who_wrote(client):
+    _parse_sse(client.post("/api/v1/agents/assistant/chat", json={"message": "Desde la consola"}).text)
+    telegram = _parse_sse(client.post(
+        "/api/v1/agents/assistant/chat",
+        json={"message": "Desde Telegram", "channel": "telegram", "participant": "Diego"},
+    ).text)
+
+    listed = client.get("/api/v1/agents/assistant/conversations", params={"channel": "telegram"})
+    assert listed.status_code == 200
+    conversations = listed.json()["conversations"]
+    assert [c["conversation_id"] for c in conversations] == [telegram[0][1]["conversation_id"]]
+    assert conversations[0]["channel"] == "telegram" and conversations[0]["participant"] == "Diego"
+    assert conversations[0]["messages"][0]["text"] == "Desde Telegram"
+    assert conversations[0]["updated_at"]
+
+    everything = client.get("/api/v1/agents/assistant/conversations").json()["conversations"]
+    assert [c["channel"] for c in everything] == ["telegram", "consola"]
+
+
+def test_invalid_channel_is_rejected(client):
+    resp = client.post(
+        "/api/v1/agents/assistant/chat", json={"message": "Hola", "channel": "Telegram!"},
+    )
+    assert resp.status_code == 422
+
+
 def test_unknown_conversation_is_a_clear_404_not_a_silent_new_conversation(client):
     resp = client.post(
         "/api/v1/agents/assistant/chat", json={"message": "Hola", "conversation_id": "no-existe"},

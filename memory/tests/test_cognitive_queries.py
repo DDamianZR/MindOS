@@ -121,6 +121,28 @@ def test_decisions_returns_rationale_and_evidence(monkeypatch):
     assert affected_id in d["decides_node_ids"]
 
 
+def test_decisions_are_found_even_when_other_notes_match_the_topic_better(monkeypatch):
+    client = _fresh_client(monkeypatch)
+    for i in range(25):
+        _ingest(client, f"Nota {i} sobre el TT y su protocolo del TT.", object_type="fact")
+    decision_id = _ingest(client, "Usar YOLOv8s como detector del TT.", object_type="decision")
+
+    resp = client.get("/api/v1/cognitive/decisions", params={"topic": "TT", "limit": 5})
+    assert resp.status_code == 200, resp.text
+    assert [d["node_id"] for d in resp.json()["decisions"]] == [decision_id]
+
+
+def test_decisions_include_those_that_decide_about_the_topic(monkeypatch):
+    client = _fresh_client(monkeypatch)
+    project_id = _ingest(client, "Trabajo Terminal: detección de baches.", object_type="project")
+    decision_id = _ingest(client, "Usaremos YOLOv8s exportado a TFLite.", object_type="decision")
+    _relate(client, decision_id, project_id, "DECIDES")
+
+    resp = client.get("/api/v1/cognitive/decisions", params={"topic": "Trabajo Terminal: detección de baches."})
+    assert resp.status_code == 200, resp.text
+    assert [d["node_id"] for d in resp.json()["decisions"]] == [decision_id]
+
+
 def test_support_returns_evidence_chain_with_provenance(monkeypatch):
     client = _fresh_client(monkeypatch)
 

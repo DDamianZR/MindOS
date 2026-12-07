@@ -38,11 +38,13 @@ async def test_junta_el_turno_completo_y_envia_la_api_key():
             ("done", {"stop_reason": "end_turn"}),
         ))
 
-    reply = await _assistant(handler).reply("¿Qué entrego?", None)
+    reply = await _assistant(handler).reply("¿Qué entrego?", None, "Damián")
 
     assert seen["url"] == "http://gateway:8000/api/v1/agents/assistant/chat"
     assert seen["key"] == "clave-de-servicio"
-    assert seen["body"] == {"message": "¿Qué entrego?", "conversation_id": None}
+    assert seen["body"] == {
+        "message": "¿Qué entrego?", "conversation_id": None, "channel": "telegram", "participant": "Damián",
+    }
     assert reply.conversation_id == "c-1"
     assert reply.text == "Tienes que entregar el protocolo."
     assert reply.sources == [{"kind": "memory", "node_id": "n1", "title": "TT1"}]

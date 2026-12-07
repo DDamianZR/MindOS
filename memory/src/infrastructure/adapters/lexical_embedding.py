@@ -13,7 +13,7 @@ eso esos esta estaba estan estar estas este esto estos fue fueron ha hace hacer 
 las le les lo los mas me mi mis mismo muy nada ni no nos o otra otras otro otros para pero poco
 por porque que quien se sea ser si sin sobre solo son su sus tambien tan tanto te tengo tiene
 todo todos tu tus un una uno unos y ya yo and are for from has have how its not the this that
-was what when where which with you your
+was what when where which with you your an as at be by do if in is it of on or so to we
 """.split())
 
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -54,7 +54,9 @@ class LexicalEmbedding(EmbeddingPort):
 
     def _terms(self, text: str) -> list[str]:
         tokens = [_stem(t) for t in _TOKEN.findall(_normalize(text))]
-        return [t for t in tokens if len(t) > 2 and t not in _STOPWORDS]
+        # Desde 2 letras para conservar siglas como «TT», «IA» o «ML»; las palabras vacías de
+        # dos letras («de», «el», «in», «of»…) ya están en la lista.
+        return [t for t in tokens if len(t) > 1 and t not in _STOPWORDS]
 
     def _vectorize(self, text: str) -> list[float]:
         counts: dict[str, int] = {}
