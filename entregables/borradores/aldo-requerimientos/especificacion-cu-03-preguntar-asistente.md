@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones
@@ -163,7 +163,7 @@ Ruta `/assistant`, ítem de menú «Asistente». Ancho del hilo: 62 rem; el comp
 | Pie | `describeModel(assistantStatus)` |
 | Error de status | `ErrorNotice` arriba del compositor |
 
-[[PENDIENTE: wireframe o captura de Jenifer]]
+[[PENDIENTE: wireframe o captura de Jennifer]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? No hay una ruta de lista de conversaciones: solo la última en `sessionStorage`.]]
 

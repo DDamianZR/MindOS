@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones
@@ -171,7 +171,7 @@ Pantalla: «Capturar», continuación «una idea, un archivo, una nota de voz».
 | Éxito | `role="status"`. Texto de capturado, o el de sin conexión, o el de sincronizadas |
 | Error | `ErrorNotice` con el `detail` del `ApiError` más «Revisa la conexión y vuelve a intentarlo.» |
 
-[[PENDIENTE: wireframe o captura de Jenifer]]
+[[PENDIENTE: wireframe o captura de Jennifer]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? La pantalla no muestra `node_id`, tipo ni procedencia; solo el id del mensaje.]]
 

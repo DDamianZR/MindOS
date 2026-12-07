@@ -94,9 +94,9 @@ class Render:
             if piece.startswith("⟦P"):
                 tipo, n, resp, body = self.marks[piece]
                 if tipo == "reflexion":
-                    r = par.add_run(f"[Reflexión de {resp}: anexo A, punto {n}]")
+                    r = par.add_run(f"[Le toca a {resp}: punto {n} del anexo A]")
                 else:
-                    r = par.add_run(f"[Por completar{': ' + body.strip() if body else ''}]")
+                    r = par.add_run(f"[Falta{': ' + body.strip() if body else ''}]")
                 r.font.highlight_color = WD_COLOR_INDEX.YELLOW
                 r.font.size = Pt(size - 1)
                 continue

@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Implementación y Pruebas |
-| Responsable | Jenifer |
+| Responsable | Jennifer |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones

@@ -10,11 +10,13 @@ Junta tres cosas:
   draw.io con cada diagrama abierto (los archivos están en `drawio/`).
 - El manual de usuario, escrito aquí mismo (sección 6).
 """
+import re
+import sys
 from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_ORIENT, WD_SECTION
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -37,7 +39,7 @@ RESP = {
     "aldo-requerimientos": "Aldo",
     "diego-software": "Diego",
     "israel-infraestructura": "Israel",
-    "jenifer-ux": "Jenifer",
+    "jenifer-ux": "Jennifer",
 }
 
 doc = Document()
@@ -64,6 +66,18 @@ sec.top_margin = sec.bottom_margin = MARGIN_TB
 
 fig_n = 0
 tab_n = 0
+
+# Versión corta (la que se entrega, ~47 páginas) o completa (todos los artefactos enteros, más de 200).
+COMPLETO = "--completo" in sys.argv
+if COMPLETO:
+    OUT = HERE / "Entregables_MindOS_AyDS_completo.docx"
+_SKIP = False
+
+
+def corto_omite(valor=True):
+    """En la versión corta, lo que sigue hasta `corto_omite(False)` no entra al documento."""
+    global _SKIP
+    _SKIP = valor and not COMPLETO
 
 
 def field(paragraph, instr):
@@ -96,8 +110,19 @@ def h1(text):
     doc.add_heading(text, level=1)
 
 
+# En la versión corta se quita la 4.2 y la 7.1: se recorre la numeración para que no queden huecos.
+_RENUMERA = {"4.3": "4.2", "4.4": "4.3", "4.5": "4.4", "4.6": "4.5", "4.7": "4.6", "7.2": "7.1"}
+
+
+def _num(text):
+    if COMPLETO:
+        return text
+    head, _, rest = text.partition(" ")
+    return f"{_RENUMERA[head]} {rest}" if head in _RENUMERA else text
+
+
 def h2(text):
-    doc.add_heading(text, level=2)
+    doc.add_heading(_num(text), level=2)
 
 
 def h3(text):
@@ -223,7 +248,15 @@ def img(name, caption, max_h=MAX_H_CM, max_w=MAX_W_CM):
 
 
 def diagrama(name, caption, intro=None):
-    """Una captura de draw.io en su propia página horizontal, con su lectura arriba."""
+    """Una captura de draw.io en su propia página horizontal, con su lectura arriba.
+
+    En la versión corta va en la página vertical, junto al texto, para no gastar una hoja por diagrama.
+    """
+    if not COMPLETO:
+        if intro:
+            p(intro)
+        img(name, caption + " Captura de draw.io.", max_h=11.5)
+        return
     _orient(True)
     if intro:
         p(intro)
@@ -261,27 +294,91 @@ def _diagrama_de(stem):
         if dato is None:
             return
         name, cap = dato if isinstance(dato, tuple) else (clave, dato)
+        if _SKIP or (not COMPLETO and not _con_diagramas):
+            return
         w, h = Image.open(CAP / f"{name}.png").size
         if h / w > 0.9:
-            img(name, cap + " Captura de draw.io.", max_h=17)
+            img(name, cap + " Captura de draw.io.", max_h=17 if COMPLETO else 12)
         else:
             diagrama(name, cap)
     return poner
 
 
-def artefacto(ruta, titulo, nivel=2, intro=None):
-    """Un borrador completo de `borradores/`, con su responsable."""
+_con_diagramas = True
+_HEADING = re.compile(r"^(#{2,6})\s+(.*)$")
+_PEND_MD = re.compile(r"\s*\[\[PENDIENTE(?::.*?)?\]\]", re.S)
+
+
+def recortar(md, partes=None, preambulo=True, max_filas=None):
+    """Deja del Markdown solo las secciones cuyo título empieza con alguno de `partes`.
+
+    Una sección incluye sus subtítulos. Las tablas se cortan a `max_filas` filas de datos.
+    """
+    if partes is not None:
+        salida, dentro, nivel = [], preambulo, 0
+        for line in md.splitlines():
+            m = _HEADING.match(line.strip())
+            if m:
+                n = len(m.group(1))
+                titulo = m.group(2).strip("` ")
+                if dentro and nivel and n > nivel:
+                    pass  # subtítulo de una sección elegida
+                else:
+                    dentro = any(titulo.startswith(x) for x in partes)
+                    nivel = n if dentro else 0
+            if dentro:
+                salida.append(line)
+        md = "\n".join(salida)
+    if max_filas is not None:
+        salida, filas = [], 0
+        for line in md.splitlines():
+            if line.strip().startswith("|"):
+                if not re.match(r"^\|[\s\-|:]+\|$", line.strip()):
+                    filas += 1
+                if filas > max_filas + 1:  # +1: el encabezado
+                    continue
+            else:
+                filas = 0
+            salida.append(line)
+        md = "\n".join(salida)
+    return md
+
+
+def artefacto(ruta, titulo, nivel=2, intro=None, partes=None, preambulo=True, max_filas=None, diagramas=True):
+    """Un borrador de `borradores/` con la persona a cargo. En la versión corta, solo `partes`."""
+    global _con_diagramas
     path = BORR / ruta
     resp = RESP[path.parent.name]
     R.diagrama = _diagrama_de(path.stem)
-    doc.add_heading(titulo, level=nivel)
+    _con_diagramas = diagramas
+    doc.add_heading(_num(titulo), level=nivel)
     meta = doc.add_paragraph()
-    r = meta.add_run(f"Responsable: {resp}  ·  Fuente: entregables/borradores/{ruta}")
+    texto = f"A cargo de {resp}" if not COMPLETO else f"A cargo de {resp}  ·  Archivo: entregables/borradores/{ruta}"
+    r = meta.add_run(texto)
     r.font.size = Pt(9)
+    r.italic = True
     r.font.color.rgb = RGBColor(0x5F, 0x63, 0x6E)
     if intro:
         p(intro)
-    R.render(contenido(path), resp, titulo, base_level=nivel + 1, shade=shade)
+    md = contenido(path)
+    if not COMPLETO:
+        # Lo que falta escribir se queda en el borrador y en la versión completa; aquí no estorba.
+        md = recortar(_PEND_MD.sub("", md), partes, preambulo, max_filas)
+    R.render(md, resp, titulo, base_level=nivel + 1, shade=shade)
+    _con_diagramas = True
+
+
+def _saltable(f):
+    def envuelta(*args, **kwargs):
+        if _SKIP:
+            return None
+        return f(*args, **kwargs)
+    return envuelta
+
+
+for _nombre in ("h1", "h2", "h3", "h4", "p", "bullets", "pasos", "caja", "nota", "ojo", "table", "img",
+                "diagrama", "page_break", "artefacto", "_orient"):
+    globals()[_nombre] = _saltable(globals()[_nombre])
 
 
 # ---------- pie de página con número ----------
@@ -293,57 +390,166 @@ field(fp, "PAGE")
 # ======================================================================
 # PORTADA
 # ======================================================================
-for _ in range(3):
-    doc.add_paragraph()
-for txt, size, bold in (
-    ("Instituto Politécnico Nacional", 16, True),
-    ("Análisis y Diseño de Sistemas", 13, False),
-    ("", 11, False),
-    ("Proyecto de Desarrollo de Software", 13, False),
-    ("MindOS", 30, True),
-    ("Una memoria personal que guarda lo que piensas, de dónde salió y por qué lo decidiste", 12, False),
-    ("", 11, False),
-    ("Documento de artefactos, entregables y manual de usuario", 13, True),
-):
+# Portada formal: logos, institución, datos de la unidad de aprendizaje, título e integrantes.
+GUINDA = RGBColor(0x6C, 0x1D, 0x45)
+LOGOS = HERE / "logos"
+
+
+def _sin_bordes(tabla):
+    tbl_pr = tabla._tbl.tblPr
+    bordes = OxmlElement("w:tblBorders")
+    for lado in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        b = OxmlElement(f"w:{lado}")
+        b.set(qn("w:val"), "nil")
+        bordes.append(b)
+    tbl_pr.append(bordes)
+
+
+def _linea(color="6C1D45", grosor=12):
+    par = doc.add_paragraph()
+    p_pr = par._p.get_or_add_pPr()
+    bdr = OxmlElement("w:pBdr")
+    b = OxmlElement("w:bottom")
+    b.set(qn("w:val"), "single")
+    b.set(qn("w:sz"), str(grosor))
+    b.set(qn("w:color"), color)
+    bdr.append(b)
+    p_pr.append(bdr)
+    par.paragraph_format.space_after = Pt(6)
+    return par
+
+
+def _centrado(texto, size, bold=False, color=None, italic=False, antes=0, despues=4):
     par = doc.add_paragraph()
     par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = par.add_run(txt)
+    par.paragraph_format.space_before = Pt(antes)
+    par.paragraph_format.space_after = Pt(despues)
+    r = par.add_run(texto)
     r.font.size = Pt(size)
     r.bold = bold
-for _ in range(3):
-    doc.add_paragraph()
-par = doc.add_paragraph()
-par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-par.add_run("Equipo\n").bold = True
-par.add_run(
-    "Aldo [apellidos] · Requerimientos\n"
-    "Jenifer [apellidos] · UX/UI\n"
-    "Diego [apellidos] · Programación\n"
-    "Israel [apellidos] · Servidores e infraestructura"
-)
-doc.add_paragraph()
-par = doc.add_paragraph()
-par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-par.add_run("Profesora: [nombre]\nGrupo: [grupo]\nDiciembre de 2026")
+    r.italic = italic
+    if color:
+        r.font.color.rgb = color
+    return par
+
+
+enc = doc.add_table(rows=1, cols=3)
+_sin_bordes(enc)
+enc.alignment = WD_TABLE_ALIGNMENT.CENTER
+for cell, w in zip(enc.rows[0].cells, (3.0, 10.4, 3.0)):
+    cell.width = Cm(w)
+    cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+enc.rows[0].cells[0].paragraphs[0].add_run().add_picture(str(LOGOS / "IPN.png"), height=Cm(3.0))
+enc.rows[0].cells[2].paragraphs[0].add_run().add_picture(str(LOGOS / "ESCOM.png"), width=Cm(3.0))
+for i in (0, 2):
+    enc.rows[0].cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+centro = enc.rows[0].cells[1].paragraphs[0]
+centro.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = centro.add_run("INSTITUTO POLITÉCNICO NACIONAL\n")
+r.bold = True
+r.font.size = Pt(15)
+r.font.color.rgb = GUINDA
+r = centro.add_run("ESCUELA SUPERIOR DE CÓMPUTO")
+r.bold = True
+r.font.size = Pt(13)
+r.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
+_linea()
+
+_centrado("Unidad de aprendizaje", 10, color=RGBColor(0x5F, 0x63, 0x6E), antes=14, despues=0)
+_centrado("B405 · Análisis y Diseño de Sistemas", 13, bold=True)
+_centrado("Proyecto de Desarrollo de Software", 11.5, despues=0)
+
+_centrado("MindOS", 38, bold=True, color=GUINDA, antes=36, despues=0)
+_centrado("Una memoria personal que guarda lo que piensas, de dónde salió y por qué lo decidiste",
+          12, italic=True, despues=10)
+_centrado("Documento de artefactos, entregables y manual de usuario", 13, bold=True, despues=30)
+
+_centrado("Integrantes del equipo", 11, bold=True, color=GUINDA, despues=4)
+equipo = doc.add_table(rows=1, cols=2)
+equipo.style = "Table Grid"
+equipo.alignment = WD_TABLE_ALIGNMENT.CENTER
+for i, txt in enumerate(("Nombre", "Rol en el proyecto")):
+    c = equipo.rows[0].cells[i]
+    c.text = ""
+    rr = c.paragraphs[0].add_run(txt)
+    rr.bold = True
+    rr.font.size = Pt(10)
+    shade(c, "F1E4EA")
+for nombre, rol in (
+    ("Arguello Ruelas Israel", "Servidores e infraestructura"),
+    ("Canales Zendreros Diego Damian", "Programación"),
+    ("Rueda Manzano Jennifer", "Experiencia de usuario e interfaz (UX/UI)"),
+    ("Zamora Gonzalez Aldo Hermilo", "Requerimientos"),
+):
+    cells = equipo.add_row().cells
+    for c, txt in zip(cells, (nombre, rol)):
+        c.text = ""
+        c.paragraphs[0].add_run(txt).font.size = Pt(10)
+for row in equipo.rows:
+    for c, w in zip(row.cells, (7.2, 7.2)):
+        c.width = Cm(w)
+
+datos = doc.add_table(rows=3, cols=2)
+_sin_bordes(datos)
+datos.alignment = WD_TABLE_ALIGNMENT.CENTER
+for fila, (k, v) in zip(datos.rows, (("Grupo:", "4BV1"), ("Profesora:", "Reyna Elia Melara Abarca"),
+                                       ("Fecha de entrega:", "Diciembre de 2026"))):
+    a, b = fila.cells
+    a.width, b.width = Cm(4.5), Cm(9.9)
+    a.text = b.text = ""
+    ra = a.paragraphs[0].add_run(k)
+    ra.bold = True
+    ra.font.size = Pt(10.5)
+    a.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    b.paragraphs[0].add_run(v).font.size = Pt(10.5)
+datos.rows[0].cells[0].paragraphs[0].paragraph_format.space_before = Pt(24)
+datos.rows[0].cells[1].paragraphs[0].paragraph_format.space_before = Pt(24)
+
+_centrado("Ciudad de México", 10, color=RGBColor(0x5F, 0x63, 0x6E), antes=20)
 page_break()
 
 # ======================================================================
 # CARÁTULA DE VERSIONES + ÍNDICE
 # ======================================================================
 h1("Carátula de versiones")
-p("Llevamos esta tabla en todos los artefactos. Aquí va la del documento que los junta.")
+p(
+    "Cada integrante tiene a su cargo una parte del documento. La tabla de abajo dice qué le toca a cada "
+    "quien; la de versiones, qué cambió en cada entrega y quién lo hizo. Cuando alguien termina de revisar "
+    "y reescribir su parte, anota aquí la fecha."
+)
+table(
+    ["Integrante", "Rol", "Partes del documento a su cargo"],
+    [
+        ["Aldo Hermilo Zamora Gonzalez", "Requerimientos", "Visión, stakeholders, actores, SRS, reglas de negocio, mapa de "
+         "características, backlog, diccionario de datos y especificación de los casos de uso."],
+        ["Diego Damian Canales Zendreros", "Programación", "Modelo CRC, modelo de robustez, código, pruebas, estado de los "
+         "requerimientos y el sistema funcionando."],
+        ["Israel Arguello Ruelas", "Servidores e infraestructura", "Modelo de ambiente, estilo arquitectónico, componentes, "
+         "despliegue e instalación del sistema."],
+        ["Jennifer Rueda Manzano", "UX/UI", "Flujo de navegación, storyboard, diseño de la interfaz, capturas del producto y "
+         "manual de usuario."],
+    ],
+    widths=[4.4, 3.2, 8.4],
+    caption="Quién está a cargo de cada parte",
+)
 table(
     ["Versión", "Fecha", "Autor", "Cambio"],
     [
-        ["0.1", "03/12/2026", "Diego", "Primera versión: estructura, capturas del sistema corriendo y resumen de cada artefacto."],
-        ["0.2", "03/12/2026", "Diego", "Artefactos completos de cada responsable, diagramas en draw.io, manual de usuario "
-                                        "en cuatro partes, resultados de pruebas del día y anexo de pendientes."],
-        ["0.3", "[fecha]", "[quién]", "[revisión de Aldo, Jenifer e Israel sobre su parte y respuestas del anexo A]"],
-        ["1.0", "[fecha]", "Equipo", "[versión que se entrega]"],
+        ["0.1", "03/12/2026", "Diego", "Estructura del documento, capturas del sistema corriendo y primer borrador de "
+                                        "cada artefacto (ver sección 8, Uso de IA)."],
+        ["0.2", "07/12/2026", "Diego", "Versión corta para entregar, portada, tabla de avance de los requerimientos y "
+                                        "logos institucionales."],
+        ["0.3", "[fecha]", "Aldo", "Revisa y reescribe con sus palabras la parte de requerimientos."],
+        ["0.3", "[fecha]", "Israel", "Revisa y reescribe con sus palabras la parte de infraestructura."],
+        ["0.3", "[fecha]", "Jennifer", "Revisa y reescribe con sus palabras la parte de UX/UI y el manual."],
+        ["0.3", "[fecha]", "Diego", "Revisa y reescribe con sus palabras la parte de programación."],
+        ["1.0", "[fecha]", "Equipo", "Versión que se entrega."],
     ],
     widths=[1.6, 2.3, 2.3, 9.8],
+    caption="Versiones del documento",
 )
 
+page_break()
 h1("Índice")
 field(doc.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u')
 page_break()
@@ -375,20 +581,21 @@ p("Repositorio: https://github.com/DDamianZR/MindOS")
 
 h2("1.1 Cómo está organizado este documento")
 table(
-    ["Sección", "Qué trae", "Responsable"],
+    ["Sección", "Qué trae", "A cargo de"],
     [
-        ["2. Requerimientos", "Visión, stakeholders, actores, SRS, reglas de negocio, mapa de características y backlog.", "Aldo"],
+        ["2. Requerimientos", "Visión, stakeholders, actores, SRS, reglas de negocio, mapa de características, backlog y estado de cada requerimiento.", "Aldo"],
         ["3. Modelo de análisis", "Ambiente y contexto, casos de uso, CRC, dominio, diccionario de datos, especificación de "
-                                  "los cinco casos de uso, comportamiento, algoritmos, navegación y storyboard.", "Aldo, Diego, Israel y Jenifer"],
+                                  "los cinco casos de uso, comportamiento, algoritmos, navegación y storyboard.", "Aldo, Diego, Israel y Jennifer"],
         ["4. Modelo de diseño", "Estilo arquitectónico, objetos, robustez, interacción, componentes, despliegue y diseño de la GUI.",
-         "Israel, Diego y Jenifer"],
+         "Israel, Diego y Jennifer"],
         ["5. Implementación y pruebas", "Las clases de código que explicamos y las pruebas, con la corrida del 03/12/2026.", "Diego"],
         ["6. Manual de usuario", "Cómo se usa MindOS, paso a paso y con capturas, en cuatro partes.", "Los cuatro, una parte cada uno"],
-        ["7. El producto funcionando", "Las capturas que van en las diapositivas del video.", "Jenifer"],
+        ["7. El producto funcionando", "Las capturas que van en las diapositivas del video.", "Jennifer"],
         ["8 y 9", "Uso de IA y referencias.", "Equipo"],
-        ["Anexo A", "Lo que le falta a cada responsable: sus reflexiones y los datos por completar.", "Cada responsable"],
+    ] + ([
+        ["Anexo A", "Lo que le falta escribir a cada quien y los datos que faltan.", "Cada integrante"],
         ["Anexo B", "Los archivos de draw.io de cada diagrama.", "Equipo"],
-    ],
+    ] if COMPLETO else []),
     widths=[3.6, 9.4, 3.0],
     caption="Mapa del documento",
 )
@@ -396,11 +603,15 @@ p("Convenciones de lectura:")
 bullets([
     ("Negritas: ", "un botón, una opción del menú o un campo de la consola, tal como aparece en pantalla."),
     ("Comillas latinas «…»: ", "un texto que la consola muestra, copiado tal cual."),
-    ("Marcas en amarillo: ", "algo que todavía falta escribir. «Reflexión de …» es una pregunta para que su "
-                            "responsable la conteste con sus palabras (anexo A); «Por completar» es un dato que falta."),
+] + ([
+    ("Marcas en amarillo: ", "algo que todavía falta escribir. «Le toca a …» es una parte que esa persona "
+                            "escribe con sus palabras (anexo A); «Falta» es un dato que no tenemos todavía."),
     ("Diagramas: ", "se ven en páginas horizontales para que se lean. Cada uno es una captura de draw.io con el "
                     "diagrama abierto; el archivo editable está en el anexo B."),
-])
+] if COMPLETO else [
+    ("Diagramas: ", "cada uno es una captura de draw.io con el diagrama abierto. Esta es la versión corta del "
+                    "documento: cada artefacto completo está en el repositorio, en entregables/borradores/."),
+]))
 page_break()
 
 # ======================================================================
@@ -408,18 +619,124 @@ page_break()
 # ======================================================================
 h1("2. Requerimientos")
 p(
-    "Todos los artefactos de requerimientos los lleva Aldo. Aquí va cada uno completo, en el formato que "
+    "Los artefactos de requerimientos están a cargo de Aldo. Aquí va lo principal de cada uno, en el formato que "
     "eligió el equipo: visión según Wiegers (con la actividad «Design the Product Box» antes), SRS en IEEE "
     "830 reducido, requerimientos no funcionales con la taxonomía de Sommerville y reglas de negocio con el "
     "formato detallado de Scott Ambler."
 )
-artefacto("aldo-requerimientos/vision-del-producto.md", "2.1 Visión del producto")
-artefacto("aldo-requerimientos/stakeholders.md", "2.2 Definición de stakeholders")
-artefacto("aldo-requerimientos/actores.md", "2.3 Definición de actores")
-artefacto("aldo-requerimientos/srs.md", "2.4 Especificación de requerimientos de software (SRS)")
-artefacto("aldo-requerimientos/reglas-de-negocio.md", "2.5 Reglas de negocio")
-artefacto("aldo-requerimientos/mapa-de-caracteristicas.md", "2.6 Características de alto nivel: mapa de características")
-artefacto("aldo-requerimientos/backlog-y-tablero.md", "2.7 Gestión del proyecto: backlog y tablero")
+artefacto("aldo-requerimientos/vision-del-producto.md", "2.1 Visión del producto",
+          partes=["Enunciado de visión", "Design the Product Box"], preambulo=False)
+artefacto("aldo-requerimientos/stakeholders.md", "2.2 Definición de stakeholders", partes=["Registro"], preambulo=False,
+          max_filas=6)
+artefacto("aldo-requerimientos/actores.md", "2.3 Definición de actores", partes=["Tabla de actores"],
+          preambulo=False, diagramas=False)
+artefacto("aldo-requerimientos/srs.md", "2.4 Especificación de requerimientos de software (SRS)",
+          partes=["1. Propósito", "2. Alcance", "4.4 Restricciones"])
+if not COMPLETO:
+    p("Los 30 requerimientos funcionales y los 22 no funcionales, cada uno con su avance, están en la tabla de "
+      "la sección 2.8.")
+artefacto("aldo-requerimientos/reglas-de-negocio.md", "2.5 Reglas de negocio", partes=["RN-01", "RN-07"])
+if not COMPLETO:
+    _rn = re.findall(r"^### (RN-\d+) (.+)$", contenido(BORR / "aldo-requerimientos/reglas-de-negocio.md"), re.M)
+    table(["Id", "Regla"], [[i, t] for i, t in _rn], widths=[1.8, 14.2], caption="Las 18 reglas de negocio")
+artefacto("aldo-requerimientos/mapa-de-caracteristicas.md", "2.6 Características de alto nivel: mapa de características",
+          partes=[])
+artefacto("aldo-requerimientos/backlog-y-tablero.md", "2.7 Gestión del proyecto: backlog y tablero",
+          partes=["Tablero de requerimientos"])
+
+# --- 2.8 Estado de los requerimientos ---------------------------------------------------------
+# (id, requerimiento en corto, avance %, qué hay y qué falta)
+ESTADO_RF = [
+    ("RF-01", "Iniciar sesión con usuario y contraseña (JWT de 24 h)", 100, "Hecho, con pruebas y en uso en la consola."),
+    ("RF-02", "Toda ruta de servicio exige clave de API o JWT", 100, "Hecho, con pruebas."),
+    ("RF-03", "Aprobar y activar rutinas solo lo puede hacer una persona", 100, "Hecho, con pruebas (403 con la clave de servicio)."),
+    ("RF-04", "Capturar crea un objeto o una versión nueva", 100, "Hecho, con pruebas y probado en vivo contra PostgreSQL."),
+    ("RF-05", "Guardar el origen de cada captura", 100, "Hecho, con pruebas; se ve en la búsqueda."),
+    ("RF-06", "Detectar casi duplicados (92 %)", 90, "Hecho y probado con embeddings simulados. Falta probarlo con embeddings reales de Ollama."),
+    ("RF-07", "Archivar sin borrar y poder restaurar", 100, "Hecho, con pruebas."),
+    ("RF-08", "Cerrar una relación sin borrarla", 100, "Hecho, con pruebas."),
+    ("RF-09", "Detectar contradicciones confirmadas por el modelo", 85, "Hecho y probado con un modelo simulado. Falta la prueba con Ollama real."),
+    ("RF-10", "Búsqueda por significado sin lo archivado", 85, "Hecho. En la laptop busca por palabras (embeddings léxicos); por significado necesita Ollama."),
+    ("RF-11", "Contexto del agente con pesos de similitud, importancia, recencia y confianza", 100, "Hecho, con pruebas."),
+    ("RF-12", "Las siete preguntas de la API cognitiva", 100, "Hecho, con pruebas y en la consola."),
+    ("RF-13", "Patrones por tipo y por mes", 100, "Hecho, con pruebas."),
+    ("RF-14", "Registrar una decisión con su evidencia", 100, "Hecho, con pruebas."),
+    ("RF-15", "Ver la memoria como estaba en una fecha", 100, "Hecho, con pruebas y en la línea de tiempo."),
+    ("RF-16", "Una acción delicada espera aprobación", 100, "Hecho, con pruebas y en la vista de aprobaciones."),
+    ("RF-17", "Replanificar si el revisor rechaza un paso (máximo 3)", 100, "Hecho, con pruebas."),
+    ("RF-18", "Asistente en streaming con herramientas de memoria", 100, "Hecho y probado con la API real de Claude."),
+    ("RF-19", "Guardar en memoria solo cuando la persona lo pide", 100, "Hecho y probado en vivo."),
+    ("RF-20", "Búsqueda y lectura web del asistente", 100, "Hecho y probado en vivo (prueba de aceptación de la sección 5.2)."),
+    ("RF-21", "Asistente de demostración sin clave de Claude", 100, "Hecho, con pruebas."),
+    ("RF-22", "Una rutina propuesta por el asistente nace sin activar", 100, "Hecho, con pruebas y en vivo."),
+    ("RF-23", "El planificador ejecuta las rutinas activas que ya tocan", 100, "Hecho, con pruebas; una rutina real corrió en vivo (sección 5.2)."),
+    ("RF-24", "Capturar desde WhatsApp", 70, "Traductor y API probados (14 pruebas). Falta probarlo con un teléfono real: hay que escanear el QR."),
+    ("RF-25", "Conversar con el asistente desde Telegram", 100, "Hecho, con pruebas y probado con el bot real @MindOS_escom_bot."),
+    ("RF-26", "Sacar texto de imágenes, PDF y audio", 60, "Código y pruebas escritos. En la laptop corre simulado: falta instalar Tesseract y la prueba de audio no pasa en Windows."),
+    ("RF-27", "Servidor MCP con sus cinco herramientas", 100, "Hecho, con pruebas; la clave se probó con el servidor real."),
+    ("RF-28", "Consola web con todas las vistas", 100, "Hecho y revisado en el navegador."),
+    ("RF-29", "Identificador de correlación en cada petición", 100, "Hecho, con pruebas."),
+    ("RF-30", "Pipeline de captura: deduplica, enlaza y detecta preguntas", 85, "Hecho y probado con un modelo simulado. Falta con Ollama real."),
+]
+ESTADO_RNF = [
+    ("RNF-01", "Máximo 120 peticiones por minuto por IP", 100, "Hecho, con prueba automática."),
+    ("RNF-02", "Tiempos máximos hacia los servicios", 90, "Hecho. Falta acordar el tiempo máximo aceptable de un turno del asistente."),
+    ("RNF-03", "Ninguna petición pasa de 10 MiB", 100, "Hecho, con prueba automática."),
+    ("RNF-04", "Embeddings de 768 dimensiones", 100, "Hecho; la columna de la base tiene ese tamaño."),
+    ("RNF-05", "Límites de memoria de los contenedores", 50, "Escritos en el compose, pero no se ha levantado con Docker: no hay servidor."),
+    ("RNF-06", "Si falla el limitador, la petición pasa", 100, "Hecho, con prueba automática."),
+    ("RNF-07", "Si falla el modelo, no se inventa una contradicción", 100, "Hecho, con prueba automática."),
+    ("RNF-08", "Una rutina que falla se anota y se agenda la siguiente", 100, "Hecho, con prueba automática."),
+    ("RNF-09", "Se guarda en la base antes de avisar al bus", 90, "Hecho. Falta la prueba de que se cae Redis justo después de guardar."),
+    ("RNF-10", "Contraseña solo como hash Argon2id", 100, "Hecho, con pruebas."),
+    ("RNF-11", "CORS solo para la consola", 100, "Hecho, con pruebas."),
+    ("RNF-12", "El MCP por HTTP exige su propia clave", 100, "Hecho, con pruebas y con el servidor real."),
+    ("RNF-13", "El asistente responde en el idioma del mensaje y cita sus fuentes", 80, "Hecho. Falta la prueba con alguien de fuera del equipo."),
+    ("RNF-14", "Consola usable con un solo sistema visual", 80, "Hecho. Falta el criterio de la GUI en los casos de uso (Jennifer)."),
+    ("RNF-15", "Portabilidad (Python 3.12+, PostgreSQL con pgvector, Next.js)", 80, "Corre en la laptop con Windows y PostgreSQL 18. Falta levantarlo con el compose."),
+    ("RNF-16", "El dominio no depende de la infraestructura", 90, "Se cumple; se revisa en cada pull request, no hay comprobación automática."),
+    ("RNF-17", "Sistema de una sola persona", 100, "Se cumple. El bot de Telegram lo comparte el equipo con una sola memoria."),
+    ("RNF-18", "CI con ruff, pytest e imágenes", 100, "El CI de GitHub Actions está en verde en master."),
+    ("RNF-19", "Dependencia de la API de Claude", 90, "Documentada. Falta que el equipo acepte el costo de privacidad."),
+    ("RNF-20", "Dependencia de Ollama, con modo léxico para desarrollo", 100, "Hecho; en la laptop se usa el modo léxico."),
+    ("RNF-21", "WhatsApp entra por Baileys, librería no oficial", 90, "Documentada. Falta decidir qué hacer si el enlace deja de funcionar."),
+    ("RNF-22", "Telegram no registra el token y solo atiende a los autorizados", 100, "Hecho, con pruebas y con el bot real."),
+]
+
+
+def _promedio(filas):
+    return round(sum(f[2] for f in filas) / len(filas))
+
+
+h2("2.8 Estado de los requerimientos")
+p(
+    "Esta tabla dice qué tenemos de cada requerimiento del SRS (sección 2.4) y en qué porcentaje. Lo "
+    "medimos así:"
+)
+bullets([
+    "**100 %**: está hecho, tiene pruebas automáticas que corren en el CI y lo usamos en la demo.",
+    "**80-90 %**: está hecho y probado, pero falta probarlo en el entorno real (Ollama, Docker o un "
+    "servidor) o falta una decisión del equipo.",
+    "**50-70 %**: el código está, pero una parte no se ha podido probar en la laptop de la demo.",
+])
+p(
+    f"En promedio llevamos **{_promedio(ESTADO_RF)} %** de los {len(ESTADO_RF)} requerimientos funcionales "
+    f"y **{_promedio(ESTADO_RNF)} %** de los {len(ESTADO_RNF)} no funcionales. Ninguno se quedó sin empezar. "
+    "Lo que falta casi todo es probar con servicios que no corren en la laptop (Ollama, Docker, un "
+    "teléfono con WhatsApp) y algunas decisiones que están en el anexo A."
+)
+table(
+    ["Id", "Requerimiento", "Avance", "Qué hay y qué falta"],
+    [[i, r, f"{a} %", n] for i, r, a, n in ESTADO_RF],
+    widths=[1.6, 5.4, 1.6, 7.4],
+    caption="Avance de los requerimientos funcionales",
+)
+table(
+    ["Id", "Requerimiento", "Avance", "Qué hay y qué falta"],
+    [[i, r, f"{a} %", n] for i, r, a, n in ESTADO_RNF],
+    widths=[1.7, 5.3, 1.6, 7.4],
+    caption="Avance de los requerimientos no funcionales",
+)
 page_break()
 
 # ======================================================================
@@ -433,7 +750,8 @@ p(
     "son capturas de draw.io con el diagrama abierto; los archivos están en el anexo B."
 )
 
-artefacto("israel-infraestructura/modelo-de-ambiente.md", "3.1 Modelo de ambiente")
+artefacto("israel-infraestructura/modelo-de-ambiente.md", "3.1 Modelo de ambiente",
+          partes=["1. La persona", "3. System Landscape"], preambulo=False)
 
 h2("3.2 Modelo de contexto")
 p(
@@ -457,7 +775,8 @@ diagrama("d-casos-de-uso", "Diagrama de casos de uso de captura de conocimiento.
          "las «extend» solo ocurren con una condición (extraer texto si trae adjunto, detectar contradicciones "
          "si es un hecho o hipótesis). WhatsApp y Ollama son actores de sistema.")
 
-artefacto("diego-software/modelo-crc.md", "3.4 Modelo CRC")
+artefacto("diego-software/modelo-crc.md", "3.4 Modelo CRC",
+          partes=["1. IngestionPipelineService", "6. ClaudePersonalAgent"])
 
 h2("3.5 Modelo de dominio")
 p(
@@ -470,8 +789,11 @@ diagrama("d-clases", "Diagrama de clases del modelo de dominio.",
          "la anterior. Source guarda de dónde vino cada versión y Relation une objetos con un tipo (responde, "
          "respalda, decide…). Abajo, ReasoningEpisode y sus pasos forman el Thinking Graph.")
 
-artefacto("aldo-requerimientos/diccionario-de-datos.md", "3.6 Diccionario de datos")
+artefacto("aldo-requerimientos/diccionario-de-datos.md", "3.6 Diccionario de datos",
+          partes=["3. Memory"], preambulo=False)
+corto_omite()
 diagrama("d-diccionario", "Diagrama del diccionario de datos.")
+corto_omite(False)
 
 h2("3.7 Especificación de requerimientos de los casos de uso")
 p(
@@ -479,11 +801,18 @@ p(
     "texto de caso de uso, las historias de usuario que lo parten, sus pruebas de aceptación, el diseño de "
     "la pantalla y los datos que usa. Las pantallas están en el manual (sección 6)."
 )
-artefacto("aldo-requerimientos/especificacion-cu-01-capturar.md", "CU-01 Capturar conocimiento", nivel=3)
+if not COMPLETO:
+    p("En esta versión va completo el texto de especificación de CU-01, el caso que más usa el sistema. Los otros "
+      "cuatro (CU-02 Buscar, CU-03 Preguntar al asistente, CU-04 Resolver una aprobación y CU-05 Programar una "
+      "rutina) siguen el mismo formato y están completos en el repositorio.")
+artefacto("aldo-requerimientos/especificacion-cu-01-capturar.md", "CU-01 Capturar conocimiento", nivel=3,
+          partes=["Flujo básico", "Flujos de excepción"], preambulo=False)
+corto_omite()
 artefacto("aldo-requerimientos/especificacion-cu-02-buscar.md", "CU-02 Buscar", nivel=3)
 artefacto("aldo-requerimientos/especificacion-cu-03-preguntar-asistente.md", "CU-03 Preguntar al asistente", nivel=3)
 artefacto("aldo-requerimientos/especificacion-cu-04-resolver-aprobacion.md", "CU-04 Resolver una aprobación", nivel=3)
 artefacto("aldo-requerimientos/especificacion-cu-05-programar-rutina.md", "CU-05 Programar una rutina", nivel=3)
+corto_omite(False)
 
 h2("3.8 Modelo de comportamiento")
 p(
@@ -503,11 +832,13 @@ p(
     "pasa de las rondas permitidas, si la respuesta se corta o si la API falla. Los círculos «A» y «E» son "
     "conectores: «A» regresa a pedir otra respuesta y «E» lleva a revertir el turno."
 )
-_orient(False)
-img("d-algoritmo", "Diagrama de flujo del turno del asistente. Captura de draw.io.", max_h=21)
+if COMPLETO:
+    _orient(False)
+img("d-algoritmo", "Diagrama de flujo del turno del asistente. Captura de draw.io.", max_h=21 if COMPLETO else 15)
 
-artefacto("jenifer-ux/flujo-de-navegacion.md", "3.10 Flujo de navegación")
-artefacto("jenifer-ux/storyboard.md", "3.11 Storyboard")
+artefacto("jenifer-ux/flujo-de-navegacion.md", "3.10 Flujo de navegación", partes=["2. Máquina de estados"],
+          preambulo=False)
+artefacto("jenifer-ux/storyboard.md", "3.11 Storyboard", partes=[])
 diagrama("d-storyboard", "Storyboard: capturar y recuperar.")
 page_break()
 
@@ -515,19 +846,23 @@ page_break()
 # 4. DISEÑO
 # ======================================================================
 h1("4. Modelo de diseño")
-artefacto("israel-infraestructura/estilo-arquitectonico.md", "4.1 Estilo arquitectónico")
+artefacto("israel-infraestructura/estilo-arquitectonico.md", "4.1 Estilo arquitectónico",
+          partes=["1. El estilo que tiene", "2. El estilo de Bruegge"], preambulo=False)
 diagrama("d-arquitectura", "Diagrama de microservicios (estilo arquitectónico).",
          "Cómo se lee: Traefik es la única entrada (puertos 80 y 443) y pasa todo al Gateway, que autentica y "
          "reparte a Memory, Agents, Comms y el servidor MCP. PostgreSQL y Redis solo los ven los servicios.")
 
+corto_omite()
 h2("4.2 Modelo de objetos")
 p(
     "El diagrama de objetos muestra un caso concreto: una decisión con dos versiones, su fuente y la "
     "evidencia que la respalda. Nos sirvió para revisar que el modelo de clases sí aguantaba el caso real."
 )
 diagrama("d-objetos", "Diagrama de objetos de una decisión con versiones.")
+corto_omite(False)
 
-artefacto("diego-software/modelo-de-robustez.md", "4.3 Modelo de robustez")
+artefacto("diego-software/modelo-de-robustez.md", "4.3 Modelo de robustez", partes=["CU-01 Capturar"],
+          preambulo=False)
 
 h2("4.4 Modelo de interacción y dinámico")
 p(
@@ -541,22 +876,27 @@ diagrama("d-comunicacion", "Diagrama de comunicación de un turno del asistente.
          "pasa a Agents (2), Agents le pide la respuesta a Claude (3) y, cuando el modelo pide herramientas, "
          "consulta Memory (5 a 9). Las respuestas regresan como eventos SSE (10 a 12).")
 
-artefacto("israel-infraestructura/componentes.md", "4.5 Componentes de software")
+artefacto("israel-infraestructura/componentes.md", "4.5 Componentes de software",
+          partes=["1. Componentes por servicio"], preambulo=False)
+corto_omite()
 diagrama("d-componentes-c4", "Diagrama de componentes C4 del servicio Memory.")
+corto_omite(False)
 diagrama("d-componentes", "Diagrama de componentes UML del sistema.")
 
-artefacto("israel-infraestructura/modelo-de-despliegue.md", "4.6 Modelo de despliegue")
+artefacto("israel-infraestructura/modelo-de-despliegue.md", "4.6 Modelo de despliegue",
+          partes=["1. Despliegue de las presentaciones"], preambulo=False)
 diagrama("d-despliegue", "Diagrama de despliegue.")
 
-artefacto("jenifer-ux/diseno-de-gui.md", "4.7 Diseño de la interfaz (GUI)")
+artefacto("jenifer-ux/diseno-de-gui.md", "4.7 Diseño de la interfaz (GUI)",
+          partes=["/assistant"], preambulo=False)
 page_break()
 
 # ======================================================================
 # 5. IMPLEMENTACIÓN Y PRUEBAS
 # ======================================================================
 h1("5. Implementación y pruebas")
-artefacto("diego-software/clases-de-codigo.md", "5.1 Código")
-artefacto("diego-software/pruebas.md", "5.2 Pruebas")
+artefacto("diego-software/clases-de-codigo.md", "5.1 Código", partes=["1. Deduplicación"])
+artefacto("diego-software/pruebas.md", "5.2 Pruebas", partes=["Cuántas hay"])
 
 h3("Corrida del 03/12/2026")
 p(
@@ -573,7 +913,8 @@ table(
     widths=[3.8, 6.4, 5.8],
     caption="Resultado de las pruebas automáticas",
 )
-img("pruebas-pytest", "Una corrida de pytest en la terminal.", max_h=8)
+if COMPLETO:
+    img("pruebas-pytest", "Una corrida de pytest en la terminal.", max_h=8)
 p("Y pruebas de aceptación que corrimos a mano sobre el sistema, con la demo cargada:")
 table(
     ["Prueba", "Pasos", "Resultado"],
@@ -606,12 +947,12 @@ page_break()
 h1("6. Manual de usuario")
 p(
     "Este manual explica cómo usar MindOS paso a paso. Está en cuatro partes, cada una a cargo de un "
-    "integrante según su rol, para que cada quien revise la suya contra el sistema:"
+    "integrante según su rol:"
 )
 table(
-    ["Parte", "Tema", "Revisa"],
+    ["Parte", "Tema", "A cargo de"],
     [
-        ["A", "Primeros pasos: entrar, la portada, el menú, la guía interactiva y capturar.", "Jenifer"],
+        ["A", "Primeros pasos: entrar, la portada, el menú, la guía interactiva y capturar.", "Jennifer"],
         ["B", "Consultar la memoria: buscar, grafo, línea de tiempo, contradicciones, razonamiento, siete "
               "preguntas y el asistente.", "Diego"],
         ["C", "Casos de punta a punta: qué me falta, recuérdame algo, por qué decidí, qué pensaba antes, "
@@ -629,7 +970,7 @@ p(
 
 # ---------------- PARTE A ----------------
 h2("Parte A. Primeros pasos")
-p("Revisa: Jenifer.", italic=True)
+p("A cargo de Jennifer.", italic=True)
 
 h3("A.1 Qué necesitas")
 bullets([
@@ -662,6 +1003,7 @@ table(
     caption="Mensajes al entrar",
 )
 
+corto_omite()
 h3("A.3 La portada (Inicio)")
 p("Inicio resume tu memoria y lo que ha hecho el agente. De arriba a abajo:")
 pasos([
@@ -676,7 +1018,8 @@ pasos([
     "**El agente** y **Pensamiento reciente:** las últimas decisiones y aprendizajes, con un enlace a su razonamiento.",
 ])
 img("02-inicio", "Inicio: la banda con los botones y las cifras.", max_h=10)
-img("03-inicio-cifras", "Inicio: qué hay en la memoria y la actividad de 30 días.", max_h=10)
+if COMPLETO:
+    img("03-inicio-cifras", "Inicio: qué hay en la memoria y la actividad de 30 días.", max_h=10)
 nota("Si la memoria está vacía, Inicio dice «Tu memoria está vacía» y ofrece «Capturar la primera nota». "
      "En el arranque local pasa cada vez que se reinician los servicios: hay que volver a cargar la demo (parte D).")
 
@@ -726,6 +1069,7 @@ img("14-guia", "La guía interactiva en el paso 1.", max_h=10)
 nota("La guía no envía nada por ti: la pregunta del asistente y la nota de Capturar quedan escritas y las "
      "envías tú, para que el público vea el clic. Recuerda el paso aunque recargues la página.")
 
+corto_omite(False)
 h3("A.6 Capturar una nota, foto, PDF o audio")
 pasos([
     "Pulsa **Capturar** (arriba a la derecha) o ve a **Memoria → Capturar**.",
@@ -753,7 +1097,7 @@ nota("MindOS nunca borra lo capturado. Si algo ya no sirve, se archiva: deja de 
 
 # ---------------- PARTE B ----------------
 h2("Parte B. Consultar la memoria")
-p("Revisa: Diego.", italic=True)
+p("A cargo de Diego.", italic=True)
 
 h3("B.1 Buscar")
 pasos([
@@ -773,6 +1117,7 @@ bullets([
     ("Procedencia: ", "de dónde vino cada versión. En la demo, «baches noche charcos» vino del grupo de WhatsApp del TT."),
     ("Ver cómo llegué a esto: ", "abre el razonamiento del objeto."),
 ])
+corto_omite()
 img("05-buscar-detalle", "Buscar con el panel de detalle abierto.", max_h=10)
 nota("En el arranque local la búsqueda es por palabras compartidas, no por sinónimos: usa palabras que "
      "aparezcan en la nota. Con Ollama encendido y `EMBEDDING_PROVIDER=ollama` pasa a buscar por significado.")
@@ -849,6 +1194,7 @@ pasos([
 ])
 img("15-siete-preguntas", "Siete preguntas, con la tarjeta «En una fecha».", max_h=10)
 
+corto_omite(False)
 h3("B.7 El asistente")
 pasos([
     "Pulsa **Preguntar** o ve a **Asistente**.",
@@ -867,6 +1213,7 @@ bullets([
     "«¿Me conviene más la maestría en el CIC o trabajar? Usa lo que tengo anotado.»",
     "«Anota esto: …» para que guarde algo en la memoria.",
 ])
+corto_omite()
 h4("Investigar en la web")
 pasos([
     "Pídele algo que no esté en tu memoria, con el detalle que necesites. Ejemplo: «Busca tres artículos de 2023 "
@@ -881,14 +1228,17 @@ img("v-asistente-web", "La respuesta con los artículos y el margen «De la web�
 ojo("Cada respuesta del asistente usa la API de Claude y cuesta unos centavos de dólar; la portada lleva la "
     "cuenta en «Turnos del asistente». Sin la clave de la API, el asistente contesta en «modo demostración».")
 
+corto_omite(False)
+
 # ---------------- PARTE C ----------------
 h2("Parte C. Casos de punta a punta")
-p("Revisa: Aldo.", italic=True)
+p("A cargo de Aldo.", italic=True)
 p(
     "Esta parte junta las pantallas de las partes A y B en tareas completas, como las haría un estudiante "
     "a fin de semestre. Cada caso dice qué quieres lograr, los pasos y cómo sabes que salió bien."
 )
 
+corto_omite()
 h3("C.1 «¿Qué me falta para el TT1?»")
 p("Objetivo: saber qué falta entregar y si hay fechas que no cuadran.", italic=True)
 pasos([
@@ -956,6 +1306,7 @@ pasos([
     "Otra forma: **Siete preguntas → 1 En una fecha** con el tema `trabajo terminal` y una fecha de octubre.",
 ])
 
+corto_omite(False)
 h3("C.5 Capturar y preguntar desde el celular (Telegram)")
 p(
     "Si el canal de Telegram está configurado (parte D.6), el bot de MindOS habla con la misma memoria que "
@@ -971,6 +1322,7 @@ pasos([
 nota("Por ahora el bot solo lee texto: a las fotos y notas de voz responde con un aviso. Solo contesta a las "
      "cuentas autorizadas; a cualquier otra solo le dice su número de usuario.")
 
+corto_omite()
 h3("C.6 Aprobar o rechazar una acción del agente")
 pasos([
     "Cuando el agente quiere hacer algo delicado, se detiene y deja la acción en **Agentes → Aprobaciones**.",
@@ -980,10 +1332,13 @@ pasos([
 ])
 img("13-aprobaciones", "Aprobaciones sin acciones pendientes.", max_h=8)
 
+corto_omite(False)
+
 # ---------------- PARTE D ----------------
 h2("Parte D. Instalación, operación y solución de problemas")
-p("Revisa: Israel.", italic=True)
+p("A cargo de Israel.", italic=True)
 
+corto_omite()
 h3("D.1 Requisitos")
 table(
     ["Qué", "Versión", "Para qué"],
@@ -1032,6 +1387,7 @@ table(
     caption="Variables útiles en el arranque local",
 )
 
+corto_omite(False)
 h3("D.4 Levantar MindOS")
 p("Abre tres terminales en la carpeta `MindOS`, con el entorno activado (`.venv\\Scripts\\Activate.ps1`):")
 table(
@@ -1056,9 +1412,12 @@ table(
     widths=[2.5, 13.5],
     caption="Puertos del arranque local",
 )
-nota("Todo vive en memoria. Si cierras la terminal 1 se pierde la memoria de demostración y hay que volver a "
-     "correr la terminal 3. No cargues también `dev_stack.py seed`: son notas que no van con el personaje.")
+nota("Si creaste la base local (`python scripts/local_db.py setup`), la memoria se guarda y sigue ahí al "
+     "reiniciar; carga la demostración una sola vez. Si no, todo vive en memoria: al cerrar la terminal 1 se "
+     "pierde y hay que volver a correr la terminal 3. No cargues también `dev_stack.py seed`: son notas que no "
+     "van con el personaje.")
 
+corto_omite()
 h3("D.5 Apagar")
 pasos([
     "En la terminal 2 pulsa Ctrl+C para detener la consola.",
@@ -1141,13 +1500,16 @@ bullets([
     ("Telegram solo texto: ", "las fotos y las notas de voz reciben un aviso en lugar de guardarse."),
     ("Sin servidor público: ", "la versión de Vercel es una vista previa y no deja entrar."),
 ])
+corto_omite(False)
 page_break()
 
 # ======================================================================
 # 7. PRODUCTO FUNCIONANDO
 # ======================================================================
 h1("7. El producto funcionando")
+corto_omite()
 artefacto("jenifer-ux/capturas-y-diapositivas.md", "7.1 Plan de capturas y diapositivas")
+corto_omite(False)
 h2("7.2 Las capturas")
 p(
     "Estas son las capturas que van en las diapositivas del video, en el orden de la demo: entrar, ver la "
@@ -1167,10 +1529,13 @@ shots = [
     ("11-capturar", "Capturar", "Una nota capturada en vivo; unos segundos después ya sale en la búsqueda."),
     ("12-rutinas", "Rutinas", "Una rutina propuesta por el asistente, esperando a que el usuario la active."),
 ]
+if not COMPLETO:
+    # Las demás ya salen en el manual (sección 6).
+    shots = [s for s in shots if s[0] in ("02-inicio", "08-contradicciones", "12-rutinas")]
 for i, (name, title, text) in enumerate(shots, 1):
     h3(f"Captura {i}. {title}")
     p(text)
-    img(name, f"{title}.", max_h=10)
+    img(name, f"{title}.", max_h=10 if COMPLETO else 7.5)
 page_break()
 
 # ======================================================================
@@ -1191,9 +1556,9 @@ bullets([
                                        "consola; y para armar este documento, incluido el manual de usuario."),
 ])
 p(
-    "Lo generado con IA lo revisamos contra el sistema funcionando. Las preguntas marcadas como «Reflexión» "
-    "no las contestó la IA: son para que cada responsable escriba con sus palabras qué decidió y qué "
-    "cambiaría (anexo A). [Completar: qué cambió cada quien y quién revisó cada sección.]"
+    "Cada integrante revisa su parte contra el sistema funcionando y la reescribe con sus palabras; la "
+    "carátula de versiones dice cuándo lo hizo cada quien. Lo que cada uno escribe sobre por qué decidió algo "
+    "y qué cambiaría no lo hizo la IA. [Completar: qué cambió cada quien al revisar su parte.]"
 )
 
 # ======================================================================
@@ -1215,6 +1580,7 @@ for ref in [
     "Anthropic. Claude (modelo de lenguaje) y Claude Code. https://www.anthropic.com",
 ]:
     doc.add_paragraph(ref, style="List Bullet")
+corto_omite()
 page_break()
 
 # ======================================================================
@@ -1222,22 +1588,22 @@ page_break()
 # ======================================================================
 h1("Anexo A. Pendientes por responsable")
 p(
-    "Todo lo que quedó marcado en amarillo, ordenado por persona. Las «Reflexiones» son preguntas para que "
-    "cada responsable conteste con sus palabras antes de entregar: qué decidió, por qué y qué cambiaría. Los "
+    "Todo lo que quedó marcado en amarillo, ordenado por persona. Las partes «Con tus palabras» son preguntas que "
+    "cada quien contesta antes de entregar: qué decidió, por qué y qué cambiaría. Los "
     "«Datos por completar» son cosas que solo el equipo sabe (nombres, fechas, acuerdos). El número coincide "
     "con la marca en el texto."
 )
-for resp in ("Aldo", "Diego", "Israel", "Jenifer"):
+for resp in ("Aldo", "Diego", "Israel", "Jennifer"):
     items = [(a, t, x) for r, a, t, x in pend.items if r == resp]
     if not items:
         continue
-    h2(f"A.{('Aldo', 'Diego', 'Israel', 'Jenifer').index(resp) + 1} {resp}")
-    p(f"{sum(1 for _, t, _ in items if t == 'reflexion')} reflexiones y "
+    h2(f"A.{('Aldo', 'Diego', 'Israel', 'Jennifer').index(resp) + 1} {resp}")
+    p(f"{sum(1 for _, t, _ in items if t == 'reflexion')} preguntas para contestar con sus palabras y "
       f"{sum(1 for _, t, _ in items if t == 'dato')} datos por completar.")
     rows = []
     for n, (art, tipo, texto) in enumerate(items, 1):
-        rows.append([str(n), art, "Reflexión" if tipo == "reflexion" else "Dato", texto or "(sin detalle)"])
-    table(["N.º", "Artefacto", "Tipo", "Qué falta"], rows, widths=[1.1, 4.2, 2.0, 8.7])
+        rows.append([str(n), art, "Con tus palabras" if tipo == "reflexion" else "Dato", texto or "(sin detalle)"])
+    table(["N.º", "Artefacto", "Tipo", "Qué falta"], rows, widths=[1.1, 4.2, 2.4, 8.3])
 
 # ======================================================================
 # ANEXO B. ARCHIVOS DE DRAW.IO
@@ -1283,6 +1649,45 @@ table(
     widths=[5.6, 7.4, 3],
     caption="Archivos de draw.io",
 )
+corto_omite(False)
 
 doc.save(OUT)
+
+
+def actualizar_indice(ruta):
+    """Llena el índice y los números de página abriendo el documento en Word (solo Windows).
+
+    python-docx solo deja el campo del índice; quien lo calcula es Word. Sin Word instalado, el
+    índice se llena a mano con clic derecho > Actualizar campo.
+    """
+    try:
+        import win32com.client
+    except ImportError:
+        return False
+    word = win32com.client.DispatchEx("Word.Application")
+    word.Visible = False
+    word.DisplayAlerts = 0
+    try:
+        d = word.Documents.Open(str(ruta))
+        # Estilos «TOC 1» y «TOC 2» de Word (-20 y -21): entradas juntas para que el índice quepa en una hoja.
+        for estilo in (-20, -21):
+            fmt = d.Styles(estilo).ParagraphFormat
+            fmt.SpaceBefore = 0
+            fmt.SpaceAfter = 0
+            fmt.LineSpacingRule = 0  # sencillo
+        for toc in d.TablesOfContents:
+            toc.Update()
+        d.Fields.Update()
+        d.Save()
+        d.Close()
+        return True
+    except Exception as e:  # noqa: BLE001 - el documento ya está guardado; el índice es un extra
+        print("No se pudo actualizar el índice con Word:", e)
+        return False
+    finally:
+        word.Quit()
+
+
+if actualizar_indice(OUT):
+    print("índice actualizado con Word")
 print("ok", OUT, "· figuras:", fig_n, "· tablas con título:", tab_n, "· pendientes:", len(pend.items))
