@@ -95,18 +95,47 @@ class CognitiveQueryService:
         return SimilarIdeasResponse(node_id=node_id, items=items)
 
     async def decisions(self, topic: str, limit: int = 5) -> DecisionsResponse:
-        """¿Qué decisiones tomé y por qué? Nodos `decision` + su evidencia + rationale."""
-        query_vector = await self.embedding.embed_query(topic)
-        candidates = await self.vector_store.search(query_vector, limit=limit * _OVERFETCH_FACTOR)
+        """
+        ¿Qué decisiones tomé y por qué? Nodos `decision` + su evidencia + rationale.
 
-        result = []
-        for res in candidates:
-            if len(result) >= limit:
-                break
+        Cuenta tanto la decisión cuyo texto se parece al tema como la que DECIDE sobre algo que se
+        parece al tema: «Usar YOLOv8s» no menciona el TT, pero decide sobre el proyecto del TT.
+        """
+        query_vector = await self.embedding.embed_query(topic)
+        # Solo entre decisiones: si se filtrara después, las notas, personas y proyectos que
+        # mencionan el tema ocuparían todos los candidatos y no quedaría ninguna decisión.
+        direct = await self.vector_store.search(
+            query_vector, limit=limit * _OVERFETCH_FACTOR, filters={"type": "decision"}
+        )
+        candidate_ids: list[UUID] = []
+        for res in direct:
+            if res.score <= 0.0:
+                continue  # sin ningún parecido con el tema
             try:
-                node_id = UUID(res.id)
+                candidate_ids.append(UUID(res.id))
             except ValueError:
                 continue
+
+        # Decisiones sobre los nodos que más se parecen al tema (relación DECIDES entrante). Se
+        # revisa el doble de nodos que el límite: personas y notas cortas que nombran el tema
+        # suelen quedar por delante del proyecto sobre el que se decide.
+        related = await self.vector_store.search(query_vector, limit=limit * _OVERFETCH_FACTOR)
+        for res in [r for r in related if r.score > 0.0][: limit * 2]:
+            try:
+                subject_id = UUID(res.id)
+            except ValueError:
+                continue
+            incoming = await self.database.query_incoming_relations(subject_id, max_depth=1)
+            candidate_ids.extend(r["source_id"] for r in incoming if r["relation_type"] == "DECIDES")
+
+        result = []
+        seen: set[UUID] = set()
+        for node_id in candidate_ids:
+            if len(result) >= limit:
+                break
+            if node_id in seen:
+                continue  # el almacén puede devolver varias versiones del mismo nodo
+            seen.add(node_id)
             ver = await self.database.get_latest_node_version(node_id)
             if not ver or ver.get("object_type") != "decision":
                 continue
