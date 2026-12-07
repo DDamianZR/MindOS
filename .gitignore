@@ -41,3 +41,6 @@ AGENTS.md
 .opencode/
 .aider*
 .copilot*
+
+# Archivos temporales de Office (Word los crea mientras el documento está abierto)
+~$*
