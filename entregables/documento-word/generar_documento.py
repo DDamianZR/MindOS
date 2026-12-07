@@ -10,6 +10,7 @@ Junta tres cosas:
   draw.io con cada diagrama abierto (los archivos están en `drawio/`).
 - El manual de usuario, escrito aquí mismo (sección 6).
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -46,18 +47,31 @@ doc = Document()
 pend = Pendientes()
 
 # ---------- estilos base ----------
+NEGRO = RGBColor(0, 0, 0)
+
+
+def _fuente(estilo, nombre):
+    """Fija la fuente de un estilo y quita las fuentes del tema, que si no ganan sobre la elegida."""
+    estilo.font.name = nombre
+    rfonts = estilo.element.get_or_add_rPr().get_or_add_rFonts()
+    for atributo in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+        rfonts.attrib.pop(qn(atributo), None)
+    for atributo in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(atributo), nombre)
+    estilo.font.color.rgb = NEGRO
+
+
 st = doc.styles["Normal"]
-st.font.name = "Calibri"
-st.font.size = Pt(10.5)
-st.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
-st.paragraph_format.space_after = Pt(5)
-st.paragraph_format.line_spacing = 1.12
-for name, size in (("Heading 1", 16), ("Heading 2", 13), ("Heading 3", 11.5), ("Heading 4", 10.5), ("Heading 5", 10.5)):
+_fuente(st, "Arial")
+st.font.size = Pt(12)
+st.paragraph_format.space_after = Pt(6)
+st.paragraph_format.line_spacing = 1.0
+for name, size in (("Heading 1", 16), ("Heading 2", 14), ("Heading 3", 13), ("Heading 4", 12), ("Heading 5", 12)):
     h = doc.styles[name]
-    h.font.name = "Calibri"
+    _fuente(h, "Arial")
     h.font.size = Pt(size)
-    h.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
-    h.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
+    h.font.bold = True
+    h.font.italic = False
 
 sec = doc.sections[0]
 sec.page_height, sec.page_width = PAGE_H, PAGE_W
@@ -169,7 +183,7 @@ def pasos(items):
         R.inline(par, it)
 
 
-def caja(titulo, texto, color="EEF3FA"):
+def caja(titulo, texto, color="F2F2F2"):
     t = doc.add_table(rows=1, cols=1)
     t.style = "Table Grid"
     cell = t.cell(0, 0)
@@ -185,7 +199,7 @@ def nota(texto):
 
 
 def ojo(texto):
-    caja("Cuidado.", texto, "FFF4E0")
+    caja("Cuidado.", texto, "F2F2F2")
 
 
 def table(header, rows, widths=None, caption=None):
@@ -195,7 +209,7 @@ def table(header, rows, widths=None, caption=None):
         c = doc.add_paragraph()
         r = c.add_run(f"Tabla {tab_n}. {caption}")
         r.bold = True
-        r.font.size = Pt(9.5)
+        r.font.size = Pt(10)
         c.paragraph_format.keep_with_next = True
     t = doc.add_table(rows=1, cols=len(header))
     t.style = "Table Grid"
@@ -205,13 +219,13 @@ def table(header, rows, widths=None, caption=None):
         cell.text = ""
         run = cell.paragraphs[0].add_run(txt)
         run.bold = True
-        run.font.size = Pt(9.5)
-        shade(cell, "DCE6F1")
+        run.font.size = Pt(10)
+        shade(cell, "D9D9D9")
     for row in rows:
         cells = t.add_row().cells
         for i, txt in enumerate(row):
             cells[i].text = ""
-            R.inline(cells[i].paragraphs[0], str(txt), size=9.5)
+            R.inline(cells[i].paragraphs[0], str(txt), size=10)
     if widths:
         for row in t.rows:
             for i, w in enumerate(widths):
@@ -353,11 +367,10 @@ def artefacto(ruta, titulo, nivel=2, intro=None, partes=None, preambulo=True, ma
     _con_diagramas = diagramas
     doc.add_heading(_num(titulo), level=nivel)
     meta = doc.add_paragraph()
-    texto = f"A cargo de {resp}" if not COMPLETO else f"A cargo de {resp}  ·  Archivo: entregables/borradores/{ruta}"
+    texto = f"Responsable: {resp}" if not COMPLETO else f"Responsable: {resp}  ·  Archivo: entregables/borradores/{ruta}"
     r = meta.add_run(texto)
-    r.font.size = Pt(9)
+    r.font.size = Pt(10)
     r.italic = True
-    r.font.color.rgb = RGBColor(0x5F, 0x63, 0x6E)
     if intro:
         p(intro)
     md = contenido(path)
@@ -390,8 +403,7 @@ field(fp, "PAGE")
 # ======================================================================
 # PORTADA
 # ======================================================================
-# Portada formal: logos, institución, datos de la unidad de aprendizaje, título e integrantes.
-GUINDA = RGBColor(0x6C, 0x1D, 0x45)
+# Portada como la de cualquier trabajo de la ESCOM: logos, escuela, materia, proyecto, equipo y profesora.
 LOGOS = HERE / "logos"
 
 
@@ -403,20 +415,6 @@ def _sin_bordes(tabla):
         b.set(qn("w:val"), "nil")
         bordes.append(b)
     tbl_pr.append(bordes)
-
-
-def _linea(color="6C1D45", grosor=12):
-    par = doc.add_paragraph()
-    p_pr = par._p.get_or_add_pPr()
-    bdr = OxmlElement("w:pBdr")
-    b = OxmlElement("w:bottom")
-    b.set(qn("w:val"), "single")
-    b.set(qn("w:sz"), str(grosor))
-    b.set(qn("w:color"), color)
-    bdr.append(b)
-    p_pr.append(bdr)
-    par.paragraph_format.space_after = Pt(6)
-    return par
 
 
 def _centrado(texto, size, bold=False, color=None, italic=False, antes=0, despues=4):
@@ -436,76 +434,38 @@ def _centrado(texto, size, bold=False, color=None, italic=False, antes=0, despue
 enc = doc.add_table(rows=1, cols=3)
 _sin_bordes(enc)
 enc.alignment = WD_TABLE_ALIGNMENT.CENTER
-for cell, w in zip(enc.rows[0].cells, (3.0, 10.4, 3.0)):
+enc.autofit = False
+for cell, w in zip(enc.rows[0].cells, (3.2, 10.0, 3.2)):
     cell.width = Cm(w)
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-enc.rows[0].cells[0].paragraphs[0].add_run().add_picture(str(LOGOS / "IPN.png"), height=Cm(3.0))
-enc.rows[0].cells[2].paragraphs[0].add_run().add_picture(str(LOGOS / "ESCOM.png"), width=Cm(3.0))
+enc.rows[0].cells[0].paragraphs[0].add_run().add_picture(str(LOGOS / "IPN.png"), height=Cm(3.2))
+enc.rows[0].cells[2].paragraphs[0].add_run().add_picture(str(LOGOS / "ESCOM.png"), width=Cm(3.2))
 for i in (0, 2):
     enc.rows[0].cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 centro = enc.rows[0].cells[1].paragraphs[0]
 centro.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = centro.add_run("INSTITUTO POLITÉCNICO NACIONAL\n")
-r.bold = True
-r.font.size = Pt(15)
-r.font.color.rgb = GUINDA
-r = centro.add_run("ESCUELA SUPERIOR DE CÓMPUTO")
-r.bold = True
-r.font.size = Pt(13)
-r.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
-_linea()
+for texto, tam in (("INSTITUTO POLITÉCNICO NACIONAL", 14), ("\nESCUELA SUPERIOR DE CÓMPUTO", 13)):
+    r = centro.add_run(texto)
+    r.bold = True
+    r.font.size = Pt(tam)
+    r.font.name = "Arial"
 
-_centrado("Unidad de aprendizaje", 10, color=RGBColor(0x5F, 0x63, 0x6E), antes=14, despues=0)
-_centrado("B405 · Análisis y Diseño de Sistemas", 13, bold=True)
-_centrado("Proyecto de Desarrollo de Software", 11.5, despues=0)
+_centrado("ANÁLISIS Y DISEÑO DE SISTEMAS", 14, bold=True, antes=60, despues=40)
+_centrado("PROYECTO FINAL", 13, bold=True, despues=6)
+_centrado("MindOS", 20, bold=True, despues=6)
+_centrado("Documento de artefactos, entregables y manual de usuario", 12, despues=60)
 
-_centrado("MindOS", 38, bold=True, color=GUINDA, antes=36, despues=0)
-_centrado("Una memoria personal que guarda lo que piensas, de dónde salió y por qué lo decidiste",
-          12, italic=True, despues=10)
-_centrado("Documento de artefactos, entregables y manual de usuario", 13, bold=True, despues=30)
+_centrado("INTEGRANTES:", 12, bold=True, despues=6)
+for nombre in ("Arguello Ruelas Israel", "Canales Zendreros Diego Damian", "Rueda Manzano Jennifer",
+               "Zamora Gonzalez Aldo Hermilo"):
+    _centrado(nombre, 12, despues=2)
 
-_centrado("Integrantes del equipo", 11, bold=True, color=GUINDA, despues=4)
-equipo = doc.add_table(rows=1, cols=2)
-equipo.style = "Table Grid"
-equipo.alignment = WD_TABLE_ALIGNMENT.CENTER
-for i, txt in enumerate(("Nombre", "Rol en el proyecto")):
-    c = equipo.rows[0].cells[i]
-    c.text = ""
-    rr = c.paragraphs[0].add_run(txt)
-    rr.bold = True
-    rr.font.size = Pt(10)
-    shade(c, "F1E4EA")
-for nombre, rol in (
-    ("Arguello Ruelas Israel", "Servidores e infraestructura"),
-    ("Canales Zendreros Diego Damian", "Programación"),
-    ("Rueda Manzano Jennifer", "Experiencia de usuario e interfaz (UX/UI)"),
-    ("Zamora Gonzalez Aldo Hermilo", "Requerimientos"),
-):
-    cells = equipo.add_row().cells
-    for c, txt in zip(cells, (nombre, rol)):
-        c.text = ""
-        c.paragraphs[0].add_run(txt).font.size = Pt(10)
-for row in equipo.rows:
-    for c, w in zip(row.cells, (7.2, 7.2)):
-        c.width = Cm(w)
+_centrado("PROFESORA:", 12, bold=True, antes=36, despues=6)
+_centrado("Reyna Elia Melara Abarca", 12, despues=2)
+_centrado("GRUPO:", 12, bold=True, antes=24, despues=6)
+_centrado("4BV1", 12, despues=2)
 
-datos = doc.add_table(rows=3, cols=2)
-_sin_bordes(datos)
-datos.alignment = WD_TABLE_ALIGNMENT.CENTER
-for fila, (k, v) in zip(datos.rows, (("Grupo:", "4BV1"), ("Profesora:", "Reyna Elia Melara Abarca"),
-                                       ("Fecha de entrega:", "Diciembre de 2026"))):
-    a, b = fila.cells
-    a.width, b.width = Cm(4.5), Cm(9.9)
-    a.text = b.text = ""
-    ra = a.paragraphs[0].add_run(k)
-    ra.bold = True
-    ra.font.size = Pt(10.5)
-    a.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    b.paragraphs[0].add_run(v).font.size = Pt(10.5)
-datos.rows[0].cells[0].paragraphs[0].paragraph_format.space_before = Pt(24)
-datos.rows[0].cells[1].paragraphs[0].paragraph_format.space_before = Pt(24)
-
-_centrado("Ciudad de México", 10, color=RGBColor(0x5F, 0x63, 0x6E), antes=20)
+_centrado("Ciudad de México, diciembre de 2026", 12, antes=70)
 page_break()
 
 # ======================================================================
@@ -514,8 +474,7 @@ page_break()
 h1("Carátula de versiones")
 p(
     "Cada integrante tiene a su cargo una parte del documento. La tabla de abajo dice qué le toca a cada "
-    "quien; la de versiones, qué cambió en cada entrega y quién lo hizo. Cuando alguien termina de revisar "
-    "y reescribir su parte, anota aquí la fecha."
+    "quien; la de versiones, qué se agregó en cada etapa del proyecto."
 )
 table(
     ["Integrante", "Rol", "Partes del documento a su cargo"],
@@ -533,19 +492,19 @@ table(
     caption="Quién está a cargo de cada parte",
 )
 table(
-    ["Versión", "Fecha", "Autor", "Cambio"],
+    ["Versión", "Fecha", "Hora", "Autor", "Cambio"],
     [
-        ["0.1", "03/12/2026", "Diego", "Estructura del documento, capturas del sistema corriendo y primer borrador de "
-                                        "cada artefacto (ver sección 8, Uso de IA)."],
-        ["0.2", "07/12/2026", "Diego", "Versión corta para entregar, portada, tabla de avance de los requerimientos y "
-                                        "logos institucionales."],
-        ["0.3", "[fecha]", "Aldo", "Revisa y reescribe con sus palabras la parte de requerimientos."],
-        ["0.3", "[fecha]", "Israel", "Revisa y reescribe con sus palabras la parte de infraestructura."],
-        ["0.3", "[fecha]", "Jennifer", "Revisa y reescribe con sus palabras la parte de UX/UI y el manual."],
-        ["0.3", "[fecha]", "Diego", "Revisa y reescribe con sus palabras la parte de programación."],
-        ["1.0", "[fecha]", "Equipo", "Versión que se entrega."],
+        # Fecha y hora las llena el equipo en el Word.
+        ["0.1", "", "", "Equipo", "Idea del proyecto, alcance y reparto de las partes."],
+        ["0.2", "", "", "Equipo", "Requerimientos: visión, stakeholders, actores, SRS y reglas de negocio."],
+        ["0.3", "", "", "Equipo", "Modelo de análisis: casos de uso, CRC, dominio, comportamiento y navegación."],
+        ["0.4", "", "", "Equipo", "Modelo de diseño: arquitectura, robustez, componentes, despliegue e interfaz."],
+        ["0.5", "", "", "Equipo", "Implementación, pruebas y capturas del sistema funcionando."],
+        ["0.6", "", "", "Equipo", "Manual de usuario y diagramas en draw.io."],
+        ["0.7", "", "", "Equipo", "Integración del documento: portada, índice, tarjetas CRC y formato."],
+        ["1.0", "", "", "Equipo", "Versión que se entrega."],
     ],
-    widths=[1.6, 2.3, 2.3, 9.8],
+    widths=[1.5, 2.3, 2.1, 1.9, 8.2],
     caption="Versiones del documento",
 )
 
@@ -581,7 +540,7 @@ p("Repositorio: https://github.com/DDamianZR/MindOS")
 
 h2("1.1 Cómo está organizado este documento")
 table(
-    ["Sección", "Qué trae", "A cargo de"],
+    ["Sección", "Qué trae", "Responsable"],
     [
         ["2. Requerimientos", "Visión, stakeholders, actores, SRS, reglas de negocio, mapa de características, backlog y estado de cada requerimiento.", "Aldo"],
         ["3. Modelo de análisis", "Ambiente y contexto, casos de uso, CRC, dominio, diccionario de datos, especificación de "
@@ -775,19 +734,105 @@ diagrama("d-casos-de-uso", "Diagrama de casos de uso de captura de conocimiento.
          "las «extend» solo ocurren con una condición (extraer texto si trae adjunto, detectar contradicciones "
          "si es un hecho o hipótesis). WhatsApp y Ollama son actores de sistema.")
 
-artefacto("diego-software/modelo-crc.md", "3.4 Modelo CRC",
-          partes=["1. IngestionPipelineService", "6. ClaudePersonalAgent"])
+# Tarjetas CRC en el formato clásico: nombre de la clase arriba, responsabilidades a la izquierda y
+# colaboradores a la derecha. El borrador largo, con el código de cada una, sigue en borradores/.
+TARJETAS_CRC = [
+    ("ObjetoCognitivo",
+     ["Saber qué es: nota, tarea, decisión, hecho…", "Saber cuál es su versión actual",
+      "Archivarse sin borrarse", "Restaurarse si se archivó por error"],
+     ["VersionDelObjeto", "Relacion", "Fuente"]),
+    ("VersionDelObjeto",
+     ["Guardar el texto de cada cambio", "Recordar cuál era la versión anterior",
+      "Decir desde cuándo y hasta cuándo valió", "Guardar qué tan segura es la información"],
+     ["ObjetoCognitivo", "Fuente", "Evidencia"]),
+    ("Relacion",
+     ["Unir dos objetos", "Decir qué tipo de unión es (apoya, contradice, viene de…)",
+      "Guardar hasta cuándo fue válida"],
+     ["ObjetoCognitivo"]),
+    ("ServicioDeCaptura",
+     ["Recibir lo que llega por WhatsApp, Telegram, la consola o la CLI",
+      "Sacar el texto de fotos, PDF y audios", "Mandar la nota a la memoria",
+      "Proponer enlaces con notas parecidas", "Avisar al asistente si la nota era una pregunta"],
+     ["Memoria", "LectorDeArchivos", "AsistentePersonal"]),
+    ("Memoria",
+     ["Guardar cada nota con su versión y su fuente", "Revisar si la nota ya estaba guardada",
+      "Buscar notas por significado", "Avisar cuando se crea o cambia una nota"],
+     ["ObjetoCognitivo", "VersionDelObjeto", "DetectorDeContradicciones"]),
+    ("DetectorDeContradicciones",
+     ["Comparar un hecho nuevo con los que se parecen", "Preguntarle al modelo si los dos pueden ser ciertos",
+      "Marcar la contradicción con su explicación"],
+     ["Memoria", "Relacion"]),
+    ("ArmadorDeContexto",
+     ["Juntar las notas que sirven para una pregunta", "Ordenarlas por parecido, importancia y fecha",
+      "Darle a cada nota una cita (n1, n2…)"],
+     ["Memoria", "Relacion", "AsistentePersonal"]),
+    ("AsistentePersonal",
+     ["Contestar lo que pregunta el usuario", "Citar las notas de donde saca la respuesta",
+      "Usar herramientas: buscar, guardar, proponer rutinas", "Deshacer el turno si algo falla"],
+     ["ArmadorDeContexto", "Conversacion", "Aprobacion"]),
+    ("Aprobacion",
+     ["Pausar una acción delicada hasta que el dueño la revise", "Ejecutarla si el dueño la aprueba",
+      "Guardar quién la resolvió y cuándo"],
+     ["AsistentePersonal", "EpisodioDeRazonamiento"]),
+]
+
+
+def tarjeta_crc(nombre, responsabilidades, colaboradores):
+    t = doc.add_table(rows=3, cols=2)
+    t.style = "Table Grid"
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    arriba = t.cell(0, 0).merge(t.cell(0, 1))
+    arriba.text = ""
+    rr = arriba.paragraphs[0].add_run(nombre)
+    rr.bold = True
+    rr.font.size = Pt(12)
+    arriba.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for celda, texto in zip(t.rows[1].cells, ("Responsabilidades", "Colaboradores")):
+        celda.text = ""
+        rr = celda.paragraphs[0].add_run(texto)
+        rr.bold = True
+        rr.font.size = Pt(10)
+    for celda, lista in zip(t.rows[2].cells, (responsabilidades, colaboradores)):
+        celda.text = ""
+        for k, item in enumerate(lista):
+            par = celda.paragraphs[0] if k == 0 else celda.add_paragraph()
+            par.paragraph_format.space_after = Pt(1)
+            par.add_run(("• " if lista is responsabilidades else "") + item).font.size = Pt(10)
+    for fila in t.rows:
+        for celda, w in zip(fila.cells, (10.5, 5.5)):
+            celda.width = Cm(w)
+    for fila in t.rows:
+        tr_pr = fila._tr.get_or_add_trPr()
+        no_partir = OxmlElement("w:cantSplit")
+        tr_pr.append(no_partir)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+
+
+h2("3.4 Modelo CRC")
+meta_crc = doc.add_paragraph()
+r_crc = meta_crc.add_run("Responsable: Diego")
+r_crc.italic = True
+r_crc.font.size = Pt(10)
+p(
+    "Usamos tarjetas CRC (Clase, Responsabilidades, Colaboradores) como las propone Scott Ambler: cada tarjeta "
+    "es una clase, a la izquierda va lo que le toca hacer y a la derecha las clases que le ayudan. Primero las "
+    "hicimos en papel para repartir el trabajo y luego las pasamos aquí. Las tres primeras son las cosas que "
+    "se guardan; las demás son las que hacen el trabajo."
+)
+for _nombre_crc, _resp_crc, _colab_crc in TARJETAS_CRC:
+    if not _SKIP:
+        tarjeta_crc(_nombre_crc, _resp_crc, _colab_crc)
 
 h2("3.5 Modelo de dominio")
 p(
     "El modelo de dominio tiene dos partes. El Knowledge Graph guarda lo que se sabe: objetos, versiones, "
     "relaciones y fuentes. El Thinking Graph guarda cómo se llegó a algo: episodios de razonamiento y sus "
-    "pasos. La clase que más nos costó definir fue ObjectVersion, porque de ella depende que nada se borre."
+    "pasos. La clase que más nos costó definir fue VersionDelObjeto, porque de ella depende que nada se borre."
 )
 diagrama("d-clases", "Diagrama de clases del modelo de dominio.",
-         "Cómo se lee: CognitiveObject es la identidad estable; cada cambio crea una ObjectVersion que apunta a "
-         "la anterior. Source guarda de dónde vino cada versión y Relation une objetos con un tipo (responde, "
-         "respalda, decide…). Abajo, ReasoningEpisode y sus pasos forman el Thinking Graph.")
+         "Cómo se lee: ObjetoCognitivo es la nota que no cambia de identidad; cada cambio crea una "
+         "VersionDelObjeto. Fuente guarda de dónde vino cada versión y Relacion une dos objetos con un tipo "
+         "(apoya, contradice…). A la derecha, EpisodioDeRazonamiento y sus pasos guardan cómo pensó el agente.")
 
 artefacto("aldo-requerimientos/diccionario-de-datos.md", "3.6 Diccionario de datos",
           partes=["3. Memory"], preambulo=False)
@@ -821,9 +866,9 @@ p(
     "reemplazado por una versión nueva o a archivado, pero ningún estado lo elimina."
 )
 diagrama("d-estados", "Máquina de estados del ciclo de vida de un objeto cognitivo.",
-         "Cómo se lee: el estado compuesto «Vigente» agrupa los subestados de la versión (draft, hypothesis, "
-         "active, fact…). Una versión nueva regresa al mismo estado con otra versión. «Archivado» oculta el "
-         "objeto de la búsqueda, pero existe la transición de regreso (restore). No hay estado final de borrado.")
+         "Cómo se lee: el estado «Vigente» agrupa los estados de cada versión (activo, borrador, hipótesis, "
+         "hecho…). Cuando llega una versión nueva la nota sigue vigente. «Archivado» la esconde de las "
+         "búsquedas, pero se puede restaurar. No hay un estado de borrado.")
 
 h2("3.9 Algoritmos")
 p(
@@ -950,7 +995,7 @@ p(
     "integrante según su rol:"
 )
 table(
-    ["Parte", "Tema", "A cargo de"],
+    ["Parte", "Tema", "Responsable"],
     [
         ["A", "Primeros pasos: entrar, la portada, el menú, la guía interactiva y capturar.", "Jennifer"],
         ["B", "Consultar la memoria: buscar, grafo, línea de tiempo, contradicciones, razonamiento, siete "
@@ -970,7 +1015,7 @@ p(
 
 # ---------------- PARTE A ----------------
 h2("Parte A. Primeros pasos")
-p("A cargo de Jennifer.", italic=True)
+p("Responsable: Jennifer.", italic=True)
 
 h3("A.1 Qué necesitas")
 bullets([
@@ -1097,7 +1142,7 @@ nota("MindOS nunca borra lo capturado. Si algo ya no sirve, se archiva: deja de 
 
 # ---------------- PARTE B ----------------
 h2("Parte B. Consultar la memoria")
-p("A cargo de Diego.", italic=True)
+p("Responsable: Diego.", italic=True)
 
 h3("B.1 Buscar")
 pasos([
@@ -1232,7 +1277,7 @@ corto_omite(False)
 
 # ---------------- PARTE C ----------------
 h2("Parte C. Casos de punta a punta")
-p("A cargo de Aldo.", italic=True)
+p("Responsable: Aldo.", italic=True)
 p(
     "Esta parte junta las pantallas de las partes A y B en tareas completas, como las haría un estudiante "
     "a fin de semestre. Cada caso dice qué quieres lograr, los pasos y cómo sabes que salió bien."
@@ -1336,7 +1381,7 @@ corto_omite(False)
 
 # ---------------- PARTE D ----------------
 h2("Parte D. Instalación, operación y solución de problemas")
-p("A cargo de Israel.", italic=True)
+p("Responsable: Israel.", italic=True)
 
 corto_omite()
 h3("D.1 Requisitos")
@@ -1449,7 +1494,7 @@ rc = code.add_run(
     '      "env": { "GATEWAY_URL": "http://localhost:8000", "MINDOS_API_KEY": "la llave del Gateway" }\n'
     "    }\n  }\n}"
 )
-rc.font.name = "Consolas"
+rc.font.name = "Arial"
 rc.font.size = Pt(8.5)
 table(
     ["Herramienta", "Qué hace"],
@@ -1651,6 +1696,21 @@ table(
 )
 corto_omite(False)
 
+# Solo Arial: estilos (incluidos los del tema, como índice y leyendas) y texto con fuente propia.
+for _parte in (doc.styles.element, doc.element.body):
+    for _rf in list(_parte.iter(qn("w:rFonts"))):
+        for _atr in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+            _rf.attrib.pop(qn(_atr), None)
+        for _atr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            _rf.set(qn(_atr), "Arial")
+_defaults = doc.styles.element.find(qn("w:docDefaults"))
+if _defaults is not None:
+    for _rf in _defaults.iter(qn("w:rFonts")):
+        for _atr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            _rf.set(qn(_atr), "Arial")
+# Todo el texto en negro: quita los colores que dejaron las tablas, los enlaces y las notas.
+for _color in list(doc.element.body.iter(qn("w:color"))):
+    _color.getparent().remove(_color)
 doc.save(OUT)
 
 
@@ -1675,9 +1735,13 @@ def actualizar_indice(ruta):
             fmt.SpaceBefore = 0
             fmt.SpaceAfter = 0
             fmt.LineSpacingRule = 0  # sencillo
+            d.Styles(estilo).Font.Name = "Arial"
+            d.Styles(estilo).Font.Size = 11
         for toc in d.TablesOfContents:
             toc.Update()
         d.Fields.Update()
+        for toc in d.TablesOfContents:
+            toc.Range.Font.Name = "Arial"  # incluso las marcas de párrafo, que Word deja en la fuente del tema
         d.Save()
         d.Close()
         return True

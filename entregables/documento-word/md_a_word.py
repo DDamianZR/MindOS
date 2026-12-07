@@ -105,7 +105,7 @@ class Render:
                 r.bold = True
             elif piece.startswith("`"):
                 r = par.add_run(piece[1:-1])
-                r.font.name = "Consolas"
+                r.font.name = "Arial"
                 r.font.size = Pt(size - 1.5)
                 r.font.color.rgb = RGBColor(0x33, 0x33, 0x55)
                 continue
@@ -144,7 +144,7 @@ class Render:
                 self.inline(par, self._prep(val.replace("<br>", " ").replace("<br/>", " "), resp, art),
                             size=self.size - 1.5, bold=(i == 0))
                 if i == 0:
-                    shade(cell, "DCE6F1")
+                    shade(cell, "D9D9D9")
         # Columnas proporcionales a lo que traen: las cortas (ID, prioridad) no se comen el ancho.
         ncols = len(t.columns)
         peso = []
@@ -185,7 +185,7 @@ class Render:
                 par = self.doc.add_paragraph()
                 par.paragraph_format.left_indent = Pt(14)
                 r = par.add_run("\n".join(code))
-                r.font.name = "Consolas"
+                r.font.name = "Arial"
                 r.font.size = Pt(8.5)
                 i += 1
                 continue
