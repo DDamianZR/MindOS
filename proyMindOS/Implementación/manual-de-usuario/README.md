@@ -4,5 +4,5 @@ El texto del manual se genera como la sección 6 del documento Word; esta carpet
 
 | Sección | Artefacto | Responsable | Diagramas |
 |---|---|---|---:|
-| 6 | [Manual de usuario en el documento Word](../documento-word/Entregables_MindOS_AyDS.docx) | Equipo | — |
+| 6 | [Manual de usuario en el documento Word](../../../docs/documento-word/Entregables_MindOS_AyDS.docx) | Equipo | — |
 | 6 | [Capturas del manual](capturas/) | Equipo | — |

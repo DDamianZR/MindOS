@@ -20,7 +20,7 @@
 
 ## Contenido
 
-Descripción de la interfaz de la consola para la especificación de requerimientos. Cada pantalla es un `page.tsx` real. Los textos entre comillas son los que muestra el código. El flujo de cómo se llega a cada una está en `entregables/3-analisis/3.10-flujo-de-navegacion/README.md` y en [Diagrama de navegación](/diagrams?d=navegacion).
+Descripción de la interfaz de la consola para la especificación de requerimientos. Cada pantalla es un `page.tsx` real. Los textos entre comillas son los que muestra el código. El flujo de cómo se llega a cada una está en `proyMindOS/ModAnalisis/3.10-flujo-de-navegacion/README.md` y en [Diagrama de navegación](/diagrams?d=navegacion).
 
 ### Casos de uso de trabajo
 

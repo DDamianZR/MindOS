@@ -1,9 +1,9 @@
 """Arma el documento Word de entregables de MindOS.
 
-    python entregables/documento-word/generar_documento.py
+    python docs/documento-word/generar_documento.py
 
 Junta tres cosas:
-- Los artefactos de las carpetas numeradas de `entregables/` (la sección «Contenido» de cada uno),
+- Los artefactos de las carpetas de `proyMindOS/` (la sección «Contenido» de cada uno),
   pasados a Word con `md_a_word.py`. Sus `[[PENDIENTE]]` quedan resaltados y reunidos en el anexo A.
 - Las imágenes distribuidas en las carpetas de cada artefacto: las de la consola salen del Dashboard
   en local con la demo cargada (`scripts/dev_stack.py` + `scripts/demo_escom.py`) y las de diagramas
@@ -25,7 +25,7 @@ from md_a_word import Pendientes, Render, contenido
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-ENTREGABLES = HERE.parent
+ENTREGABLES = HERE.parents[1] / "proyMindOS"
 OUT = HERE / "Entregables_MindOS_AyDS.docx"
 
 PAGE_W, PAGE_H = Cm(21.59), Cm(27.94)  # carta
@@ -39,7 +39,7 @@ def _indice_imagenes():
     duplicados = {}
     for path in ENTREGABLES.rglob("*.png"):
         rel = path.relative_to(ENTREGABLES)
-        if rel.parts[:2] == ("7-producto-funcionando", "video"):
+        if rel.parts[:2] == ("VideoEntrega", "video"):
             continue
         if path.stem in indice:
             duplicados.setdefault(path.stem, [indice[path.stem]]).append(path)
@@ -50,7 +50,7 @@ def _indice_imagenes():
             f"{nombre}.png: {', '.join(str(path.relative_to(ENTREGABLES)) for path in paths)}"
             for nombre, paths in sorted(duplicados.items())
         )
-        raise RuntimeError(f"Hay imágenes con nombres duplicados bajo entregables/: {detalle}")
+        raise RuntimeError(f"Hay imágenes con nombres duplicados bajo proyMindOS/: {detalle}")
     return indice
 
 
@@ -61,7 +61,7 @@ def _imagen(nombre):
     try:
         return IMAGENES[nombre]
     except KeyError as exc:
-        raise FileNotFoundError(f"No se encontró una imagen llamada {nombre}.png bajo entregables/") from exc
+        raise FileNotFoundError(f"No se encontró una imagen llamada {nombre}.png bajo proyMindOS/") from exc
 
 
 _RESPONSABLE = re.compile(r"^\|\s*Responsable\s*\|\s*(.*?)\s*\|\s*$", re.MULTILINE)
@@ -421,7 +421,7 @@ def artefacto(ruta, titulo, nombre_anterior, nivel=2, intro=None, partes=None, p
     doc.add_heading(_num(titulo), level=nivel)
     if mostrar_responsable:
         meta = doc.add_paragraph()
-        texto = f"Responsable: {resp}" if not COMPLETO else f"Responsable: {resp}  ·  Archivo: entregables/{ruta}"
+        texto = f"Responsable: {resp}" if not COMPLETO else f"Responsable: {resp}  ·  Archivo: proyMindOS/{ruta}"
         r = meta.add_run(texto)
         r.font.size = Pt(10)
         r.italic = True
@@ -625,7 +625,7 @@ bullets([
                     "diagrama abierto; el archivo editable está en el anexo B."),
 ] if COMPLETO else [
     ("Diagramas: ", "cada uno es una captura de draw.io con el diagrama abierto. Esta es la versión corta del "
-                    "documento: cada artefacto completo está en su carpeta numerada bajo entregables/."),
+                    "documento: cada artefacto completo está en su carpeta numerada bajo proyMindOS/."),
 ]))
 page_break()
 
@@ -639,24 +639,24 @@ p(
     "830 reducido, requerimientos no funcionales con la taxonomía de Sommerville y reglas de negocio con el "
     "formato detallado de Scott Ambler."
 )
-artefacto("2-requerimientos/2.01-vision-del-producto/README.md", "2.1 Visión del producto", "vision-del-producto",
+artefacto("Requerimientos/2.01-vision-del-producto/README.md", "2.1 Visión del producto", "vision-del-producto",
           partes=["Enunciado de visión", "Design the Product Box"], preambulo=False)
-artefacto("2-requerimientos/2.02-stakeholders/README.md", "2.2 Definición de stakeholders", "stakeholders", partes=["Registro"], preambulo=False,
+artefacto("Requerimientos/2.02-stakeholders/README.md", "2.2 Definición de stakeholders", "stakeholders", partes=["Registro"], preambulo=False,
           max_filas=6)
-artefacto("2-requerimientos/2.03-actores/README.md", "2.3 Definición de actores", "actores", partes=["Tabla de actores"],
+artefacto("Requerimientos/2.03-actores/README.md", "2.3 Definición de actores", "actores", partes=["Tabla de actores"],
           preambulo=False, diagramas=False)
-artefacto("2-requerimientos/2.04-srs/README.md", "2.4 Especificación de requerimientos de software (SRS)", "srs",
+artefacto("Requerimientos/2.04-srs/README.md", "2.4 Especificación de requerimientos de software (SRS)", "srs",
           partes=["1. Propósito", "2. Alcance", "4.4 Restricciones"])
 if not COMPLETO:
     p("Los 30 requerimientos funcionales y los 22 no funcionales, cada uno con su avance, están en la tabla de "
       "la sección 2.8.")
-artefacto("2-requerimientos/2.05-reglas-de-negocio/README.md", "2.5 Reglas de negocio", "reglas-de-negocio", partes=["RN-01", "RN-07"])
+artefacto("Requerimientos/2.05-reglas-de-negocio/README.md", "2.5 Reglas de negocio", "reglas-de-negocio", partes=["RN-01", "RN-07"])
 if not COMPLETO:
-    _rn = re.findall(r"^### (RN-\d+) (.+)$", contenido(ENTREGABLES / "2-requerimientos/2.05-reglas-de-negocio/README.md"), re.M)
+    _rn = re.findall(r"^### (RN-\d+) (.+)$", contenido(ENTREGABLES / "Requerimientos/2.05-reglas-de-negocio/README.md"), re.M)
     table(["Id", "Regla"], [[i, t] for i, t in _rn], widths=[1.8, 14.2], caption="Las 18 reglas de negocio")
-artefacto("2-requerimientos/2.06-mapa-de-caracteristicas/README.md", "2.6 Características de alto nivel: mapa de características", "mapa-de-caracteristicas",
+artefacto("Requerimientos/2.06-mapa-de-caracteristicas/README.md", "2.6 Características de alto nivel: mapa de características", "mapa-de-caracteristicas",
           partes=[])
-artefacto("2-requerimientos/2.07-backlog-y-tablero/README.md", "2.7 Gestión del proyecto: backlog y tablero", "backlog-y-tablero",
+artefacto("Requerimientos/2.07-backlog-y-tablero/README.md", "2.7 Gestión del proyecto: backlog y tablero", "backlog-y-tablero",
           partes=["Tablero de requerimientos"])
 
 # --- 2.8 Estado de los requerimientos ---------------------------------------------------------
@@ -764,12 +764,12 @@ p(
     "mismas capturas se ven en la sección Diagramas de la consola."
 )
 
-artefacto("3-analisis/3.01-modelo-de-ambiente/README.md", "3.1 Modelo de ambiente", "modelo-de-ambiente",
+artefacto("ModAnalisis/3.01-modelo-de-ambiente/README.md", "3.1 Modelo de ambiente", "modelo-de-ambiente",
           partes=["1. La persona", "3. System Landscape"], preambulo=False)
 
-artefacto("3-analisis/3.02-modelo-de-contexto/README.md", "3.2 Modelo de contexto", "modelo-de-contexto",
+artefacto("ModAnalisis/3.02-modelo-de-contexto/README.md", "3.2 Modelo de contexto", "modelo-de-contexto",
           diagramas_markdown=True, mostrar_responsable=False)
-artefacto("3-analisis/3.03-casos-de-uso/README.md", "3.3 Características de alto nivel: casos de uso",
+artefacto("ModAnalisis/3.03-casos-de-uso/README.md", "3.3 Características de alto nivel: casos de uso",
           "casos-de-uso", diagramas_markdown=True, mostrar_responsable=False)
 
 # Tarjetas CRC en el formato clásico: nombre de la clase arriba, responsabilidades a la izquierda y
@@ -861,35 +861,35 @@ for _nombre_crc, _resp_crc, _colab_crc in TARJETAS_CRC:
     if not _SKIP:
         tarjeta_crc(_nombre_crc, _resp_crc, _colab_crc)
 
-artefacto("3-analisis/3.05-modelo-de-dominio/README.md", "3.5 Modelo de dominio", "modelo-de-dominio",
+artefacto("ModAnalisis/3.05-modelo-de-dominio/README.md", "3.5 Modelo de dominio", "modelo-de-dominio",
           diagramas_markdown=True, mostrar_responsable=False)
 
-artefacto("3-analisis/3.06-diccionario-de-datos/README.md", "3.6 Diccionario de datos", "diccionario-de-datos",
+artefacto("ModAnalisis/3.06-diccionario-de-datos/README.md", "3.6 Diccionario de datos", "diccionario-de-datos",
           partes=["3. Memory"], preambulo=False)
 corto_omite()
 diagrama("d-diccionario", "Diagrama del diccionario de datos.")
 corto_omite(False)
 
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/README.md",
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/README.md",
           "3.7 Especificación de requerimientos de los casos de uso", "especificacion-de-casos-de-uso",
           mostrar_responsable=False)
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-01-capturar.md", "CU-01 Capturar conocimiento", "especificacion-cu-01-capturar", nivel=3,
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/cu-01-capturar.md", "CU-01 Capturar conocimiento", "especificacion-cu-01-capturar", nivel=3,
           partes=["Flujo básico", "Flujos de excepción"], preambulo=False)
 corto_omite()
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-02-buscar.md", "CU-02 Buscar", "especificacion-cu-02-buscar", nivel=3)
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-03-preguntar-asistente.md", "CU-03 Preguntar al asistente", "especificacion-cu-03-preguntar-asistente", nivel=3)
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-04-resolver-aprobacion.md", "CU-04 Resolver una aprobación", "especificacion-cu-04-resolver-aprobacion", nivel=3)
-artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-05-programar-rutina.md", "CU-05 Programar una rutina", "especificacion-cu-05-programar-rutina", nivel=3)
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/cu-02-buscar.md", "CU-02 Buscar", "especificacion-cu-02-buscar", nivel=3)
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/cu-03-preguntar-asistente.md", "CU-03 Preguntar al asistente", "especificacion-cu-03-preguntar-asistente", nivel=3)
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/cu-04-resolver-aprobacion.md", "CU-04 Resolver una aprobación", "especificacion-cu-04-resolver-aprobacion", nivel=3)
+artefacto("ModAnalisis/3.07-especificacion-de-casos-de-uso/cu-05-programar-rutina.md", "CU-05 Programar una rutina", "especificacion-cu-05-programar-rutina", nivel=3)
 corto_omite(False)
 
-artefacto("3-analisis/3.08-modelo-de-comportamiento/README.md", "3.8 Modelo de comportamiento",
+artefacto("ModAnalisis/3.08-modelo-de-comportamiento/README.md", "3.8 Modelo de comportamiento",
           "modelo-de-comportamiento", diagramas_markdown=True, mostrar_responsable=False)
-artefacto("3-analisis/3.09-algoritmos/README.md", "3.9 Algoritmos", "algoritmos", diagramas_markdown=True,
+artefacto("ModAnalisis/3.09-algoritmos/README.md", "3.9 Algoritmos", "algoritmos", diagramas_markdown=True,
           mostrar_responsable=False)
 
-artefacto("3-analisis/3.10-flujo-de-navegacion/README.md", "3.10 Flujo de navegación", "flujo-de-navegacion", partes=["2. Máquina de estados"],
+artefacto("ModAnalisis/3.10-flujo-de-navegacion/README.md", "3.10 Flujo de navegación", "flujo-de-navegacion", partes=["2. Máquina de estados"],
           preambulo=False)
-artefacto("3-analisis/3.11-storyboard/README.md", "3.11 Storyboard", "storyboard", partes=[])
+artefacto("ModAnalisis/3.11-storyboard/README.md", "3.11 Storyboard", "storyboard", partes=[])
 diagrama("d-storyboard", "Storyboard: capturar y recuperar.")
 page_break()
 
@@ -897,35 +897,35 @@ page_break()
 # 4. DISEÑO
 # ======================================================================
 h1("4. Modelo de diseño")
-artefacto("4-diseno/4.01-estilo-arquitectonico/README.md", "4.1 Estilo arquitectónico", "estilo-arquitectonico",
+artefacto("ModDiseño/4.01-estilo-arquitectonico/README.md", "4.1 Estilo arquitectónico", "estilo-arquitectonico",
           partes=["1. El estilo que tiene", "2. El estilo de Bruegge"], preambulo=False)
 diagrama("d-arquitectura", "Diagrama de microservicios (estilo arquitectónico).",
          "Cómo se lee: Traefik es la única entrada (puertos 80 y 443) y pasa todo al Gateway, que autentica y "
          "reparte a Memory, Agents, Comms y el servidor MCP. PostgreSQL y Redis solo los ven los servicios.")
 
 corto_omite()
-artefacto("4-diseno/4.02-modelo-de-objetos/README.md", "4.2 Modelo de objetos", "modelo-de-objetos",
+artefacto("ModDiseño/4.02-modelo-de-objetos/README.md", "4.2 Modelo de objetos", "modelo-de-objetos",
           diagramas_markdown=True, mostrar_responsable=False)
 corto_omite(False)
 
-artefacto("4-diseno/4.03-modelo-de-robustez/README.md", "4.3 Modelo de robustez", "modelo-de-robustez", partes=["CU-01 Capturar"],
+artefacto("ModDiseño/4.03-modelo-de-robustez/README.md", "4.3 Modelo de robustez", "modelo-de-robustez", partes=["CU-01 Capturar"],
           preambulo=False)
 
-artefacto("4-diseno/4.04-modelo-de-interaccion/README.md", "4.4 Modelo de interacción y dinámico",
+artefacto("ModDiseño/4.04-modelo-de-interaccion/README.md", "4.4 Modelo de interacción y dinámico",
           "modelo-de-interaccion", diagramas_markdown=True, mostrar_responsable=False)
 
-artefacto("4-diseno/4.05-componentes/README.md", "4.5 Componentes de software", "componentes",
+artefacto("ModDiseño/4.05-componentes/README.md", "4.5 Componentes de software", "componentes",
           partes=["1. Componentes por servicio"], preambulo=False)
 corto_omite()
 diagrama("d-componentes-c4", "Diagrama de componentes C4 del servicio Memory.")
 corto_omite(False)
 diagrama("d-componentes", "Diagrama de componentes UML del sistema.")
 
-artefacto("4-diseno/4.06-modelo-de-despliegue/README.md", "4.6 Modelo de despliegue", "modelo-de-despliegue",
+artefacto("ModDiseño/4.06-modelo-de-despliegue/README.md", "4.6 Modelo de despliegue", "modelo-de-despliegue",
           partes=["1. Despliegue de las presentaciones"], preambulo=False)
 diagrama("d-despliegue", "Diagrama de despliegue.")
 
-artefacto("4-diseno/4.07-diseno-de-gui/README.md", "4.7 Diseño de la interfaz (GUI)", "diseno-de-gui",
+artefacto("ModDiseño/4.07-diseno-de-gui/README.md", "4.7 Diseño de la interfaz (GUI)", "diseno-de-gui",
           partes=["/assistant"], preambulo=False)
 page_break()
 
@@ -933,8 +933,8 @@ page_break()
 # 5. IMPLEMENTACIÓN Y PRUEBAS
 # ======================================================================
 h1("5. Implementación y pruebas")
-artefacto("5-implementacion-y-pruebas/5.01-codigo/README.md", "5.1 Código", "clases-de-codigo", partes=["1. Deduplicación"])
-artefacto("5-implementacion-y-pruebas/5.02-pruebas/README.md", "5.2 Pruebas", "pruebas", partes=["Cuántas hay"])
+artefacto("Implementación/5.01-codigo/README.md", "5.1 Código", "clases-de-codigo", partes=["1. Deduplicación"])
+artefacto("Implementación/5.02-pruebas/README.md", "5.2 Pruebas", "pruebas", partes=["Cuántas hay"])
 
 h3("Corrida del 03/12/2026")
 p(
@@ -969,7 +969,7 @@ table(
     caption="Pruebas de aceptación",
 )
 
-artefacto("5-implementacion-y-pruebas/5.03-repositorio-de-versiones/README.md", "5.3 Repositorio de versiones",
+artefacto("Implementación/5.03-repositorio-de-versiones/README.md", "5.3 Repositorio de versiones",
           "repositorio-de-versiones", mostrar_responsable=False)
 page_break()
 
@@ -1537,7 +1537,7 @@ page_break()
 # ======================================================================
 h1("7. El producto funcionando")
 corto_omite()
-artefacto("7-producto-funcionando/7.01-capturas-y-diapositivas/README.md", "7.1 Plan de capturas y diapositivas", "capturas-y-diapositivas")
+artefacto("VideoEntrega/7.01-capturas-y-diapositivas/README.md", "7.1 Plan de capturas y diapositivas", "capturas-y-diapositivas")
 corto_omite(False)
 h2("7.2 Las capturas")
 p(
@@ -1580,7 +1580,7 @@ bullets([
                                    "web y ejecutar rutinas. Es una decisión de diseño documentada en la arquitectura."),
     ("Como herramienta de trabajo: ", "usamos Claude Code para apoyarnos en la programación; para generar los "
                                        "primeros borradores de los artefactos a partir del código (los de las "
-                                       "carpetas numeradas de `entregables/`, que así lo dicen en su encabezado); para pasar el "
+                                       "carpetas numeradas de `proyMindOS/`, que así lo dicen en su encabezado); para pasar el "
                                        "código de los diagramas a draw.io y capturarlos; para sacar las capturas de la "
                                        "consola; y para armar este documento, incluido el manual de usuario."),
 ])
@@ -1640,7 +1640,7 @@ for resp in ("Aldo", "Diego", "Israel", "Jennifer"):
 h1("Anexo B. Archivos de draw.io")
 p(
     "Cada diagrama de este documento tiene su archivo en la subcarpeta `diagramas/` de la carpeta de su "
-    "artefacto bajo `entregables/`. Para editarlo: "
+    "artefacto bajo `proyMindOS/`. Para editarlo: "
     "abre https://app.diagrams.net (o draw.io de escritorio), elige **Archivo → Abrir desde → Dispositivo** y "
     "escoge el archivo. Al terminar, vuelve a capturar la ventana y reemplaza la imagen de esa misma subcarpeta "
     "`diagramas/` con el mismo nombre."

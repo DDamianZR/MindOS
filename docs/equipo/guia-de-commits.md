@@ -36,7 +36,7 @@ Si hace falta explicar el porqué, deja una línea en blanco y escríbelo en el 
 |---|---|---|
 | `feat` | Funcionalidad nueva del sistema. | `feat(telegram): responde con las fuentes consultadas` |
 | `fix` | Corrige algo que **estaba mal** y se puede describir el error. | `fix(gateway): la API key ya no puede activar rutinas` |
-| `docs` | Documentación y artefactos del curso (casi todo lo de `entregables/`). | `docs(srs): agrega RNF de seguridad con su forma de medición` |
+| `docs` | Documentación y artefactos del curso (casi todo lo de `proyMindOS/`). | `docs(srs): agrega RNF de seguridad con su forma de medición` |
 | `refactor` | Cambia cómo está hecho el código sin cambiar lo que hace. | `refactor(memory): separa el cálculo de similitud en su propia función` |
 | `test` | Agrega o corrige pruebas. | `test(agents): prueba de reintentos del turno del asistente` |
 | `style` | Formato del código sin cambiar comportamiento (espacios, orden de imports). | `style(dashboard): ordena los imports de la vista de rutinas` |

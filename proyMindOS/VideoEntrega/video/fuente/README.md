@@ -18,7 +18,7 @@ video se renderiza desde el código.
 Requiere Node 20 o más reciente.
 
 ```powershell
-cd entregables/7-producto-funcionando/video/fuente
+cd proyMindOS/VideoEntrega/video/fuente
 npm install
 npm run dev
 ```
@@ -39,4 +39,4 @@ Se abre Remotion Studio en el navegador con la composición `MindOS`.
 npx remotion render MindOS out/mindos.mp4
 ```
 
-Sale en 1920×1080, 30 fps, 40 s. Copia el resultado a `entregables/7-producto-funcionando/video/` cuando esté aprobado.
+Sale en 1920×1080, 30 fps, 40 s. Copia el resultado a `proyMindOS/VideoEntrega/video/` cuando esté aprobado.

@@ -163,5 +163,5 @@ sigue es llevarlo a un servidor.
 ## Uso de IA
 
 Este diálogo lo redactó un asistente de IA a partir del repositorio, de los borradores de
-`entregables/2-requerimientos/` y de la guía `entregables/equipo/como-mostrar-el-avance.md`. Aldo, Diego e Israel lo
+`proyMindOS/Requerimientos/` y de la guía `docs/equipo/como-mostrar-el-avance.md`. Aldo, Diego e Israel lo
 revisan, lo reescriben con sus palabras y lo ensayan una vez con el sistema corriendo.

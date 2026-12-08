@@ -16,13 +16,13 @@ Hay tres niveles, de menos a más preparación:
 
 | Qué | Dónde | Qué enseñar |
 |---|---|---|
-| Video de presentación (40 s) | [`7-producto-funcionando/video/mindos-agente-personal.mp4`](../7-producto-funcionando/video/mindos-agente-personal.mp4) (en GitHub: botón de descarga) | Qué es MindOS en una frase: un agente personal que te dice qué falta, planifica y se conecta con tus herramientas |
+| Video de presentación (40 s) | [`proyMindOS/VideoEntrega/video/mindos-agente-personal.mp4`](../../proyMindOS/VideoEntrega/video/mindos-agente-personal.mp4) (en GitHub: botón de descarga) | Qué es MindOS en una frase: un agente personal que te dice qué falta, planifica y se conecta con tus herramientas |
 | Repositorio | <https://github.com/DDamianZR/MindOS> | El código por servicio (`memory/`, `agents/`, `gateway/`, `comms/`, `telegram/`, `whatsapp/`, `mcp_server/`, `dashboard/`) y el historial de PR |
 | Consola publicada | <https://mindos-five.vercel.app> | Cómo se ve la consola. Es una **vista previa**: no deja entrar porque no hay servidor público. Desde ahí se abre el camino a producción |
 | Camino a producción | <https://mindos-five.vercel.app/produccion> | Las etapas para llevar MindOS a un servidor, cuáles están en curso y cuáles pendientes |
-| Diagramas | [`entregables/`](../) (en la subcarpeta `diagramas/` de cada artefacto) y, con la consola levantada, la página `/diagrams` | Los 27 diagramas del documento como capturas de draw.io: casos de uso, clases, secuencia, estados, componentes, despliegue y los demás |
+| Diagramas | [`proyMindOS/`](../../proyMindOS/) (en la subcarpeta `diagramas/` de cada artefacto) y, con la consola levantada, la página `/diagrams` | Los 27 diagramas del documento como capturas de draw.io: casos de uso, clases, secuencia, estados, componentes, despliegue y los demás |
 | Documento de entregables (Word) | [`documento-word/Entregables_MindOS_AyDS.docx`](../documento-word/Entregables_MindOS_AyDS.docx) | Todos los artefactos completos, los diagramas como capturas de draw.io (archivos en la subcarpeta `diagramas/` de cada artefacto), el manual de usuario en cuatro partes y, en el anexo A, lo que le falta a cada quien. Faltan apellidos, profesora y grupo en la portada |
-| Estado de los entregables | [`README.md`](../README.md) de esta carpeta | Qué pide el curso, qué ya está (✅), qué está a medias (🟡) y qué falta (❌), y quién hace qué |
+| Estado de los entregables | [`estado-de-los-entregables.md`](estado-de-los-entregables.md) | Qué pide el curso, qué ya está (✅), qué está a medias (🟡) y qué falta (❌), y quién hace qué |
 
 **Para una revisión rápida:** abre el video, luego los diagramas del documento y termina en la tabla de estado
 de los entregables. Con eso se cuenta qué es, cómo está hecho y qué falta.
@@ -106,10 +106,10 @@ El detalle de cada paso, con las búsquedas y preguntas que funcionan bien, est�
 
 | Quién | Su parte del avance | Dónde está |
 |---|---|---|
-| Aldo | Visión, requerimientos y casos de uso | `entregables/2-requerimientos/` y `entregables/3-analisis/3.07-especificacion-de-casos-de-uso/`, diagrama de casos de uso en la consola (`/diagrams?d=casos-de-uso`) |
+| Aldo | Visión, requerimientos y casos de uso | `proyMindOS/Requerimientos/` y `proyMindOS/ModAnalisis/3.07-especificacion-de-casos-de-uso/`, diagrama de casos de uso en la consola (`/diagrams?d=casos-de-uso`) |
 | Diego | Código, modelo de dominio, robustez y pruebas | `/diagrams?d=clases`, `/diagrams?d=robustez-cu-01`, la guía interactiva y `pytest` (342 pruebas) |
 | Israel | Arquitectura, componentes y despliegue | `/diagrams?d=contexto-c4`, `/diagrams?d=arquitectura`, `/diagrams?d=despliegue`, `/produccion` y levantar el stack en vivo |
-| Jenifer | Experiencia de usuario y navegación | La consola en vivo, `/diagrams?d=navegacion` y `/diagrams?d=storyboard`, `entregables/3-analisis/3.10-flujo-de-navegacion/`, `entregables/3-analisis/3.11-storyboard/` y `entregables/4-diseno/4.07-diseno-de-gui/` |
+| Jenifer | Experiencia de usuario y navegación | La consola en vivo, `/diagrams?d=navegacion` y `/diagrams?d=storyboard`, `proyMindOS/ModAnalisis/3.10-flujo-de-navegacion/`, `proyMindOS/ModAnalisis/3.11-storyboard/` y `proyMindOS/ModDiseño/4.07-diseno-de-gui/` |
 
 Los diagramas del documento también están en <http://localhost:3000/diagrams> (solo con el sistema
 corriendo, porque pide sesión).
@@ -118,12 +118,12 @@ corriendo, porque pide sesión).
 
 ## 4. El video
 
-- [`7-producto-funcionando/video/mindos-agente-personal.mp4`](../7-producto-funcionando/video/mindos-agente-personal.mp4): 40 s, 1920×1080. Sirve como
+- [`proyMindOS/VideoEntrega/video/mindos-agente-personal.mp4`](../../proyMindOS/VideoEntrega/video/mindos-agente-personal.mp4): 40 s, 1920×1080. Sirve como
   apertura del video ejecutivo, **no lo sustituye**: el curso pide de 3 a 7 minutos con cámara
   abierta de quienes presentan (plantilla en [`guion-del-video.md`](guion-del-video.md)).
 - Las voces son **sintéticas y provisionales**. Cada quien graba su línea de
-  [`7-producto-funcionando/video/fuente/GUION.md`](../7-producto-funcionando/video/fuente/GUION.md) y se vuelve a exportar; los pasos están en
-  [`7-producto-funcionando/video/fuente/README.md`](../7-producto-funcionando/video/fuente/README.md).
+  [`proyMindOS/VideoEntrega/video/fuente/GUION.md`](../../proyMindOS/VideoEntrega/video/fuente/GUION.md) y se vuelve a exportar; los pasos están en
+  [`proyMindOS/VideoEntrega/video/fuente/README.md`](../../proyMindOS/VideoEntrega/video/fuente/README.md).
 - Todo lo que aparece pasó de verdad en la consola: la rutina del domingo se ejecutó con Claude y el
   asistente buscó los artículos y propuso la rutina en vivo. La memoria es la de demostración
   (personas y cifras ficticias).

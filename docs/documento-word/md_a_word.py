@@ -1,6 +1,6 @@
 """Pasa la sección «Contenido» de un borrador en Markdown a párrafos de Word.
 
-Soporta lo que usan los artefactos Markdown de `entregables/`: títulos, párrafos, listas
+Soporta lo que usan los artefactos Markdown de `proyMindOS/`: títulos, párrafos, listas
 (con un nivel de anidación), tablas, bloques de código, citas y formato en línea (negritas,
 cursivas, código y enlaces).
 

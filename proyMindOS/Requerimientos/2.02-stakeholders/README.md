@@ -24,15 +24,15 @@ Registro en estilo PMI: cada stakeholder tiene rol, interés, influencia, expect
 
 [[PENDIENTE: confirma o cambia Alto / Medio / Bajo. Si el curso pide una matriz poder-interés dibujada, colócala a partir de esta tabla y justifica por qué cada persona cae en ese cuadrante.]]
 
-Los nombres de pila del equipo salen de `entregables/README.md`. Los apellidos y el nombre de la profesora no están en el repositorio.
+Los nombres de pila del equipo salen de `docs/equipo/estado-de-los-entregables.md`. Los apellidos y el nombre de la profesora no están en el repositorio.
 
 ### Registro
 
 | Stakeholder | Rol | Interés | Influencia | Expectativas | Estrategia de comunicación |
 |---|---|---|---|---|---|
 | Dueño de MindOS | Usuario único del producto. En el diagrama de contexto C4 es la persona que captura, hace las siete preguntas y explora el grafo. El Gateway no tiene registro de más usuarios (`gateway/src/main.py`). | Alto | Alto | Que lo capturado no se pierda, que pueda preguntarle a su memoria y que el agente no actúe en lo sensible sin su visto bueno. | Usar el producto: consola web, WhatsApp y Telegram. Las rutinas que él active son el único aviso programado que existe hoy. [[PENDIENTE: frecuencia y canal que el dueño acepta fuera de esas rutinas]] |
-| [[PENDIENTE: nombre de la profesora]] | Profesora de Análisis y Diseño de Sistemas (ESCOM, IPN). Evalúa los artefactos y el video. No es usuaria del sistema. | Alto | Alto | Artefactos del curso reescritos por el equipo, con el uso de IA referenciado, y un sistema que se pueda mostrar. El curso resta puntos si la IA no se referencia (`entregables/README.md`). | Entrega en la fecha del curso y defensa en video. [[PENDIENTE: canal real (aula, correo, plataforma) y fecha límite]] |
-| Aldo [[PENDIENTE: apellidos]] | Integrante. Responsable de requerimientos: visión, SRS, stakeholders, actores, reglas de negocio, backlog, mapa de características, diccionario de datos y la especificación de casos de uso (`entregables/README.md`). | Alto | Alto en los artefactos de requerimientos | Que los requerimientos citen el código y que otra persona los revise antes de fusionar. | Pull request desde su cuenta; revisión de otra persona del equipo (`entregables/README.md` §3). |
+| [[PENDIENTE: nombre de la profesora]] | Profesora de Análisis y Diseño de Sistemas (ESCOM, IPN). Evalúa los artefactos y el video. No es usuaria del sistema. | Alto | Alto | Artefactos del curso reescritos por el equipo, con el uso de IA referenciado, y un sistema que se pueda mostrar. El curso resta puntos si la IA no se referencia (`docs/equipo/estado-de-los-entregables.md`). | Entrega en la fecha del curso y defensa en video. [[PENDIENTE: canal real (aula, correo, plataforma) y fecha límite]] |
+| Aldo [[PENDIENTE: apellidos]] | Integrante. Responsable de requerimientos: visión, SRS, stakeholders, actores, reglas de negocio, backlog, mapa de características, diccionario de datos y la especificación de casos de uso (`docs/equipo/estado-de-los-entregables.md`). | Alto | Alto en los artefactos de requerimientos | Que los requerimientos citen el código y que otra persona los revise antes de fusionar. | Pull request desde su cuenta; revisión de otra persona del equipo (`docs/equipo/estado-de-los-entregables.md` §3). |
 | Jennifer [[PENDIENTE: apellidos]] | Integrante. Responsable de UX: flujo de navegación, storyboard, diseño de la GUI y capturas del video. | Alto | Alto en la consola y en la parte de interfaz de los casos de uso | Que la consola que se documenta sea la que está en `dashboard/`. | Misma disciplina de rama, reescritura y revisión cruzada. |
 | Diego [[PENDIENTE: apellidos]] | Integrante. Responsable de software: CRC, robustez, clases de código y pruebas, incluidas las de aceptación de los casos de uso. | Alto | Alto en el modelo y en las pruebas | Que las pruebas de aceptación correspondan a comportamientos que el repositorio ya tiene. | Misma disciplina de rama, reescritura y revisión cruzada. |
 | Israel [[PENDIENTE: apellidos]] | Integrante. Responsable de infraestructura: modelo de ambiente, estilo arquitectónico, componentes, despliegue y de que el sistema esté arriba el día del video. | Alto | Alto en el despliegue | Que el día de la demo el stack levante como se documente. El checklist de producción de `plan/README.md` §5 sigue abierto. | Avisar al equipo cuando el entorno de la demo cambie. [[PENDIENTE: dónde se despliega la demo y quién más tiene acceso]] |
@@ -53,7 +53,7 @@ No hay un segundo usuario humano. Añadirlo cambiaría la decisión de auth mono
 ## Referencias
 
 - Materiales Kickoff PMI (registro de stakeholders: rol, interés, influencia, expectativas y estrategia de comunicación).
-- Archivos del repositorio en los que se basa: `entregables/README.md`, `plan/README.md`, `plan/03-gateway-comunicacion.md`, `plan/08-asistente-personal-claude.md`, `plan/09-agente-y-consola.md`, `gateway/src/main.py`, `gateway/src/config.py`, `agents/src/config.py`, `whatsapp/src/index.js`, `telegram/src/main.py`, `mcp_server/README.md`.
+- Archivos del repositorio en los que se basa: `docs/equipo/estado-de-los-entregables.md`, `plan/README.md`, `plan/03-gateway-comunicacion.md`, `plan/08-asistente-personal-claude.md`, `plan/09-agente-y-consola.md`, `gateway/src/main.py`, `gateway/src/config.py`, `agents/src/config.py`, `whatsapp/src/index.js`, `telegram/src/main.py`, `mcp_server/README.md`.
 
 ## Uso de IA
 

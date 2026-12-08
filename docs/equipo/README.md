@@ -4,6 +4,7 @@ Esta carpeta reúne guías, guiones, material de preparación y plantillas para 
 
 | Recurso | Descripción |
 |---|---|
+| [Estado de los entregables](estado-de-los-entregables.md) | Reúne el análisis de brechas, prioridades, esfuerzo, reparto y checklist previo a la entrega. |
 | [Guía de commits](guia-de-commits.md) | Explica cómo mantener un historial verdadero y legible, con la identidad y el trabajo de cada integrante. |
 | [Preguntas de defensa](preguntas-de-defensa.md) | Propone preguntas para ensayar la explicación del sistema y de los artefactos asignados a cada persona. |
 | [Guion del video ejecutivo](guion-del-video.md) | Organiza la preparación, los tiempos y la participación del equipo en el video de entrega. |
