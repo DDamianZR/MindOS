@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones
@@ -149,7 +149,7 @@ Ruta `/approvals`, menú Agentes, junto a Rutinas. Título «Aprobaciones», con
 
 No hay formulario de comentario. `feedback` del paso de razonamiento no se pide en esta pantalla. `resolved_by` sale del usuario de la sesión, sin campo editable.
 
-[[PENDIENTE: wireframe o captura de Jenifer]]
+[[PENDIENTE: wireframe o captura de Jennifer]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? La pantalla no muestra `result_output` después de aprobar. El dueño no ve si la capacidad de verdad corrió o si `executed` fue falso.]]
 

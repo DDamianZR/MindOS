@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones
@@ -147,7 +147,7 @@ Pantalla: «Buscar», continuación «en todo lo que guardaste». Descripción: 
 | Error | `ErrorNotice` más «Revisa la conexión y vuelve a intentarlo.» |
 | Carga | Tres esqueletos y `aria-busy` |
 
-[[PENDIENTE: wireframe o captura de Jenifer]]
+[[PENDIENTE: wireframe o captura de Jennifer]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? Procedencia, versiones y conexiones están en un panel lateral, no en una ruta propia.]]
 

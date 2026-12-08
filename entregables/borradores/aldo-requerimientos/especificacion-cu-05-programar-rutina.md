@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones
@@ -157,9 +157,9 @@ Ruta `/routines`, menú Agentes. El formulario tiene id `nueva-rutina`.
 | Error de tarjeta | El mensaje del `ApiError` de esa rutina |
 | Confirmación de archivo | «¿Archivar esta rutina? Dejará de correr y no aparecerá en la lista.» Más «Archivar» y cancelar |
 
-La lista que arma el GET no filtra archivadas en el router (`list_routines` devuelve lo que el almacén liste). La frase de la confirmación dice que no aparecerá. [[PENDIENTE: Jenifer y Aldo contrastan esa frase con lo que el almacén devuelve hoy; si las archivadas siguen en el JSON, la frase de la interfaz promete de más.]]
+La lista que arma el GET no filtra archivadas en el router (`list_routines` devuelve lo que el almacén liste). La frase de la confirmación dice que no aparecerá. [[PENDIENTE: Jennifer y Aldo contrastan esa frase con lo que el almacén devuelve hoy; si las archivadas siguen en el JSON, la frase de la interfaz promete de más.]]
 
-[[PENDIENTE: wireframe o captura de Jenifer]]
+[[PENDIENTE: wireframe o captura de Jennifer]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? El costo mensual (`estimated_monthly_usd`) viaja en el DTO. Este borrador no describe su lugar en la pantalla porque no se leyó el bloque visual del costo línea por línea. Quien reescriba debe abrir la tarjeta y decir qué cifras se ven.]]
 

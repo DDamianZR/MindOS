@@ -8,7 +8,7 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Requerimientos |
-| Responsable | Aldo (con Jenifer para la GUI) |
+| Responsable | Aldo (con Jennifer para la GUI) |
 | Revisó | [[PENDIENTE]] |
 
 ## Carátula de versiones

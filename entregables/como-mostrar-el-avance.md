@@ -22,7 +22,7 @@ Hay tres niveles, de menos a más preparación:
 | Consola publicada | <https://mindos-five.vercel.app> | Cómo se ve la consola. Es una **vista previa**: no deja entrar porque no hay servidor público. Desde ahí se abre el despliegue objetivo |
 | Despliegue objetivo | <https://mindos-five.vercel.app/produccion> | Cómo quedaría en un servidor: Traefik, servicios, PostgreSQL, Redis y respaldo |
 | Diagramas UML | [`docs/uml/`](../docs/uml/) y [`docs/modelo-dominio/`](../docs/modelo-dominio/) | Los SVG se ven directo en GitHub: clases, secuencia, actividades, estados, componentes, despliegue |
-| Documento de entregables (Word) | [`documento-word/Entregables_MindOS_AyDS.docx`](documento-word/Entregables_MindOS_AyDS.docx) | Todos los artefactos juntos, con capturas de la consola y de los diagramas. Faltan apellidos, profesora y grupo en la portada |
+| Documento de entregables (Word) | [`documento-word/Entregables_MindOS_AyDS.docx`](documento-word/Entregables_MindOS_AyDS.docx) | Todos los artefactos completos, los diagramas como capturas de draw.io (archivos en `documento-word/drawio/`), el manual de usuario en cuatro partes y, en el anexo A, lo que le falta a cada quien. Faltan apellidos, profesora y grupo en la portada |
 | Estado de los entregables | [`README.md`](README.md) de esta carpeta | Qué pide el curso, qué ya está (✅), qué está a medias (🟡) y qué falta (❌), y quién hace qué |
 
 **Para una revisión rápida:** abre el video, luego el C4 interactivo y termina en la tabla de estado
@@ -48,8 +48,11 @@ python -m venv .venv
 pip install -e ./schemas -e ./common -e ./mcp_server
 pip install -r memory/requirements.txt -r agents/requirements.txt -r gateway/requirements.txt -r comms/requirements.txt -r telegram/requirements.txt
 npm --prefix dashboard install
-Copy-Item .env.example .env
 ```
+
+**No copies `.env.example` como `.env`.** Ese archivo es para el servidor con PostgreSQL: trae
+`AGENTS_STORE=postgres` y, en local, el servicio de agentes no arranca sin base de datos. Para el
+arranque local no hace falta ningún `.env` (ver abajo cuándo crear uno con la clave de Claude).
 
 ### Levantarlo (cada vez)
 
@@ -75,7 +78,8 @@ El asistente, la investigación web y las rutinas usan la API de Claude. **Sin c
 (buscar, grafo, línea de tiempo, contradicciones, razonamiento, diagramas) funciona igual.
 
 - Para la demostración con el asistente real, hazla desde la laptop de Diego, que ya tiene la clave.
-- Si alguien usa su propia clave, va en su `.env` como `ANTHROPIC_API_KEY`. El `.env` nunca se sube
+- Si alguien usa su propia clave, crea en la raíz del repositorio un archivo `.env` con una sola
+  línea: `ANTHROPIC_API_KEY=` seguida de la clave, y reinicia la terminal 1. El `.env` nunca se sube
   al repositorio, y la clave no se comparte por chat ni en capturas.
 - Cada respuesta del asistente cuesta unos centavos de dólar; no dejen corriendo «Ejecutar ahora»
   en las rutinas.
@@ -104,7 +108,7 @@ El detalle de cada paso, con las búsquedas y preguntas que funcionan bien, est�
 | Quién | Su parte del avance | Dónde está |
 |---|---|---|
 | Aldo | Visión, requerimientos y casos de uso | `entregables/borradores/aldo-requerimientos/`, diagrama de casos de uso en la consola (`/diagrams?d=1.1`) |
-| Diego | Código, modelo de dominio, robustez y pruebas | `docs/modelo-dominio/`, `docs/uml/`, la guía interactiva y `pytest` (337 pruebas) |
+| Diego | Código, modelo de dominio, robustez y pruebas | `docs/modelo-dominio/`, `docs/uml/`, la guía interactiva y `pytest` (342 pruebas) |
 | Israel | Arquitectura, componentes y despliegue | C4 interactivo, `/produccion`, `/diagrams?d=1.7` y `3.7` a `3.10`, y levantar el stack en vivo |
 | Jenifer | Experiencia de usuario y navegación | La consola en vivo, `/diagrams?d=5.6` y `5.7` (navegación y storyboard), `entregables/borradores/jenifer-ux/` |
 
@@ -134,6 +138,7 @@ corriendo, porque pide sesión).
 | La consola dice que la memoria está vacía | Se reinició la terminal 1. Corre otra vez `python scripts/demo_escom.py` |
 | «No se pudo conectar con MindOS» al entrar | La terminal 1 no está corriendo o falló. Revisa su salida |
 | El asistente contesta en «modo demostración» | No hay `ANTHROPIC_API_KEY` en el `.env`. Es normal sin clave |
+| El servicio de agentes no arranca | Copiaste `.env.example` como `.env`. Bórralo o deja solo la línea de `ANTHROPIC_API_KEY` |
 | `/produccion` o `/diagrams` dan error por `mermaid` | Corre `npm --prefix dashboard install` y reinicia la terminal 2 |
 | Un puerto está ocupado (8000–8003 o 3000) | Cierra la otra copia que esté corriendo o reinicia la laptop |
 | En Vercel no deja entrar | Es lo esperado: es una vista previa. Para entrar, corre el sistema en tu laptop |
