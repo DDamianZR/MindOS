@@ -1,6 +1,6 @@
 """Pasa la sección «Contenido» de un borrador en Markdown a párrafos de Word.
 
-Soporta lo que usan los borradores de `entregables/borradores/`: títulos, párrafos, listas
+Soporta lo que usan los artefactos Markdown de `entregables/`: títulos, párrafos, listas
 (con un nivel de anidación), tablas, bloques de código, citas y formato en línea (negritas,
 cursivas, código y enlaces).
 
@@ -172,7 +172,7 @@ class Render:
             if not s or s == "---":
                 i += 1
                 continue
-            if re.fullmatch(r"!\[[^\]]*\]\([^)]*capturas/[^)]+\.png\)", s) and self.diagrama:
+            if re.fullmatch(r"!\[[^\]]*\]\([^)]*(?:capturas|diagramas)/[^)]+\.png\)", s) and self.diagrama:
                 # Captura de draw.io de un diagrama del borrador: va en su propia página.
                 n_diag += 1
                 self.diagrama(n_diag)

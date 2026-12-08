@@ -92,7 +92,7 @@ function DiagramViewer({ diagram }: { diagram: Diagram }) {
       </figure>
       <p className="mt-6 text-body-sm text-slate">
         Archivo editable:{" "}
-        <span className="font-mono text-mono break-all">entregables/documento-word/drawio/{diagram.drawio}</span>
+        <span className="font-mono text-mono break-all">{diagram.drawio}</span>
       </p>
     </article>
   );
