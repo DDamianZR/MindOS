@@ -6,6 +6,13 @@
 | Disciplina | Análisis |
 | Responsable | Israel |
 
+## Carátula de versiones
+
+| Versión | Fecha | Autor | Descripción del cambio |
+|---|---|---|---|
+| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
+| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+
 ## Contenido
 
 Usamos el diagrama de contexto de C4 (Simon Brown). En el centro está MindOS, a la izquierda el usuario y alrededor los sistemas externos con los que habla: WhatsApp, la API de Claude, Ollama y los asistentes externos que se conectan por MCP.

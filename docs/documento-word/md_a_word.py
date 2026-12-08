@@ -76,6 +76,11 @@ class Render:
         self.size = size
         self.ancho_cm = 16.5
         self.diagrama = None  # función(n, pie, ruta, intro) que coloca un diagrama
+        self.imagen = None  # función(pie, ruta, metadatos) para imágenes Markdown comunes
+        self.tabla = None  # función(filas, metadatos) para tablas con formato especial
+        self.aviso = None  # función(tipo, texto) para notas y advertencias
+        self.pasos = None  # función(items) para listas numeradas con el número como texto
+        self.sangria_codigo = Pt(14)
         self.marks = {}
 
     # ---------- en línea ----------
@@ -135,7 +140,10 @@ class Render:
                 r.bold = True
 
     # ---------- bloques ----------
-    def table(self, rows, resp, art, shade):
+    def table(self, rows, resp, art, shade, word_meta=None):
+        if self.tabla and word_meta:
+            self.tabla(rows, word_meta)
+            return
         t = self.doc.add_table(rows=len(rows), cols=max(len(r) for r in rows))
         t.style = "Table Grid"
         for i, row in enumerate(rows):
@@ -166,11 +174,28 @@ class Render:
         lines = md.splitlines()
         n_diag = 0
         imagen_diagrama = re.compile(r"!\[([^\]]*)\]\(([^)]*(?:capturas|diagramas)/[^)]+\.png)\)")
+        imagen_markdown = re.compile(r'!\[([^\]]*)\]\(([^)\s]+\.png)(?:\s+"([^"]*)")?\)')
+        word_table = None
         i = 0
         while i < len(lines):
             line = lines[i]
             s = line.strip()
             if not s or s == "---":
+                i += 1
+                continue
+            meta_table = re.fullmatch(
+                r"<!--\s*word-table:\s*caption=(.*?);\s*widths=([\d.,\s]*)\s*-->", s
+            )
+            if meta_table:
+                word_table = {
+                    "caption": meta_table.group(1).strip() or None,
+                    "widths": [float(value) for value in meta_table.group(2).split(",") if value.strip()],
+                }
+                i += 1
+                continue
+            match_imagen = imagen_markdown.fullmatch(s)
+            if match_imagen and self.imagen:
+                self.imagen(match_imagen.group(1), match_imagen.group(2), match_imagen.group(3) or "")
                 i += 1
                 continue
             match_diagrama = imagen_diagrama.fullmatch(s)
@@ -187,7 +212,7 @@ class Render:
                     code.append(lines[i])
                     i += 1
                 par = self.doc.add_paragraph()
-                par.paragraph_format.left_indent = Pt(14)
+                par.paragraph_format.left_indent = self.sangria_codigo
                 r = par.add_run("\n".join(code))
                 r.font.name = "Arial"
                 r.font.size = Pt(8.5)
@@ -201,7 +226,8 @@ class Render:
                         cells = re.split(r"(?<!\\)\|", row.strip("|"))
                         rows.append([c.strip().replace("\\|", "|") for c in cells])
                     i += 1
-                self.table(rows, resp, artefacto, shade)
+                self.table(rows, resp, artefacto, shade, word_table)
+                word_table = None
                 continue
             m = re.match(r"^(#{2,6})\s+(.*)$", s)
             if m:
@@ -217,12 +243,27 @@ class Render:
                 while i + 1 < len(lines) and lines[i + 1].strip().startswith(">"):
                     i += 1
                     text += " " + lines[i].strip().lstrip("> ")
+                aviso = re.fullmatch(r"\*\*(Nota|Cuidado)\.\*\*\s*(.*)", text)
+                if aviso and self.aviso:
+                    self.aviso(aviso.group(1), aviso.group(2))
+                    i += 1
+                    continue
                 par = self.doc.add_paragraph()
                 par.paragraph_format.left_indent = Pt(18)
                 self.inline(par, self._prep(text, resp, artefacto))
                 for r in par.runs:
                     r.italic = True
                 i += 1
+                continue
+            if self.pasos and re.match(r"^\s*\d+[.)]\s+", line):
+                items = []
+                while i < len(lines):
+                    paso = re.match(r"^\s*\d+[.)]\s+(.*)$", lines[i])
+                    if not paso:
+                        break
+                    items.append(paso.group(1))
+                    i += 1
+                self.pasos(items)
                 continue
             lm = re.match(r"^(\s*)([-*]|\d+[.)])\s+(.*)$", line)
             if lm:

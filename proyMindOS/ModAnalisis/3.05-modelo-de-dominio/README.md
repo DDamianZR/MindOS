@@ -6,6 +6,13 @@
 | Disciplina | Análisis |
 | Responsable | Diego |
 
+## Carátula de versiones
+
+| Versión | Fecha | Autor | Descripción del cambio |
+|---|---|---|---|
+| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
+| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+
 ## Contenido
 
 El modelo de dominio tiene dos partes. El Knowledge Graph guarda lo que se sabe: objetos, versiones, relaciones y fuentes. El Thinking Graph guarda cómo se llegó a algo: episodios de razonamiento y sus pasos. La clase que más nos costó definir fue VersionDelObjeto, porque de ella depende que nada se borre.

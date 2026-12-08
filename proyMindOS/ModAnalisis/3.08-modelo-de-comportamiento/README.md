@@ -6,6 +6,13 @@
 | Disciplina | Análisis |
 | Responsable | Diego |
 
+## Carátula de versiones
+
+| Versión | Fecha | Autor | Descripción del cambio |
+|---|---|---|---|
+| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
+| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+
 ## Contenido
 
 Para el comportamiento hicimos diagramas de actividades de los escenarios de los casos de uso y una máquina de estados del ciclo de vida de un objeto. Un objeto empieza vigente y puede pasar a reemplazado por una versión nueva o a archivado, pero ningún estado lo elimina.

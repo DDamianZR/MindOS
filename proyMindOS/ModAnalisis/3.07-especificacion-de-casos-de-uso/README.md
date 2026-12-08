@@ -6,6 +6,13 @@
 | Disciplina | Análisis |
 | Responsable | Aldo (con Jennifer para la GUI) |
 
+## Carátula de versiones
+
+| Versión | Fecha | Autor | Descripción del cambio |
+|---|---|---|---|
+| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
+| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+
 ## Contenido
 
 El curso marca esta parte como muy importante. Especificamos cinco casos de uso. Cada uno trae su texto de caso de uso, las historias de usuario que lo parten, sus pruebas de aceptación, el diseño de la pantalla y los datos que usa. Las pantallas están en el manual (sección 6).

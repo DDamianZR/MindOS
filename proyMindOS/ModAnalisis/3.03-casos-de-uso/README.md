@@ -6,6 +6,13 @@
 | Disciplina | Análisis |
 | Responsable | Aldo |
 
+## Carátula de versiones
+
+| Versión | Fecha | Autor | Descripción del cambio |
+|---|---|---|---|
+| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
+| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+
 ## Contenido
 
 Para las características de alto nivel, además del mapa de la sección 2.6, hicimos el diagrama general de casos de uso. Lo dividimos en dos: captura y consulta. Este es el de captura.
