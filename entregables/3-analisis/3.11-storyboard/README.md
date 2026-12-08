@@ -24,7 +24,7 @@ Tres tareas de la persona dueña de MindOS, contadas escena por escena. El story
 
 La memoria de las escenas es la de `scripts/demo_escom.py` (estudiante ficticio de Ingeniería en IA en la ESCOM, autor `damian`). Esa carga crea notas, tres versiones del objetivo del TT, dos contradicciones, un episodio de razonamiento y dos rutinas. No crea una aprobación pendiente.
 
-Cada escena lleva un hueco para la captura. El plano de tomas del video está en `entregables/7-producto-funcionando/7.1-capturas-y-diapositivas/README.md`.
+Cada escena lleva un hueco para la captura. El plano de tomas del video está en `entregables/7-producto-funcionando/7.01-capturas-y-diapositivas/README.md`.
 
 [[PENDIENTE: ¿qué cambiarías de contar solo estas tres tareas y dejar grafo, línea de tiempo y contradicciones fuera del storyboard?]]
 

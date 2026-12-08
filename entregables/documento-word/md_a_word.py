@@ -26,9 +26,9 @@ REFLEXION = ("qué cambiarías", "decisión de diseño y por qué", "con tus pal
 
 
 def contenido(path: Path) -> str:
-    """Lo que hay entre «## Contenido» y «## Referencias» o «## Uso de IA»."""
+    """Lo que hay entre «## Contenido» y la siguiente sección que no forma parte del artefacto."""
     s = path.read_text(encoding="utf-8")
-    m = re.search(r"^## Contenido\s*$(.*?)(?=^## (?:Referencias|Uso de IA)\s*$|\Z)", s, re.M | re.S)
+    m = re.search(r"^## Contenido\s*$(.*?)(?=^## (?:Archivos|Referencias|Uso de IA)\s*$|\Z)", s, re.M | re.S)
     return (m.group(1) if m else s).strip()
 
 
@@ -75,7 +75,7 @@ class Render:
         self.pend = pendientes
         self.size = size
         self.ancho_cm = 16.5
-        self.diagrama = None  # función(n) que pone el n-ésimo diagrama del borrador
+        self.diagrama = None  # función(n, pie, ruta, intro) que coloca un diagrama
         self.marks = {}
 
     # ---------- en línea ----------
@@ -165,6 +165,7 @@ class Render:
     def render(self, md, resp, artefacto, base_level, shade):
         lines = md.splitlines()
         n_diag = 0
+        imagen_diagrama = re.compile(r"!\[([^\]]*)\]\(([^)]*(?:capturas|diagramas)/[^)]+\.png)\)")
         i = 0
         while i < len(lines):
             line = lines[i]
@@ -172,10 +173,11 @@ class Render:
             if not s or s == "---":
                 i += 1
                 continue
-            if re.fullmatch(r"!\[[^\]]*\]\([^)]*(?:capturas|diagramas)/[^)]+\.png\)", s) and self.diagrama:
+            match_diagrama = imagen_diagrama.fullmatch(s)
+            if match_diagrama and self.diagrama:
                 # Captura de draw.io de un diagrama del borrador: va en su propia página.
                 n_diag += 1
-                self.diagrama(n_diag)
+                self.diagrama(n_diag, match_diagrama.group(1), match_diagrama.group(2), None)
                 i += 1
                 continue
             if s.startswith("```"):
@@ -242,6 +244,15 @@ class Render:
             ) and lines[i + 1].strip() != "---":
                 i += 1
                 text += " " + lines[i].strip()
+            siguiente = i + 1
+            while siguiente < len(lines) and not lines[siguiente].strip():
+                siguiente += 1
+            match_diagrama = imagen_diagrama.fullmatch(lines[siguiente].strip()) if siguiente < len(lines) else None
+            if text.startswith("Cómo se lee:") and match_diagrama and self.diagrama:
+                n_diag += 1
+                self.diagrama(n_diag, match_diagrama.group(1), match_diagrama.group(2), text)
+                i = siguiente + 1
+                continue
             par = self.doc.add_paragraph()
             self.inline(par, self._prep(text, resp, artefacto))
             i += 1

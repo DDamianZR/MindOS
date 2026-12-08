@@ -106,10 +106,10 @@ El detalle de cada paso, con las búsquedas y preguntas que funcionan bien, est�
 
 | Quién | Su parte del avance | Dónde está |
 |---|---|---|
-| Aldo | Visión, requerimientos y casos de uso | `entregables/2-requerimientos/` y `entregables/3-analisis/3.7-especificacion-de-casos-de-uso/`, diagrama de casos de uso en la consola (`/diagrams?d=casos-de-uso`) |
+| Aldo | Visión, requerimientos y casos de uso | `entregables/2-requerimientos/` y `entregables/3-analisis/3.07-especificacion-de-casos-de-uso/`, diagrama de casos de uso en la consola (`/diagrams?d=casos-de-uso`) |
 | Diego | Código, modelo de dominio, robustez y pruebas | `/diagrams?d=clases`, `/diagrams?d=robustez-cu-01`, la guía interactiva y `pytest` (342 pruebas) |
 | Israel | Arquitectura, componentes y despliegue | `/diagrams?d=contexto-c4`, `/diagrams?d=arquitectura`, `/diagrams?d=despliegue`, `/produccion` y levantar el stack en vivo |
-| Jenifer | Experiencia de usuario y navegación | La consola en vivo, `/diagrams?d=navegacion` y `/diagrams?d=storyboard`, `entregables/3-analisis/3.10-flujo-de-navegacion/`, `entregables/3-analisis/3.11-storyboard/` y `entregables/4-diseno/4.7-diseno-de-gui/` |
+| Jenifer | Experiencia de usuario y navegación | La consola en vivo, `/diagrams?d=navegacion` y `/diagrams?d=storyboard`, `entregables/3-analisis/3.10-flujo-de-navegacion/`, `entregables/3-analisis/3.11-storyboard/` y `entregables/4-diseno/4.07-diseno-de-gui/` |
 
 Los diagramas del documento también están en <http://localhost:3000/diagrams> (solo con el sistema
 corriendo, porque pide sesión).
