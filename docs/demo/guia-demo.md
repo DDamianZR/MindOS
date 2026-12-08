@@ -111,8 +111,33 @@ Preparación, una sola vez:
    `dev_stack.py`. Cualquier otra cuenta solo recibe su ID; nunca llega al asistente.
 
 En el bot, cada mensaje es una pregunta al asistente, con las mismas herramientas y fuentes que en
-el Dashboard. `/nueva` empieza otra conversación y `/ayuda` muestra los comandos. Por ahora solo
-lee texto: las fotos y las notas de voz reciben un aviso.
+el Dashboard. `/nueva` empieza otra conversación y `/ayuda` muestra los comandos. Entiende texto y
+notas de voz; las fotos y los documentos reciben un aviso.
+
+**Notas de voz.** El bot descarga la nota, la transcribe en esta misma máquina con faster-whisper
+(el audio no sale a ningún servicio externo), contesta primero «🎤 Escuché: …» para que se note si
+entendió mal y después responde como si fuera texto. Acepta notas de voz y audios de hasta 10
+minutos. Para activarlas, una sola vez:
+
+```powershell
+pip install faster-whisper
+```
+
+`dev_stack.py` lo detecta solo; sin él usa un transcriptor simulado y el bot contesta con un texto
+de prueba en lugar de lo que dijiste. Usa el modelo `base` en
+español, que cabe en poca RAM. La primera nota de voz descarga el modelo (unos 150 MB) y tarda
+más; ensáyala antes de la demo. Con más memoria, `$env:STT_MODEL_SIZE = "small"` entiende mejor, y
+`$env:STT_LANGUAGE = ""` deja que detecte el idioma.
+
+**Las conversaciones en la consola.** La vista **Telegram** muestra las conversaciones del bot con
+quién escribió cada una, sus respuestas y sus fuentes, y se actualiza sola cada 5 segundos. Sirve
+para proyectar la consola mientras alguien le escribe al bot desde el celular. Cada conversación
+guarda por qué canal llegó (consola, Telegram o rutina), así que la vista también puede mostrarlas
+todas.
+
+**La consola publicada.** La consola publicada en Vercel apunta al Gateway en `localhost:8000`. En
+la misma PC que corre MindOS entra con normalidad; en otro equipo se queda en vista previa, porque
+ahí no hay Gateway que conteste.
 
 ---
 
@@ -214,6 +239,11 @@ se llega desde «pensamiento reciente» en Inicio).
 
 Otras decisiones para enseñar: `BETO mBERT` (PLN) y `GPU laboratorio Colab`.
 
+La consulta por tema también encuentra decisiones que no nombran el tema: «YOLOv8s como detector»
+no dice «TT», pero está enlazada al proyecto con una relación *decide*. Por eso, en el Asistente o
+en el bot, «¿Qué decidí sobre el TT?» devuelve las decisiones del Trabajo Terminal y no solo las
+notas que lo mencionan.
+
 ### Paso 7 · Asistente: preguntarle a mi propia memoria (3 min)
 
 **Ruta:** Asistente
@@ -241,7 +271,9 @@ Después búscalo en Buscar (`trabajos relacionados artículos`). Tarda unos seg
 **Con Telegram:** hazlo desde el celular, frente al público. Escríbele al bot «Guarda que la Dra.
 Ríos pidió…»: el asistente lo guarda en la memoria y en la consola aparece con la misma búsqueda.
 Remata con una pregunta, por ejemplo «¿Qué me falta para el TT1?», y enseña las fuentes al final
-de la respuesta.
+de la respuesta. Si tienes faster-whisper, haz la captura con una **nota de voz**: es como lo haría
+Damián en el Metro. Con la vista **Telegram** abierta en la consola, el público ve llegar la
+conversación sin que cambies de pantalla.
 
 ### Paso 9 · Rutinas: que trabaje por mí (1 min)
 
@@ -270,6 +302,10 @@ hay tiempo, abre <http://localhost:3000/produccion> para mostrar el camino a pro
 | El asistente responde en «modo demostración» | No hay `ANTHROPIC_API_KEY` en el `.env` | Agrega la clave y reinicia `dev_stack.py` |
 | La guía dice «No encontré…» | La demo no está cargada o se reinició la memoria | `python scripts/demo_escom.py` y vuelve a pulsar Siguiente |
 | `/produccion` da error 500 por `mermaid` | Faltan dependencias del Dashboard | `npm --prefix dashboard install` y reinicia el Dashboard |
+| El bot dice «Escuché: [Simulación STT…]» | faster-whisper no está instalado y el stack usa el transcriptor simulado | `pip install faster-whisper` y reinicia `dev_stack.py` |
+| El bot contesta «No pude escuchar ese audio» | Falló la descarga del modelo o el audio no se pudo leer | Revisa la conexión y la salida de Memory; la primera nota de voz tarda más porque descarga el modelo |
+| La consola manda a «Entrar» a media demo | La sesión venció (o el Gateway la rechazó) | Vuelve a iniciar sesión; la consola cierra la sesión vencida en vez de mostrar errores en cada vista |
+| La consola publicada se queda en «vista previa» | Se abrió en un equipo donde MindOS no está corriendo | Ábrela en la PC que corre el stack, o usa <http://localhost:3000> |
 | Cada captura tarda unos segundos | El stack local no tiene Redis y el aviso de eventos agota su tiempo | Es normal en local; con `docker compose` no pasa |
 
 La búsqueda local usa embeddings léxicos (`EMBEDDING_PROVIDER=lexical`), que encuentran por

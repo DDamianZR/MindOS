@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Consola de MindOS (Dashboard)
 
-## Getting Started
+Interfaz web de MindOS en Next.js. Solo habla con el Gateway (`NEXT_PUBLIC_GATEWAY_URL`): no
+conoce Memory, Agents ni Comms directamente.
 
-First, run the development server:
+## Arrancar
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Con el stack local en marcha (`python scripts/dev_stack.py`, ver
+[`docs/demo/guia-demo.md`](../docs/demo/guia-demo.md)):
+
+```powershell
+npm --prefix dashboard install
+npm --prefix dashboard run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre <http://localhost:3000> e inicia sesión. Sin credenciales propias en el entorno, el stack
+local usa `admin` / `mindos-dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copia `.env.example` a `.env.local` si el Gateway no está en `http://localhost:8000`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Vistas
 
-## Learn More
+| Sección | Ruta | Qué muestra |
+|---|---|---|
+| Inicio | `/inicio` | Estadísticas de la memoria y lo más importante ahora. `?guia=1` abre la guía de la demo. |
+| Asistente | `/assistant` | Conversación con el asistente, con las fuentes que cita. |
+| Telegram | `/telegram` | Conversaciones que llegaron por el bot, con su autor y sus fuentes; se actualiza cada 5 s. |
+| Memoria | `/search`, `/graph`, `/timeline`, `/capture` | Buscar, grafo de relaciones, versiones en el tiempo y captura. |
+| Pensamiento | `/explain`, `/cognitive`, `/contradictions` | Razonamiento, las siete preguntas y contradicciones. |
+| Agentes | `/routines`, `/approvals` | Rutinas programadas y aprobaciones pendientes. |
+| Diagramas | `/diagrams` | Catálogo de diagramas de arquitectura. |
+| Producción | `/produccion` | El camino a producción; se ve sin iniciar sesión. |
 
-To learn more about Next.js, take a look at the following resources:
+La consola también es una PWA: se puede instalar y recibe lo que se comparte desde el celular
+(`/api/share-target`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Sesión
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- La sesión es un JWT que entrega el Gateway y se guarda en `localStorage`.
+- Una sesión vencida se descarta al abrir la consola, y cualquier respuesta 401 cierra la sesión y
+  lleva a «Entrar», en lugar de mostrar errores de conexión en cada vista.
 
-## Deploy on Vercel
+## Consola publicada
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+La versión publicada en Vercel apunta al Gateway en `localhost`, que solo existe en la máquina
+donde corre MindOS. Al abrirla, la pantalla de entrada consulta `GET /health` del Gateway local:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- si responde (la consola publicada abierta en la misma PC que corre el stack), se entra con
+  normalidad;
+- si no, se queda en **vista previa** y explica por qué no se puede entrar, en lugar de fallar.
+
+## Scripts
+
+| Comando | Para qué |
+|---|---|
+| `npm run dev` | Servidor de desarrollo. |
+| `npm run build` / `npm start` | Compilación y servidor de producción. |
+| `npm run lint` | ESLint. |
+| `node scripts/check-diagrams.mjs` | Valida el catálogo de diagramas sin navegador: la forma de cada entrada y que cada código Mermaid parsee. |

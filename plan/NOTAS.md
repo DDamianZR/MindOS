@@ -158,7 +158,7 @@ Formato por entrada:
 - **Diseño — Cognitive Query API vs. contradicciones "batch":** `/cognitive/contradictions?topic=` (una de las 7 preguntas) lee aristas `CONTRADICTS` YA existentes en el grafo; NO ejecuta LLM. `/memory/contradictions/scan` (F2-T5, batch) SÍ llama al LLM para detectar contradicciones nuevas. La página de Contradicciones expone ambas por separado: un botón "Escanear ahora" (detecta y registra nuevas) y una búsqueda por tema (lista lo ya registrado) — no son la misma operación aunque comparten dominio.
 - **Diseño — Captura reusa `metadata.media_base64`, no un endpoint de subida nuevo.** No existe ningún endpoint HTTP de "sube un archivo, recibe una URL" en todo el stack — WhatsApp (F3-T4) resuelve binarios adjuntando `metadata.media_base64`/`media_kind`/`mimetype` al mismo evento de `/comms/inbound`, y `ingestion_pipeline.py` decodifica y guarda en Storage desde ahí. La Captura del Dashboard sigue el mismo camino (`FileReader` → base64 → mismo payload), sin inventar infraestructura nueva. Limitación heredada y documentada en la UI: solo imagen/audio/PDF se transcriben automáticamente; otros tipos de archivo sin texto en el campo de nota quedan descartados silenciosamente por el pipeline (contenido vacío tras resolver medios).
 - **ESLint de Next.js 16 (`eslint-plugin-react-hooks@7`, reglas nuevas del "React Compiler"): `set-state-in-effect` y `purity` bloquean patrones que eran estándar hasta ahora.** `next build` NO corre ESLint (confirmado corriendo `npm run build` con los errores aún presentes: compiló y generó las 11 rutas sin problema) — pero `npm run lint` sí los reporta como error. El patrón "fetch en efecto, `setIsLoading(true)` síncrono antes del `.then()`" (usado en Timeline/Explain/Aprobaciones/NodeDetailPanel/auth) dispara `set-state-in-effect` en las 5 instancias; se dejaron con `eslint-disable-next-line` puntual y comentado (el directive debe ser el comentario INMEDIATAMENTE anterior a la línea marcada — un comentario explicativo de más de una línea ANTES del directive hace que "next line" apunte al propio comentario siguiente, no al código, y el disable queda "unused" sin suprimir nada real). El único caso resuelto sin disable: el cálculo de límites del slider de Timeline (`purity`, `Date.now()` durante un `useMemo`) se movió a capturarse una vez dentro del efecto de fetch y guardarse en estado (`nowMs`), quedando el `useMemo` puro.
-- **Bug de Windows encontrado de paso, NO corregido aquí (fuera de alcance de F4-T1):** `memory/src/infrastructure/adapters/faster_whisper_stt.py` falla siempre en Windows (`PermissionError` al reabrir un `NamedTemporaryFile` que el propio código mantiene abierto) — pre-existente de F3-T6, no causado por nada de esta fase. Marcado con `spawn_task` para una sesión aparte en vez de arreglarlo de paso.
+- **Bug de Windows encontrado de paso, NO corregido aquí (fuera de alcance de F4-T1):** `memory/src/infrastructure/adapters/faster_whisper_stt.py` falla siempre en Windows (`PermissionError` al reabrir un `NamedTemporaryFile` que el propio código mantiene abierto) — pre-existente de F3-T6, no causado por nada de esta fase. Se dejó anotado para atenderlo aparte en vez de arreglarlo de paso. **Corregido el 2026-12-07** (ver «Telegram en la consola, notas de voz y decisiones por tema»).
 - **Impacto:** `dashboard/` completo (nuevo: Next.js 16 + Cytoscape.js — `src/lib/{types,api-client,auth,object-type-style}.ts(x)`, `src/components/{Sidebar,NodeDetailPanel,EvidenceTree,ObjectTypeBadge,ErrorBanner}.tsx`, `src/app/{layout,page}.tsx`, `src/app/login/page.tsx`, `src/app/(dashboard)/{layout,search,graph,timeline,explain,cognitive,contradictions,approvals,capture}/page.tsx`, `.env.example`/`.env.local`). Backend: `memory/src/main.py` (`get_node_neighbors` bidireccional), `gateway/src/config.py` (`SERVICE_ROUTES["thinking"|"cognitive"]`), `agents/src/application/ports/approval.py` + `in_memory_approval_store.py` + `api/approvals_router.py` (`list_pending`/`GET /`), `schemas/mindos_schemas/api/v1/approval_dto.py` (`ListApprovalsResponse`). Tests: `memory/tests/test_relations_catalog.py` (+2), `gateway/tests/test_gateway.py` (extendido), `agents/tests/test_approvals_router.py` (+1). `.claude/launch.json` (nuevo, config `dashboard` para `preview_start`).
 
 ## [2026-07-22] F4-T3 — PWA de captura: sin next-pwa/Workbox, service worker escrito a mano
@@ -337,3 +337,56 @@ con fuentes. Sin probar todavía con un bot real (falta el token de @BotFather).
 **Pendiente:** fotos y notas de voz (hoy solo texto); entregar por Telegram los resultados de las
 rutinas (un `TelegramOutboundAdapter` en `comms` como el de WhatsApp); imagen Docker y servicio en
 `docker-compose` cuando MindOS viva en un servidor.
+
+## Memoria local que se guarda — 2026-12-07
+
+El stack local (`dev_stack.py`) trabajaba en memoria: cada reinicio borraba lo capturado, y eso no
+sirve para un bot que el equipo usa a lo largo de días.
+
+- **Una instancia propia de PostgreSQL** (`scripts/local_db.py`) en `~/MindOSData`, puerto 5433,
+  con pgvector compilado y cargado desde esa carpeta. No necesita Docker ni permisos de
+  administrador, y no toca otro PostgreSQL instalado.
+- Si existe, `dev_stack.py` la arranca, aplica las migraciones de Memory y Agents y la usa para
+  notas, versiones, relaciones, conversaciones, rutinas, uso y archivos capturados.
+  `DEV_STACK_STORE=in_memory` vuelve al modo anterior (útil para una demo desde cero).
+- La creación paso a paso está en `docs/demo/guia-demo.md` («Memoria que se guarda»).
+
+## Telegram en la consola, notas de voz y decisiones por tema — 2026-12-07
+
+Resuelve parte de lo pendiente del canal de Telegram (2026-12-01).
+
+- **Canal de cada conversación.** Las conversaciones guardan por qué canal llegaron (`consola`,
+  `telegram`, `rutina`) y quién escribió (migración `0003_conversation_channel` de agents).
+  `GET /api/v1/agents/assistant/conversations` lista las más recientes.
+- **Vista «Telegram» en la consola** con las conversaciones del bot, su autor y sus fuentes; se
+  actualiza cada 5 segundos.
+- **Notas de voz.** `POST /api/v1/memory/transcribe` recibe el audio tal cual (`Content-Type:
+  audio/*`, máximo 10 MB) y lo transcribe con faster-whisper en la misma máquina; no guarda nada en
+  la memoria. El bot descarga la nota, la transcribe por el Gateway, repite lo que escuchó y
+  contesta como si fuera texto. Límite de 10 minutos por audio.
+- **Consola publicada.** En Vercel, la pantalla de entrada consulta `/health` del Gateway local: si
+  responde (misma PC que el stack) se entra con normalidad; si no, queda en vista previa.
+- **Sesión vencida.** Un 401 cierra la sesión y lleva a «Entrar» en lugar de llenar cada vista de
+  errores de conexión.
+- **Decisiones por tema.** «¿Qué decidí sobre el TT?» devolvía cero decisiones:
+  - la búsqueda tomaba los candidatos más parecidos de toda la memoria y luego filtraba por
+    decisiones, y las notas que nombran el tema ocupaban todos los lugares. Ahora busca solo entre
+    decisiones (el filtro por tipo llega a pgvector);
+  - una decisión como «Usar YOLOv8s» no menciona el TT: está enlazada al proyecto con `DECIDES`.
+    También cuentan las decisiones que deciden sobre los nodos más parecidos al tema;
+  - los embeddings léxicos descartaban palabras de dos letras, así que «TT» o «IA» no contaban.
+    Las palabras vacías de dos letras siguen fuera.
+
+**Defectos encontrados en el camino:**
+- `FasterWhisperStt` fallaba siempre en Windows (el `PermissionError` anotado en F4-T1): reabría
+  por nombre un archivo temporal que seguía abierto. Ahora decodifica desde memoria.
+- La descarga «xet» de Hugging Face se quedaba en 0 bytes en Windows; el stack local fuerza la
+  descarga HTTP normal (`HF_HUB_DISABLE_XET=1`).
+- Una `ANTHROPIC_BASE_URL` vacía (PowerShell 7 la conserva con `$env:X = ''`) hacía fallar al
+  asistente con «Connection error». `dev_stack.py` la trata como no definida.
+
+**Configuración del stack local:** faster-whisper si está instalado (si no, el transcriptor
+simulado), modelo `base`, idioma `es`. `STT_MODEL_SIZE` y `STT_LANGUAGE` lo cambian.
+
+**Pendiente:** fotos y documentos por Telegram; entregar los resultados de las rutinas por
+Telegram; imagen Docker y servicio en `docker-compose` para el canal.
