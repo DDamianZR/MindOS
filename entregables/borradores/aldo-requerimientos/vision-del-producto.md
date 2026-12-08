@@ -32,7 +32,7 @@ El enunciado sigue la plantilla de visión de Karl Wiegers. La caja de producto 
 > **a diferencia de** un asistente de chat, que conserva fragmentos de conversaciones sin estructura, sin origen y sin rastro de cómo llegó a una conclusión,
 > **nuestro producto** trata la memoria como el producto y al asistente como la forma de hablar con ella: nada se borra, cada dato sabe de dónde vino, se puede preguntar qué estaba vigente en una fecha, y `/explain` reconstruye el razonamiento hasta las fuentes.
 
-La contraposición con «un asistente típico» está desarrollada en siete diferencias en `plan/09-agente-y-consola.md` (memoria estructurada, procedencia, tiempo, razonamiento auditable, contradicciones, captura en varios canales y agente con límites). El modelo C4 describe el mismo sistema como «Sistema Operativo de Conocimiento (KOS) personal» en `docs/c4/mindos.c4`.
+La contraposición con «un asistente típico» está desarrollada en siete diferencias en `plan/09-agente-y-consola.md` (memoria estructurada, procedencia, tiempo, razonamiento auditable, contradicciones, captura en varios canales y agente con límites).
 
 [[PENDIENTE: ¿el «para» es solo el dueño, o también quien presenta el sistema en la materia? Si el curso pide un cliente distinto del usuario, reescribe el sujeto.]]
 
@@ -67,7 +67,7 @@ Entra en el producto tal como está construido:
 - Asistente conversacional sobre Claude Sonnet 5.5 (`claude-sonnet-5-5` en `agents/src/config.py`), con herramientas de memoria, investigación web y rutinas.
 - Consola Next.js: grafo, línea de tiempo, asistente, rutinas, estadísticas y el catálogo de diagramas (`plan/04-interfaces.md`, `plan/09-agente-y-consola.md`).
 
-El diagrama general de casos de uso, captura y consulta, está en la consola: [`/diagrams?d=1.1`](/diagrams?d=1.1).
+El diagrama general de casos de uso, captura y consulta, está en la consola: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 ### Límites: qué no hace
 
@@ -84,8 +84,8 @@ El diagrama general de casos de uso, captura y consulta, está en la consola: [`
 ## Referencias
 
 - Wiegers, The Vision Statement. La actividad «Design the Product Box» aporta nombre, eslogan, beneficios y características.
-- Archivos del repositorio en los que se basa: `plan/README.md`, `plan/09-agente-y-consola.md`, `plan/08-asistente-personal-claude.md`, `plan/05-automatizacion.md`, `plan/07-runway-a-produccion.md`, `plan/04-interfaces.md`, `docs/c4/mindos.c4`, `docs/uml/src/comportamiento/casos-de-uso-captura.puml`, `docs/uml/src/comportamiento/casos-de-uso-consulta.puml`, `gateway/src/config.py`, `gateway/src/main.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/cognitive_queries.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `agents/src/config.py`, `agents/src/application/assistant/system_prompt.py`, `agents/src/application/assistant/toolbox.py`, `telegram/src/application/services/conversation_service.py`.
-- Diagrama existente: [`/diagrams?d=1.1`](/diagrams?d=1.1).
+- Archivos del repositorio en los que se basa: `plan/README.md`, `plan/09-agente-y-consola.md`, `plan/08-asistente-personal-claude.md`, `plan/05-automatizacion.md`, `plan/07-runway-a-produccion.md`, `plan/04-interfaces.md`, `gateway/src/config.py`, `gateway/src/main.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/cognitive_queries.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `agents/src/config.py`, `agents/src/application/assistant/system_prompt.py`, `agents/src/application/assistant/toolbox.py`, `telegram/src/application/services/conversation_service.py`.
+- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 ## Uso de IA
 

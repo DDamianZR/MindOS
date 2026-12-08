@@ -301,7 +301,6 @@ hay tiempo, abre <http://localhost:3000/produccion> para mostrar el camino a pro
 | La búsqueda no encuentra algo | La búsqueda local es por palabras, no por sinónimos | Usa palabras que aparezcan en la nota (`baches`, `beca`, `parcial`) |
 | El asistente responde en «modo demostración» | No hay `ANTHROPIC_API_KEY` en el `.env` | Agrega la clave y reinicia `dev_stack.py` |
 | La guía dice «No encontré…» | La demo no está cargada o se reinició la memoria | `python scripts/demo_escom.py` y vuelve a pulsar Siguiente |
-| `/produccion` da error 500 por `mermaid` | Faltan dependencias del Dashboard | `npm --prefix dashboard install` y reinicia el Dashboard |
 | El bot dice «Escuché: [Simulación STT…]» | faster-whisper no está instalado y el stack usa el transcriptor simulado | `pip install faster-whisper` y reinicia `dev_stack.py` |
 | El bot contesta «No pude escuchar ese audio» | Falló la descarga del modelo o el audio no se pudo leer | Revisa la conexión y la salida de Memory; la primera nota de voz tarda más porque descarga el modelo |
 | La consola manda a «Entrar» a media demo | La sesión venció (o el Gateway la rechazó) | Vuelve a iniciar sesión; la consola cierra la sesión vencida en vez de mostrar errores en cada vista |

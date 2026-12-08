@@ -28,7 +28,7 @@ Copia `.env.example` a `.env.local` si el Gateway no está en `http://localhost:
 | Memoria | `/search`, `/graph`, `/timeline`, `/capture` | Buscar, grafo de relaciones, versiones en el tiempo y captura. |
 | Pensamiento | `/explain`, `/cognitive`, `/contradictions` | Razonamiento, las siete preguntas y contradicciones. |
 | Agentes | `/routines`, `/approvals` | Rutinas programadas y aprobaciones pendientes. |
-| Diagramas | `/diagrams` | Catálogo de diagramas de arquitectura. |
+| Diagramas | `/diagrams` | Los diagramas del documento de entregables (capturas de draw.io), por fase. |
 | Producción | `/produccion` | El camino a producción; se ve sin iniciar sesión. |
 
 La consola también es una PWA: se puede instalar y recibe lo que se comparte desde el celular
@@ -56,4 +56,3 @@ donde corre MindOS. Al abrirla, la pantalla de entrada consulta `GET /health` de
 | `npm run dev` | Servidor de desarrollo. |
 | `npm run build` / `npm start` | Compilación y servidor de producción. |
 | `npm run lint` | ESLint. |
-| `node scripts/check-diagrams.mjs` | Valida el catálogo de diagramas sin navegador: la forma de cada entrada y que cada código Mermaid parsee. |

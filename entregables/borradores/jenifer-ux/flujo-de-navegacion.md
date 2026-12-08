@@ -20,9 +20,8 @@
 
 ## Contenido
 
-La consola modela la navegación como páginas de Next.js. La sesión no la decide el servidor: vive en `localStorage` bajo la clave `mindos_session` (`dashboard/src/lib/auth.tsx`). El mismo menú acompaña a todas las vistas autenticadas y el logo enlaza con `/inicio`. El diagrama de flujo ya publicado está en [Diagrama de navegación](/diagrams?d=5.7). Este artefacto lo reescribe como máquina de estados: cada estado es una pantalla real (`dashboard/src/app/**/page.tsx`) y cada transición es un clic o un `router.replace` del código.
+La consola modela la navegación como páginas de Next.js. La sesión no la decide el servidor: vive en `localStorage` bajo la clave `mindos_session` (`dashboard/src/lib/auth.tsx`). El mismo menú acompaña a todas las vistas autenticadas y el logo enlaza con `/inicio`. El diagrama de flujo ya publicado está en [Diagrama de navegación](/diagrams?d=navegacion). Este artefacto lo reescribe como máquina de estados: cada estado es una pantalla real (`dashboard/src/app/**/page.tsx`) y cada transición es un clic o un `router.replace` del código.
 
-La arquitectura de información del mismo menú está en [Diagrama de arquitectura de información](/diagrams?d=5.8). El recorrido de login hasta una cita está en [User Flow](/diagrams?d=5.1).
 
 [[PENDIENTE: ¿qué cambiarías de agrupar el menú por lo que la persona viene a hacer (Inicio, Asistente, Memoria, Pensamiento, Agentes, Diagramas) y no por servicio de backend?]]
 
@@ -56,44 +55,7 @@ Mientras `AuthGuard` no tiene sesión, la ruta privada no llega a pintarse: mues
 
 ### 2. Máquina de estados
 
-```mermaid
-stateDiagram-v2
-  [*] --> raiz: abrir la consola
-  [*] --> capturar: PWA start_url o compartir
-
-  raiz --> login: sin mindos_session
-  raiz --> inicio: con sesion
-
-  login --> inicio: Entrar correcto, sin from
-  login --> capturar: Entrar correcto, from de captura o de compartir
-  login --> produccion: vista previa, Ver el camino a produccion
-  produccion --> login: Entrar, o Entrar a la consola
-
-  state "Rutas con AuthGuard" as privadas {
-    [*] --> inicio
-    inicio --> asistente: Preguntar
-    inicio --> capturar: Capturar algo, o Capturar la primera nota
-    inicio --> razonar: pensamiento reciente
-    asistente --> razonar: cita o fuente de memoria
-    asistente --> rutinas: Revisarla en Rutinas
-    buscar --> razonar: Ver como llegue a esto
-    grafo --> razonar: Ver como llegue a esto
-    preguntas --> razonar: Ir a razonamiento
-    diagramas --> produccion: Camino a produccion
-
-    inicio --> buscar: menu Memoria
-    inicio --> grafo: menu Memoria
-    inicio --> tiempo: menu Memoria
-    inicio --> preguntas: menu Pensamiento
-    inicio --> contras: menu Pensamiento
-    inicio --> rutinas: menu Agentes
-    inicio --> aprobaciones: menu Agentes
-    inicio --> diagramas: menu Diagramas
-  }
-
-  privadas --> login: sin sesion, o Cerrar sesion
-  login --> privadas: Entrar correcto con from
-```
+![Flujo de navegación de la consola](../../documento-word/capturas/d-navegacion.png)
 
 El menú real no pasa por Inicio. Desde cualquier pantalla privada, `TopNav` enlaza las seis secciones y, si la sección tiene hijos, la subnavegación (`dashboard/src/components/TopNav.tsx`). El diagrama usa Inicio como origen de esas flechas para no dibujar el producto cartesiano. La tabla de la sección 3 lista el origen verdadero: cualquier ruta del grupo `(dashboard)`.
 
@@ -126,7 +88,6 @@ El menú real no pasa por Inicio. Desde cualquier pantalla privada, `TopNav` enl
 | `/cognitive` | «Ir a razonamiento» en la séptima pregunta | `/explain` | `cognitive/page.tsx` |
 | `/diagrams` | «Camino a producción» | `/produccion` | `diagrams/page.tsx` |
 | `/diagrams` | Elegir un diagrama | La misma ruta con `?d=<id>` (`router.replace`, sin scroll) | `diagrams/page.tsx` |
-| `/diagrams` | «C4 interactivo» | `https://ddamianzr.github.io/MindOS/` en otra pestaña | `diagrams/page.tsx` |
 | Instalación PWA | Arranque | `/capture` (`start_url`) | `dashboard/src/app/manifest.ts` |
 | Compartir hacia la PWA | El service worker intercepta | `/capture?shared=1`; al leer la cache, `history.replaceState` deja la URL en `/capture` | `dashboard/public/sw.js`, `capture/page.tsx` |
 
@@ -171,7 +132,7 @@ En `lg` o más el menú es horizontal. Por debajo de `lg` es un cajón de `w-80`
 
 - OMG, *OMG Unified Modeling Language*, diagrama de máquina de estados. [[PENDIENTE: edición y apartado que pide el PDF del curso]]
 - Scott W. Ambler, *User Interface Flow Diagram* (Agile Modeling), como antecedente del flujo de pantallas. [[PENDIENTE: confirmar si el curso cita a Ambler o a otra fuente]]
-- Archivos del repositorio en los que se basa: `dashboard/src/app/page.tsx`, `dashboard/src/app/login/page.tsx`, `dashboard/src/app/produccion/page.tsx`, `dashboard/src/app/(dashboard)/layout.tsx`, `dashboard/src/app/(dashboard)/inicio/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/graph/page.tsx`, `dashboard/src/app/(dashboard)/timeline/page.tsx`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/cognitive/page.tsx`, `dashboard/src/app/(dashboard)/contradictions/page.tsx`, `dashboard/src/app/(dashboard)/routines/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/app/(dashboard)/diagrams/page.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/NodeDetailPanel.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/components/guide/DemoGuide.tsx`, `dashboard/src/lib/auth.tsx`, `dashboard/src/app/manifest.ts`, `dashboard/src/app/api/share-target/route.ts`, `dashboard/public/sw.js`, `gateway/src/main.py`, `dashboard/src/content/diagrams/ux-ui.ts`.
+- Archivos del repositorio en los que se basa: `dashboard/src/app/page.tsx`, `dashboard/src/app/login/page.tsx`, `dashboard/src/app/produccion/page.tsx`, `dashboard/src/app/(dashboard)/layout.tsx`, `dashboard/src/app/(dashboard)/inicio/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/graph/page.tsx`, `dashboard/src/app/(dashboard)/timeline/page.tsx`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/cognitive/page.tsx`, `dashboard/src/app/(dashboard)/contradictions/page.tsx`, `dashboard/src/app/(dashboard)/routines/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/app/(dashboard)/diagrams/page.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/NodeDetailPanel.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/components/guide/DemoGuide.tsx`, `dashboard/src/lib/auth.tsx`, `dashboard/src/app/manifest.ts`, `dashboard/src/app/api/share-target/route.ts`, `dashboard/public/sw.js`, `gateway/src/main.py`.
 
 ## Uso de IA
 

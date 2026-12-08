@@ -24,9 +24,7 @@ Hay dos despliegues distintos y no hay que mezclarlos. El de las presentaciones 
 
 Diagramas ya hechos:
 
-- Despliegue UML del compose, volúmenes, navegador y estación: [/diagrams?d=1.7](/diagrams?d=1.7) (`docs/uml/src/estructura/despliegue.puml`).
-- Estación de trabajo frente al servidor Ubuntu: [/diagrams?d=6.1](/diagrams?d=6.1).
-- Contenedores, memoria máxima y orden de arranque: [/diagrams?d=6.6](/diagrams?d=6.6).
+- Despliegue UML del compose, volúmenes, navegador y estación: [diagrama «Despliegue»](/diagrams?d=despliegue).
 - Plan y avance: [/produccion](/produccion) (`dashboard/src/app/produccion/page.tsx`, datos en `dashboard/src/content/produccion.ts`).
 
 ### 1. Despliegue de las presentaciones
@@ -83,9 +81,9 @@ El resto está en la red puente `mindos-net`, sin puerto de anfitrión. Se alcan
 
 Volúmenes con nombre: `postgres_data`, `redis_data`, `storage_data` (adjuntos de Memory en `/data/storage`), `traefik_certs`, `whatsapp_auth`. No hay volumen `minio_data`: el compose fija `STORAGE_TYPE: local_fs`.
 
-La consola no es un servicio de este archivo. `DASHBOARD_URL` sigue en `http://localhost:3000` si no se sobreescribe. [/diagrams?d=3.2](/diagrams?d=3.2) y [/diagrams?d=6.1](/diagrams?d=6.1) la dejan en la estación. La página [/produccion](/produccion), en el diagrama «Despliegue objetivo», la dibuja detrás de Traefik y también dibuja MinIO y una copia cifrada. Ese dibujo es el plan (`dashboard/src/content/produccion.ts` lo dice en el comentario de cabecera), no el compose.
+La consola no es un servicio de este archivo. `DASHBOARD_URL` sigue en `http://localhost:3000` si no se sobreescribe. Se queda en la estación. La página [/produccion](/produccion) la pone detrás de Traefik y también dibuja MinIO y una copia cifrada. Ese dibujo es el plan (`dashboard/src/content/produccion.ts` lo dice en el comentario de cabecera), no el compose.
 
-En esa misma página, el stage «Arranque en el servidor» está `en_curso` y la puerta que pide es: el stack levanta sano con Docker en el servidor. «Expuesto y seguro» y «Go-live» están `pendiente`. El plan describe el servidor Ubuntu 24/7, i7-1065G7, 16 GB, sin GPU dedicada (`plan/README.md` y `plan/06-produccion-despliegue.md`). No hay en el repositorio un script que instale ese compose en el servidor ([/diagrams?d=6.5](/diagrams?d=6.5)).
+En esa misma página, el stage «Arranque en el servidor» está `en_curso` y la puerta que pide es: el stack levanta sano con Docker en el servidor. «Expuesto y seguro» y «Go-live» están `pendiente`. El plan describe el servidor Ubuntu 24/7, i7-1065G7, 16 GB, sin GPU dedicada (`plan/README.md` y `plan/06-produccion-despliegue.md`). No hay en el repositorio un script que instale ese compose en el servidor.
 
 [[PENDIENTE: el día de la entrega, ¿el servidor ya corre este compose o el objetivo sigue solo en el archivo? Si ya corre, anota fecha y qué stage de /produccion quedó en «hecho». No inventes una URL pública.]]
 
@@ -93,65 +91,9 @@ En esa misma página, el stage «Arranque en el servidor» está `en_curso` y la
 
 ### 3. Diagrama de despliegue
 
-[/diagrams?d=1.7](/diagrams?d=1.7) es el despliegue del compose. [/diagrams?d=6.1](/diagrams?d=6.1) junta estación y servidor. [/diagrams?d=6.6](/diagrams?d=6.6) es el orden entre contenedores. El dibujo de abajo pone los dos nodos uno junto al otro.
+[diagrama «Despliegue»](/diagrams?d=despliegue) es el despliegue del compose. El dibujo de abajo pone los dos nodos uno junto al otro.
 
-```mermaid
-flowchart TB
-  subgraph pc ["Nodo de presentación: PC Windows, sin Docker, bajo demanda"]
-    nav["Navegador"]
-    consola["Consola Next.js<br/>localhost:3000"]
-    gwL["Gateway<br/>127.0.0.1:8000"]
-    memL["Memory<br/>127.0.0.1:8001<br/>adaptadores en memoria"]
-    agL["Agents<br/>127.0.0.1:8002"]
-    coL["Comms<br/>127.0.0.1:8003"]
-    tgL["Canal Telegram<br/>solo si hay token"]
-    nav --> consola
-    consola -->|HTTP| gwL
-    tgL -->|HTTP| gwL
-    gwL --> memL
-    gwL --> agL
-    gwL --> coL
-    coL -->|captura por HTTP| memL
-    agL --> memL
-  end
-  tgApi["API de Telegram"]
-  claude["API de Claude"]
-  tgL -->|getUpdates| tgApi
-  agL -.->|si hay credencial| claude
-
-  subgraph servidor ["Nodo objetivo: servidor Ubuntu, infra/docker-compose.yml"]
-    ollama["Ollama en el anfitrión<br/>puerto 11434"]
-    traefik["Traefik v3.1<br/>80 y 443 publicados"]
-    subgraph red ["Red mindos-net, sin puertos de anfitrión"]
-      gw["Gateway :8000"]
-      mem["Memory :8001"]
-      ag["Agents :8002"]
-      comms["Comms :8003"]
-      wa["WhatsApp :8004"]
-      mcp["MCP :8005"]
-      pg[("PostgreSQL 16<br/>volumen postgres_data")]
-      redis[("Redis 7<br/>volumen redis_data")]
-      disco[("Adjuntos<br/>volumen storage_data")]
-    end
-    traefik --> gw
-    gw --> mem
-    gw --> ag
-    gw --> comms
-    gw --> mcp
-    gw --> redis
-    mem --> pg
-    mem --> redis
-    mem --> disco
-    ag --> pg
-    ag --> mem
-    comms --> redis
-    comms --> wa
-    mem --> ollama
-    ag --> ollama
-  end
-  ag -->|HTTPS| claude
-  wa --> whatsappExt["WhatsApp"]
-```
+![Despliegue: nodo de presentación y nodo objetivo](../../documento-word/capturas/b-modelo-de-despliegue-1.png)
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
@@ -170,7 +112,7 @@ flowchart TB
 | Servidor Ubuntu, objetivo | `mindos-migrate` y `mindos-migrate-agents` | La imagen de Memory o de Agents, comando Alembic `upgrade head` | Una ejecución. `restart: "no"`. |
 | Servidor Ubuntu, objetivo | `mindos-traefik` | Imagen `traefik:v3.1` | Certificados en `traefik_certs` |
 | Anfitrión del servidor | Proceso Ollama | Fuera del compose | Modelos en el anfitrión. El compose no declara volumen de modelos. |
-| GitHub Actions | Imágenes con etiqueta `:ci` y el build de la consola | `.github/workflows/ci.yml` | No se publican y no se instalan en el servidor ([/diagrams?d=6.3](/diagrams?d=6.3)). |
+| GitHub Actions | Imágenes con etiqueta `:ci` y el build de la consola | `.github/workflows/ci.yml` | No se publican y no se instalan en el servidor. |
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
@@ -216,8 +158,8 @@ El compose del servidor no forma parte de este procedimiento. La página [/produ
 
 - Bruegge, B. y Dutoit, A. H. *Object-Oriented Software Engineering: Using UML, Patterns, and Java*. Capítulo 6 (descomposición en subsistemas) y capítulo 7 (asignación de subsistemas a procesadores y componentes, el modelo de hardware y software). [[PENDIENTE: edición, año y páginas del PDF del curso]]
 - Brown, S. *The C4 model*. Diagrama de despliegue. <https://c4model.com/>.
-- Diagramas: [/diagrams?d=1.7](/diagrams?d=1.7), [/diagrams?d=6.1](/diagrams?d=6.1), [/diagrams?d=6.6](/diagrams?d=6.6). Página de plan: [/produccion](/produccion).
-- Archivos del repositorio: `scripts/dev_stack.py`, `scripts/demo_escom.py`, `docs/demo/guia-demo.md`, `infra/docker-compose.yml`, `memory/Dockerfile`, `agents/Dockerfile`, `gateway/Dockerfile`, `comms/Dockerfile`, `whatsapp/Dockerfile`, `mcp_server/Dockerfile`, `memory/src/main.py`, `agents/src/config.py`, `agents/src/main.py`, `gateway/src/config.py`, `telegram/src/main.py`, `telegram/src/infrastructure/adapters/telegram_bot_api.py`, `dashboard/package.json`, `dashboard/src/content/produccion.ts`, `dashboard/src/app/produccion/page.tsx`, `dashboard/src/content/diagrams/infraestructura.ts`, `dashboard/src/content/diagrams/uml.ts`, `plan/README.md`, `plan/06-produccion-despliegue.md`, `plan/07-runway-a-produccion.md`, `.github/workflows/ci.yml`.
+- Diagramas: [diagrama «Despliegue»](/diagrams?d=despliegue). Página de plan: [/produccion](/produccion).
+- Archivos del repositorio: `scripts/dev_stack.py`, `scripts/demo_escom.py`, `docs/demo/guia-demo.md`, `infra/docker-compose.yml`, `memory/Dockerfile`, `agents/Dockerfile`, `gateway/Dockerfile`, `comms/Dockerfile`, `whatsapp/Dockerfile`, `mcp_server/Dockerfile`, `memory/src/main.py`, `agents/src/config.py`, `agents/src/main.py`, `gateway/src/config.py`, `telegram/src/main.py`, `telegram/src/infrastructure/adapters/telegram_bot_api.py`, `dashboard/package.json`, `dashboard/src/content/produccion.ts`, `dashboard/src/app/produccion/page.tsx`, `plan/README.md`, `plan/06-produccion-despliegue.md`, `plan/07-runway-a-produccion.md`, `.github/workflows/ci.yml`.
 
 ## Uso de IA
 

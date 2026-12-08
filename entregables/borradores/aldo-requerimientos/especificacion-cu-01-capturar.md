@@ -20,7 +20,7 @@
 
 ## Contenido
 
-El caso de uso de captura ya está dibujado en el catálogo: [diagrama de casos de uso](/diagrams?d=1.1). La secuencia de un mensaje de WhatsApp hasta la ingesta está en [diagrama de secuencia](/diagrams?d=1.3). El interior de `POST /api/v1/memory/ingest` está en [arquitectura de bajo nivel](/diagrams?d=3.6). No se redibujan aquí.
+El caso de uso de captura ya está dibujado en el catálogo: [diagrama de casos de uso](/diagrams?d=casos-de-uso). La secuencia de un mensaje de WhatsApp hasta la ingesta está en [diagrama de secuencia](/diagrams?d=secuencia). No se redibujan aquí.
 
 Actor del diagrama: «Dueño de MindOS». [[PENDIENTE: ¿el curso exige un nombre de persona o basta el rol del diagrama?]]
 
@@ -194,7 +194,7 @@ El pipeline y MCP persisten con `IngestKnowledgeRequest` / `IngestKnowledgeRespo
 | `on_duplicate` | No | `link` (default), `new_version`, `force_new` |
 | `node_id` | No | Si viene, es actualización de ese nodo |
 
-Tablas: `knowledge_nodes`, `knowledge_node_versions`, `sources`, `relations` (si hay `DUPLICATE_OF` o auto-enlace), `knowledge_event_log`. El diccionario de columnas está en el borrador del diccionario de datos. Diagrama: [diccionario de datos](/diagrams?d=2.6).
+Tablas: `knowledge_nodes`, `knowledge_node_versions`, `sources`, `relations` (si hay `DUPLICATE_OF` o auto-enlace), `knowledge_event_log`. El diccionario de columnas está en el borrador del diccionario de datos. Diagrama: [diccionario de datos](/diagrams?d=diccionario).
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? `author` cabe en 100 caracteres y un JID o un nombre largo puede no caber; el código no lo recorta.]]
 
@@ -203,7 +203,7 @@ Tablas: `knowledge_nodes`, `knowledge_node_versions`, `sources`, `relations` (si
 - Cockburn, Alistair. *Writing Effective Use Cases*. El texto de la sección 1 sigue ese esquema (actor, precondiciones, disparador, flujo básico, extensiones, postcondiciones).
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*. Historias, criterios de aceptación y pruebas de aceptación.
 - [[PENDIENTE: página o edición del PDF del curso que pide esta especificación]]
-- Archivos del repositorio: `docs/uml/src/comportamiento/casos-de-uso-captura.puml`; `dashboard/src/content/diagrams/uml.ts` (id 1.1 y 1.3); `dashboard/src/content/diagrams/arquitectura.ts` (id 3.6); `comms/src/main.py`; `comms/src/cli.py`; `whatsapp/src/message_utils.js`; `telegram/src/application/services/conversation_service.py`; `mcp_server/mindos_mcp/server.py`; `mcp_server/mindos_mcp/mindos_client.py`; `memory/src/main.py`; `memory/src/application/services/ingestion_pipeline.py`; `memory/src/config.py`; `memory/src/application/services/contradiction_detector.py`; `gateway/src/main.py`; `gateway/src/config.py`; `agents/src/application/assistant/toolbox.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/domain/source.py`; `schemas/mindos_schemas/domain/object_type.py`; `dashboard/src/app/(dashboard)/capture/page.tsx`; `dashboard/src/lib/api-client.ts`.
+- Archivos del repositorio: `comms/src/main.py`; `comms/src/cli.py`; `whatsapp/src/message_utils.js`; `telegram/src/application/services/conversation_service.py`; `mcp_server/mindos_mcp/server.py`; `mcp_server/mindos_mcp/mindos_client.py`; `memory/src/main.py`; `memory/src/application/services/ingestion_pipeline.py`; `memory/src/config.py`; `memory/src/application/services/contradiction_detector.py`; `gateway/src/main.py`; `gateway/src/config.py`; `agents/src/application/assistant/toolbox.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/domain/source.py`; `schemas/mindos_schemas/domain/object_type.py`; `dashboard/src/app/(dashboard)/capture/page.tsx`; `dashboard/src/lib/api-client.ts`.
 
 ## Uso de IA
 

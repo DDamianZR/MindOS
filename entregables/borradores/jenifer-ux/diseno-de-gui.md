@@ -20,11 +20,11 @@
 
 ## Contenido
 
-Descripción de la interfaz de la consola para la especificación de requerimientos. Cada pantalla es un `page.tsx` real. Los textos entre comillas son los que muestra el código. El flujo de cómo se llega a cada una está en `entregables/borradores/jenifer-ux/flujo-de-navegacion.md` y en [Diagrama de navegación](/diagrams?d=5.7).
+Descripción de la interfaz de la consola para la especificación de requerimientos. Cada pantalla es un `page.tsx` real. Los textos entre comillas son los que muestra el código. El flujo de cómo se llega a cada una está en `entregables/borradores/jenifer-ux/flujo-de-navegacion.md` y en [Diagrama de navegación](/diagrams?d=navegacion).
 
 ### Casos de uso de trabajo
 
-El repositorio no numera CU-01 a CU-05. Los nombres de abajo salen de los casos dibujados en `docs/uml/src/comportamiento/casos-de-uso-captura.puml` y `docs/uml/src/comportamiento/casos-de-uso-consulta.puml`, agrupados para que cada pantalla de la consola tenga un identificador.
+El repositorio no numera CU-01 a CU-05. Los nombres de abajo salen del [diagrama «Casos de uso»](/diagrams?d=casos-de-uso), agrupados para que cada pantalla de la consola tenga un identificador.
 
 | Id | Caso (nombre en el UML) | Pantallas |
 |---|---|---|
@@ -104,13 +104,13 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 **Propósito.** Mostrar el plan de producción sin sesión. El comentario del archivo lo dice: página pública, fuera del grupo con sesión.
 
-**Elementos.** Logo, «Entrar», título «De tu PC a tu servidor.», contadores de stages en curso, pendientes y diagramas (salidos de `PRODUCTION_STAGES` y `PRODUCTION_DIAGRAMS`), lista de stages con insignia Hecho / En curso / Pendiente, y un diagrama Mermaid por pieza. Pie: «Página pública: no incluye direcciones, dominios, puertos internos ni secretos.» y «Entrar a la consola».
+**Elementos.** Logo, «Entrar», título «De tu PC a tu servidor.», contadores de stages en curso y pendientes (salidos de `PRODUCTION_STAGES`) y lista de stages con insignia Hecho / En curso / Pendiente. Pie: «Página pública: no incluye direcciones, dominios, puertos internos ni secretos.» y «Entrar a la consola».
 
-**Estados.** El contenido es estático del módulo `dashboard/src/content/produccion.ts`. No hay vacío de datos remotos. Cada diagrama Mermaid pasa por carga, listo o error de sintaxis (mensajes en la sección de Diagramas).
+**Estados.** El contenido es estático del módulo `dashboard/src/content/produccion.ts`. No hay vacío de datos remotos ni estado de carga.
 
-**Mensajes de error.** Los del visor Mermaid, si un diagrama no dibuja.
+**Mensajes de error.** Ninguno: la página no pide datos.
 
-**Accesibilidad y responsive.** Hero en una columna y, desde `md`, en dos. Stages: 1 columna, 2 desde `sm`, 4 desde `lg`. Anclas con `scroll-mt-8`.
+**Accesibilidad y responsive.** Hero en una columna y, desde `md`, en dos. Stages: 1 columna, 2 desde `sm`, 4 desde `lg`.
 
 [[PENDIENTE: decisión de diseño y por qué — esta página es pública y el resto de la consola no. Confirmar si CU-01 le queda bien o queda fuera de los cinco casos.]]
 
@@ -377,15 +377,15 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 ### `/diagrams` Diagramas — fuera de CU-01 a CU-05
 
-**Propósito.** Recorrer el catálogo. Setenta y ocho diagramas en ocho familias; el plan marca 64 generados, 11 existentes y 3 que no aplican (`plan/09-agente-y-consola.md`, F8-T7).
+**Propósito.** Ver los 27 diagramas de este documento sin abrir el Word. Son las mismas capturas de draw.io, ordenadas por fase (Requerimientos, Análisis, Diseño e Implementación). Cada uno dice su sección del documento y su archivo editable.
 
-**Elementos.** «Diagramas», «cómo está hecho MindOS», «Camino a producción», «C4 interactivo», contadores Generados / Existentes / No aplican, familias, ficha del diagrama elegido (`?d=`) y visor.
+**Elementos.** «Diagramas», «cómo está hecho MindOS», «Camino a producción», un contador por fase, filtros por fase, ficha del diagrama elegido (`?d=`), la imagen (al pulsarla se abre en tamaño completo), «Anterior» y «Siguiente», y las tarjetas de la fase.
 
-**Estados.** Carga: «Cargando los diagramas.» y esqueletos. Vacíos: «No hay diagramas generados para revisar.» y «El catálogo todavía no tiene diagramas.»
+**Estados.** Carga: «Cargando los diagramas.» y esqueletos. No tiene estado vacío: la lista es fija (`dashboard/src/content/diagrams.ts`).
 
-**Mensajes de error.** «No se pudo mostrar la imagen de este diagrama.» «Este diagrama no tiene una imagen para mostrar.» «Este diagrama tiene un error de sintaxis y no se pudo dibujar.» Al copiar: «Copiado» o «No se pudo copiar».
+**Mensajes de error.** Ninguno propio. Si `?d=` no corresponde a ningún diagrama, se muestra el primero.
 
-**Accesibilidad y responsive.** El error de sintaxis incluye un desplegable «Detalle técnico del error». Las tablas del visor parten palabras (`break-words`). Hay scroll horizontal en el Mermaid cuando no cabe.
+**Accesibilidad y responsive.** Cada imagen lleva como texto alternativo la descripción del diagrama. Los filtros son botones con `aria-pressed` y la tarjeta activa, `aria-current`. Tarjetas: 1 columna, 2 desde `sm`, 3 desde `lg`; la imagen ocupa el ancho disponible.
 
 [[PENDIENTE: decisión de diseño y por qué — el catálogo vive dentro de la consola autenticada. Decidir si entra en algún CU o se documenta aparte.]]
 
@@ -403,7 +403,7 @@ No es una ruta. Si `getAssistantStatus()` devuelve `provider === "demo"`, encima
 
 - Karl Wiegers y Joy Beatty, *Software Requirements*, especificación de la interfaz de usuario. [[PENDIENTE: edición, capítulo y páginas que pide el curso]]
 - W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, como marco de las relaciones de contraste anotadas en `globals.css`. [[PENDIENTE: confirmar si el curso pide WCAG o solo la descripción de la GUI]]
-- Archivos del repositorio en los que se basa: `plan/09-agente-y-consola.md`, `dashboard/src/app/globals.css`, `dashboard/src/app/layout.tsx`, `dashboard/src/components/ui.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/ErrorBanner.tsx`, `dashboard/src/components/NodeDetailPanel.tsx`, `dashboard/src/components/assistant/Composer.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/components/diagrams/DiagramViewer.tsx`, `dashboard/src/components/diagrams/MermaidDiagram.tsx`, `dashboard/src/app/page.tsx`, `dashboard/src/app/login/page.tsx`, `dashboard/src/app/produccion/page.tsx`, `dashboard/src/app/(dashboard)/inicio/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/graph/page.tsx`, `dashboard/src/app/(dashboard)/timeline/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/cognitive/page.tsx`, `dashboard/src/app/(dashboard)/contradictions/page.tsx`, `dashboard/src/app/(dashboard)/routines/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/diagrams/page.tsx`, `dashboard/src/lib/routines-client.ts`, `dashboard/src/lib/assistant-client.ts`, `gateway/src/main.py`, `docs/uml/src/comportamiento/casos-de-uso-captura.puml`, `docs/uml/src/comportamiento/casos-de-uso-consulta.puml`, `scripts/demo_escom.py`.
+- Archivos del repositorio en los que se basa: `plan/09-agente-y-consola.md`, `dashboard/src/app/globals.css`, `dashboard/src/app/layout.tsx`, `dashboard/src/components/ui.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/ErrorBanner.tsx`, `dashboard/src/components/NodeDetailPanel.tsx`, `dashboard/src/components/assistant/Composer.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/app/page.tsx`, `dashboard/src/app/login/page.tsx`, `dashboard/src/app/produccion/page.tsx`, `dashboard/src/app/(dashboard)/inicio/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/graph/page.tsx`, `dashboard/src/app/(dashboard)/timeline/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/cognitive/page.tsx`, `dashboard/src/app/(dashboard)/contradictions/page.tsx`, `dashboard/src/app/(dashboard)/routines/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/diagrams/page.tsx`, `dashboard/src/lib/routines-client.ts`, `dashboard/src/lib/assistant-client.ts`, `gateway/src/main.py`, `scripts/demo_escom.py`.
 
 ## Uso de IA
 

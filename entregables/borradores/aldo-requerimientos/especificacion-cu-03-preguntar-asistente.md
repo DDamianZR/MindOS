@@ -20,7 +20,7 @@
 
 ## Contenido
 
-El turno del asistente, sus herramientas y el canal de Telegram ya están en el catálogo: [arquitectura de agentes](/diagrams?d=8.1), [invocación de herramientas](/diagrams?d=8.4), [integración MCP](/diagrams?d=8.5). Este caso es la pregunta del dueño al asistente de MindOS (consola o Telegram), no la herramienta `mindos_search` de un cliente MCP. Esa búsqueda directa es CU-02.
+El turno del asistente ya está dibujado en [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo) y en [diagrama «Comunicación de un turno»](/diagrams?d=comunicacion). Este caso es la pregunta del dueño al asistente de MindOS (consola o Telegram), no la herramienta `mindos_search` de un cliente MCP. Esa búsqueda directa es CU-02.
 
 ### 1. Texto de especificación
 
@@ -191,7 +191,7 @@ Las aprobaciones de CU-04 no las crea este chat: las crea el ejecutor de capacid
 - Cockburn, Alistair. *Writing Effective Use Cases*.
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*.
 - [[PENDIENTE: página o edición del PDF del curso]]
-- Archivos del repositorio: `agents/src/api/assistant_router.py`; `agents/src/application/assistant/toolbox.py`; `agents/src/main.py`; `agents/src/config.py`; `schemas/mindos_schemas/api/v1/assistant_dto.py`; `gateway/src/main.py`; `dashboard/src/app/(dashboard)/assistant/page.tsx`; `dashboard/src/components/assistant/Composer.tsx`; `telegram/src/main.py`; `telegram/src/application/services/conversation_service.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `dashboard/src/content/diagrams/inteligencia-artificial.ts` (ids 8.1, 8.4 y 8.5).
+- Archivos del repositorio: `agents/src/api/assistant_router.py`; `agents/src/application/assistant/toolbox.py`; `agents/src/main.py`; `agents/src/config.py`; `schemas/mindos_schemas/api/v1/assistant_dto.py`; `gateway/src/main.py`; `dashboard/src/app/(dashboard)/assistant/page.tsx`; `dashboard/src/components/assistant/Composer.tsx`; `telegram/src/main.py`; `telegram/src/application/services/conversation_service.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`.
 
 ## Uso de IA
 

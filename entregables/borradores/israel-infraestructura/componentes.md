@@ -24,10 +24,9 @@ Un componente, en el sentido de este artefacto, es una parte del sistema con una
 
 Dos diagramas del catálogo ya muestran el corte grueso y el interior de Memory. No se redibujan aquí:
 
-- Servicios visibles y despiece de Memory: [/diagrams?d=1.6](/diagrams?d=1.6) (`docs/uml/src/estructura/componentes.puml` y `docs/uml/src/estructura/c4-componentes-memory.puml`).
-- Componentes C4 de Memory, el único de ese nivel en el repositorio: [/diagrams?d=3.3](/diagrams?d=3.3).
+- Servicios visibles y despiece de Memory: [diagrama «Componentes UML»](/diagrams?d=componentes).
+- Componentes C4 de Memory, el único de ese nivel en el repositorio: [diagrama «Componentes C4 de Memory»](/diagrams?d=componentes-c4).
 
-Las clases generadas desde el código están en [/diagrams?d=3.4](/diagrams?d=3.4).
 
 ### 1. Componentes por servicio
 
@@ -95,53 +94,16 @@ El puerto está en `application/ports/`, salvo `CapabilityRegistryPort`, que est
 
 ### 3. Diagrama de componentes
 
-El interior completo de Memory está en [/diagrams?d=1.6](/diagrams?d=1.6) y [/diagrams?d=3.3](/diagrams?d=3.3). Este diagrama solo muestra el patrón que se repite: la ruta depende del puerto, el adaptador implementa el puerto, y `main.py` une los dos.
+El interior completo de Memory está en [diagrama «Componentes UML»](/diagrams?d=componentes) y [diagrama «Componentes C4 de Memory»](/diagrams?d=componentes-c4). Este diagrama solo muestra el patrón que se repite: la ruta depende del puerto, el adaptador implementa el puerto, y `main.py` une los dos.
 
-```mermaid
-flowchart LR
-  subgraph memory ["Memory"]
-    rutasM["Rutas ingest, thinking, cognitive, stats"]
-    serviciosM["Servicios de aplicación"]
-    puertosM["Puertos<br/>Database, Vector, Thinking, Embedding, Llm, Ocr, Stt, Storage"]
-    adaptM["Adaptadores en memoria, léxicos y mock"]
-    pgM["PgDatabaseRepository, PgVectorStoreRepository, PgThinkingGraphRepository"]
-    rutasM --> serviciosM
-    serviciosM --> puertosM
-    adaptM --> puertosM
-    pgM --> puertosM
-  end
-  subgraph agents ["Agents"]
-    rutasA["assistant, approvals, routines"]
-    dominioA["Planner, Executor, Reviewer"]
-    puertosA["Puertos Llm, PersonalAgent, almacenes, Memory, traza, aprobación"]
-    adaptA["Claude, Ollama, HTTP, Postgres o memoria"]
-    rutasA --> dominioA
-    dominioA --> puertosA
-    rutasA --> puertosA
-    adaptA --> puertosA
-  end
-  subgraph borde ["Borde sin carpeta de puertos"]
-    gateway["Gateway<br/>RateLimiterPort"]
-    comms["Comms<br/>Inbound y Outbound"]
-    telegram["Telegram<br/>ChatChannel y Assistant"]
-    whatsapp["WhatsApp Node"]
-    mcp["Servidor MCP<br/>MindOSClient"]
-  end
-  gateway --> rutasM
-  gateway --> rutasA
-  gateway --> comms
-  mcp --> gateway
-  telegram --> gateway
-  whatsapp --> comms
-  comms --> memory
-```
+![Componentes de Memory, Agents y el borde del sistema](../../documento-word/capturas/b-componentes-1.png)
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
 ### 4. Huecos que el equipo tiene que nombrar en la entrega
 
 - Memory concentra muchas rutas en `memory/src/main.py`. Thinking, cognitive y stats ya salieron a routers. [[PENDIENTE: ¿dejar el resto en `main.py` o partirlo, y por qué?]]
-- `ApprovalPort` y `CapabilityRegistryPort` solo tienen adaptador en memoria. Al recrear el proceso se pierden ([/diagrams?d=6.7](/diagrams?d=6.7)). [[PENDIENTE: ¿hace falta un adaptador durable antes de la entrega del curso, o se documenta como límite conocido?]]
+- `ApprovalPort` y `CapabilityRegistryPort` solo tienen adaptador en memoria. Al recrear el proceso se pierden. [[PENDIENTE: ¿hace falta un adaptador durable antes de la entrega del curso, o se documenta como límite conocido?]]
 - WhatsApp y el servidor MCP no siguen la carpeta hexagonal. [[PENDIENTE: ¿el equipo los llama adaptadores de canal igual, o reserva «puerto y adaptador» para los servicios Python que sí tienen la carpeta?]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
@@ -149,9 +111,9 @@ flowchart LR
 ## Referencias
 
 - Bruegge, B. y Dutoit, A. H. *Object-Oriented Software Engineering: Using UML, Patterns, and Java*. Capítulo 6: subsistemas, servicios e interfaces de subsistema, acoplamiento y cohesión. [[PENDIENTE: edición, año y páginas del PDF del curso]]
-- Brown, S. *The C4 model*. Nivel 3, diagrama de componentes. <https://c4model.com/>. El único componente C4 del repositorio es Memory: [/diagrams?d=3.3](/diagrams?d=3.3).
-- UML de componentes: [/diagrams?d=1.6](/diagrams?d=1.6), fuentes `docs/uml/src/estructura/componentes.puml` y `docs/uml/src/estructura/c4-componentes-memory.puml`.
-- Archivos del repositorio: `plan/README.md`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/ports/`, `memory/src/application/services/`, `memory/src/infrastructure/adapters/`, `memory/src/infrastructure/database/repositories.py`, `memory/src/infrastructure/database/thinking_graph_repository.py`, `memory/src/infrastructure/vector/pgvector.py`, `memory/src/api/thinking_router.py`, `memory/src/api/cognitive_router.py`, `memory/src/api/stats_router.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/application/ports/`, `agents/src/application/registry/capability_registry_port.py`, `agents/src/domain/`, `agents/src/api/`, `agents/src/infrastructure/adapters/`, `gateway/src/main.py`, `gateway/src/config.py`, `gateway/src/application/ports/rate_limiter.py`, `gateway/src/application/services/security.py`, `comms/src/main.py`, `comms/src/application/ports/communication.py`, `comms/src/infrastructure/adapters/`, `telegram/src/main.py`, `telegram/src/application/ports/`, `telegram/src/infrastructure/adapters/`, `whatsapp/src/`, `mcp_server/mindos_mcp/server.py`, `mcp_server/mindos_mcp/tools.py`, `scripts/dev_stack.py`, `infra/docker-compose.yml`, `dashboard/src/content/diagrams/uml.ts`, `dashboard/src/content/diagrams/arquitectura.ts`.
+- Brown, S. *The C4 model*. Nivel 3, diagrama de componentes. <https://c4model.com/>. El único componente C4 del repositorio es Memory: [diagrama «Componentes C4 de Memory»](/diagrams?d=componentes-c4).
+- UML de componentes: [diagrama «Componentes UML»](/diagrams?d=componentes).
+- Archivos del repositorio: `plan/README.md`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/ports/`, `memory/src/application/services/`, `memory/src/infrastructure/adapters/`, `memory/src/infrastructure/database/repositories.py`, `memory/src/infrastructure/database/thinking_graph_repository.py`, `memory/src/infrastructure/vector/pgvector.py`, `memory/src/api/thinking_router.py`, `memory/src/api/cognitive_router.py`, `memory/src/api/stats_router.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/application/ports/`, `agents/src/application/registry/capability_registry_port.py`, `agents/src/domain/`, `agents/src/api/`, `agents/src/infrastructure/adapters/`, `gateway/src/main.py`, `gateway/src/config.py`, `gateway/src/application/ports/rate_limiter.py`, `gateway/src/application/services/security.py`, `comms/src/main.py`, `comms/src/application/ports/communication.py`, `comms/src/infrastructure/adapters/`, `telegram/src/main.py`, `telegram/src/application/ports/`, `telegram/src/infrastructure/adapters/`, `whatsapp/src/`, `mcp_server/mindos_mcp/server.py`, `mcp_server/mindos_mcp/tools.py`, `scripts/dev_stack.py`, `infra/docker-compose.yml`.
 
 ## Uso de IA
 

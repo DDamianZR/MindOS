@@ -20,7 +20,7 @@
 
 ## Contenido
 
-La búsqueda semántica y el contexto citable conviven en la misma pantalla. El pipeline de recuperación está dibujado en [diagrama de pipeline RAG](/diagrams?d=8.3). La procedencia de cada versión está en el modelo de [diccionario de datos](/diagrams?d=2.6). No se redibujan aquí.
+La búsqueda semántica y el contexto citable conviven en la misma pantalla. La procedencia de cada versión está en el modelo de [diccionario de datos](/diagrams?d=diccionario). No se redibujan aquí.
 
 ### 1. Texto de especificación
 
@@ -175,7 +175,7 @@ Este caso no inserta filas. Lee `knowledge_node_versions` (versión vigente y la
 - Cockburn, Alistair. *Writing Effective Use Cases*.
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*. Historias y pruebas de aceptación.
 - [[PENDIENTE: página o edición del PDF del curso]]
-- Archivos del repositorio: `memory/src/main.py`; `memory/src/config.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/domain/source.py`; `dashboard/src/app/(dashboard)/search/page.tsx`; `dashboard/src/components/NodeDetailPanel.tsx`; `dashboard/src/lib/api-client.ts`; `dashboard/src/components/TopNav.tsx`; `mcp_server/mindos_mcp/mindos_client.py`; `gateway/src/main.py`; `gateway/src/config.py`; `dashboard/src/content/diagrams/inteligencia-artificial.ts` (id 8.3); `dashboard/src/content/diagrams/bases-de-datos.ts` (id 2.6).
+- Archivos del repositorio: `memory/src/main.py`; `memory/src/config.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/domain/source.py`; `dashboard/src/app/(dashboard)/search/page.tsx`; `dashboard/src/components/NodeDetailPanel.tsx`; `dashboard/src/lib/api-client.ts`; `dashboard/src/components/TopNav.tsx`; `mcp_server/mindos_mcp/mindos_client.py`; `gateway/src/main.py`; `gateway/src/config.py`.
 
 ## Uso de IA
 

@@ -20,7 +20,7 @@
 
 ## Contenido
 
-La rutina que propone el asistente no corre hasta que la persona la activa. Ese corte está en [diagrama human-in-the-loop](/diagrams?d=8.8) y en los estados del agente en [diagrama de estados de agentes](/diagrams?d=8.7). La pantalla no se redibuja aquí.
+La rutina que propone el asistente no corre hasta que la persona la activa. La pantalla no se redibuja aquí.
 
 ### 1. Texto de especificación
 
@@ -190,7 +190,7 @@ Tablas (`agents/alembic/versions/0001_agent_tables.py` y `0002_usage_routine.py`
 
 `created_by`: `assistant` o `user`.
 
-El diccionario completo de columnas está en el borrador del diccionario, con el diagrama [2.6](/diagrams?d=2.6).
+El diccionario completo de columnas está en el borrador del diccionario, con el diagrama [diagrama «Diccionario de datos»](/diagrams?d=diccionario).
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? `schedule` cabe en 100 caracteres. Una expresión válida de cinco campos casi siempre cabe; el esquema no lo explica en un CHECK.]]
 
@@ -199,7 +199,7 @@ El diccionario completo de columnas está en el borrador del diccionario, con el
 - Cockburn, Alistair. *Writing Effective Use Cases*.
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*.
 - [[PENDIENTE: página o edición del PDF del curso]]
-- Archivos del repositorio: `agents/src/api/routines_router.py`; `agents/src/application/assistant/routines.py`; `agents/src/application/assistant/toolbox.py`; `agents/src/main.py`; `agents/src/config.py`; `agents/src/infrastructure/adapters/pg_routine_store.py`; `schemas/mindos_schemas/api/v1/routine_dto.py`; `gateway/src/main.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `dashboard/src/app/(dashboard)/routines/page.tsx`; `dashboard/src/content/diagrams/inteligencia-artificial.ts` (ids 8.7 y 8.8).
+- Archivos del repositorio: `agents/src/api/routines_router.py`; `agents/src/application/assistant/routines.py`; `agents/src/application/assistant/toolbox.py`; `agents/src/main.py`; `agents/src/config.py`; `agents/src/infrastructure/adapters/pg_routine_store.py`; `schemas/mindos_schemas/api/v1/routine_dto.py`; `gateway/src/main.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `dashboard/src/app/(dashboard)/routines/page.tsx`.
 
 ## Uso de IA
 

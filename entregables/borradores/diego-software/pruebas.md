@@ -43,12 +43,9 @@ npm test
 El catálogo de diagramas se valida aparte, desde `dashboard/`:
 
 ```bash
-node scripts/check-diagrams.mjs
 ```
 
-El archivo es `dashboard/scripts/check-diagrams.mjs`. Lanzarlo desde la raíz no encuentra `scripts/check-diagrams.mjs`. El propio comentario del script dice que, sin argumentos, revisa las 8 categorías: forma de cada entrada, SVG en `public/` y que el Mermaid parsee. `EXPECTED` declara 14, 6, 13, 6, 8, 9, 8 y 14 diagramas en las categorías 1 a 8. Eso suma 78, y coincide con los `id` del catálogo. El job `dashboard` de CI no llama a este script: corre `tsc --noEmit`, `npm run lint` y `npm run build`. `dashboard/package.json` no define un script `test`.
 
-[[PENDIENTE: ¿qué cambiarías de esta decisión? ¿Meterías `check-diagrams` al workflow, o lo dejas como comprobación local antes de tocar el catálogo?]]
 
 ### Cuántas hay
 
@@ -94,7 +91,7 @@ De esos 362, **25** llevan la marca `integration` y `pytest -m "not integration"
 
 WhatsApp, con `node --test`: 4 pruebas en `whatsapp/tests/app.test.js` y 10 en `whatsapp/tests/message_utils.test.js`. **14** en total. No comparten runner con pytest.
 
-[[PENDIENTE: resultado de la corrida y fecha. Anota aquí lo que impriman `pytest -m "not integration"`, `npm test` dentro de `whatsapp/` y `node scripts/check-diagrams.mjs` dentro de `dashboard/`. Si el número recogido no es 337, corrige la tabla y di qué caso sobraba o faltaba.]]
+[[PENDIENTE: resultado de la corrida y fecha. Anota aquí lo que impriman `pytest -m "not integration"` y `npm test` dentro de `whatsapp/`. Si el número recogido no es 337, corrige la tabla y di qué caso sobraba o faltaba.]]
 
 ### Datos de prueba de cinco funciones
 
@@ -114,7 +111,7 @@ El mismo ejecutor, en `test_capability_requiring_approval_persists_a_resolvable_
 
 ### Aceptación, CU-01 a CU-05
 
-Formato Dado / Cuando / Entonces. Los identificadores CU-02 y CU-05 no están numerados en el diagrama de casos de uso ([/diagrams?d=1.1](/diagrams?d=1.1)). Aquí CU-02 es consultar la memoria y CU-05 es explicar un nodo o un episodio, porque son los otros dos recorridos que el código ya prueba de punta a punta dentro de un servicio. CU-01, CU-03 y CU-04 son los que nombra el encargo.
+Formato Dado / Cuando / Entonces. Los identificadores CU-02 y CU-05 no están numerados en el diagrama de casos de uso ([diagrama «Casos de uso»](/diagrams?d=casos-de-uso)). Aquí CU-02 es consultar la memoria y CU-05 es explicar un nodo o un episodio, porque son los otros dos recorridos que el código ya prueba de punta a punta dentro de un servicio. CU-01, CU-03 y CU-04 son los que nombra el encargo.
 
 [[PENDIENTE: si el artefacto de requerimientos ya nombró CU-02 y CU-05 de otra forma, sustituye estos títulos y reescribe los escenarios. No entregues dos catálogos.]]
 
@@ -256,10 +253,10 @@ No hay un test que recorra WhatsApp real → Redis → Postgres → consola en u
 ## Referencias
 
 - North, Dan. «Introducing BDD». El formato Dado / Cuando / Entonces es el de esa especificación por ejemplos. [[PENDIENTE: si el PDF del curso pide otra ficha (Sommerville, Pressman, ISTQB), sustituye esta cita]]
-- `pyproject.toml` (marcador `integration` y `testpaths`); `.github/workflows/ci.yml`; `whatsapp/package.json`; `dashboard/scripts/check-diagrams.mjs`; `dashboard/package.json`.
+- `pyproject.toml` (marcador `integration` y `testpaths`); `.github/workflows/ci.yml`; `whatsapp/package.json`; `dashboard/package.json`.
 - Pruebas citadas: `memory/tests/test_dedup.py`, `memory/tests/test_contradiction_detector.py`, `memory/tests/test_context_builder.py`, `memory/tests/test_ingestion_pipeline.py`, `memory/tests/test_explainability.py`, `agents/tests/test_claude_personal_agent.py`, `agents/tests/test_assistant_router.py`, `agents/tests/test_capability_executor.py`, `agents/tests/test_approvals_router.py`, `gateway/tests/test_human_only.py`, `telegram/tests/test_gateway_assistant.py`, `telegram/tests/test_conversation_service.py`, `whatsapp/tests/app.test.js`, `whatsapp/tests/message_utils.test.js`.
 - Código que las pruebas fijan: `memory/src/config.py`, `memory/src/main.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/context_builder.py`, `memory/src/api/thinking_router.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/domain/executor/capability_executor.py`, `agents/src/api/approvals_router.py`, `gateway/src/main.py`, `plan/README.md`.
-- Diagrama de casos: [/diagrams?d=1.1](/diagrams?d=1.1).
+- Diagrama de casos: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 ## Uso de IA
 

@@ -1,3 +1,0 @@
-' Tema de los diagramas UML de docs/uml: el común de docs/diagramas.
-' Se incluye desde cada .puml con:  !include ../_tema.iuml
-!include ../../diagramas/tema.iuml

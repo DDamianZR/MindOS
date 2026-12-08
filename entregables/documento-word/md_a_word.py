@@ -19,6 +19,9 @@ from docx.shared import Cm, Pt, RGBColor
 REPO = "https://github.com/DDamianZR/MindOS/blob/master/"
 PEND = re.compile(r"\[\[PENDIENTE(?::\s*(.*?))?\]\]", re.S)
 INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|(?<![\w*])\*[^*\s][^*]*\*(?![\w*])|<https?://[^>]+>|⟦P\d+⟧)")
+# Sección del documento de cada diagrama de la consola (los enlaces /diagrams?d=<slug> de los borradores).
+_CATALOGO = Path(__file__).resolve().parents[2] / "dashboard/src/content/diagrams.ts"
+SECCION_DIAGRAMA = dict(re.findall(r'"slug": "([^"]+)", "section": "([^"]+)"', _CATALOGO.read_text(encoding="utf-8")))
 REFLEXION = ("qué cambiarías", "decisión de diseño y por qué", "con tus palabras", "justifica", "defiende")
 
 
@@ -115,8 +118,8 @@ class Render:
                 if url.startswith("http"):
                     _link(par, label, url)
                     continue
-                if url.startswith("/diagrams?d="):
-                    r = par.add_run(f"{label} (diagrama {url.split('=')[1]} de la consola)")
+                if url.startswith("/diagrams?d=") and url.split("=")[1] in SECCION_DIAGRAMA:
+                    r = par.add_run(f"{label} (figura de la sección {SECCION_DIAGRAMA[url.split('=')[1]]})")
                 else:
                     r = par.add_run(label)
             elif piece.startswith("<http"):
@@ -169,19 +172,18 @@ class Render:
             if not s or s == "---":
                 i += 1
                 continue
+            if re.fullmatch(r"!\[[^\]]*\]\([^)]*capturas/[^)]+\.png\)", s) and self.diagrama:
+                # Captura de draw.io de un diagrama del borrador: va en su propia página.
+                n_diag += 1
+                self.diagrama(n_diag)
+                i += 1
+                continue
             if s.startswith("```"):
-                lang = s[3:].strip().lower()
                 code = []
                 i += 1
                 while i < len(lines) and not lines[i].strip().startswith("```"):
                     code.append(lines[i])
                     i += 1
-                if lang in ("mermaid", "plantuml") and self.diagrama:
-                    # El diagrama va como captura de draw.io, no como código.
-                    n_diag += 1
-                    self.diagrama(n_diag)
-                    i += 1
-                    continue
                 par = self.doc.add_paragraph()
                 par.paragraph_format.left_indent = Pt(14)
                 r = par.add_run("\n".join(code))

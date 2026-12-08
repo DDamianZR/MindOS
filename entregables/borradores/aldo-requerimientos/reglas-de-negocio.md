@@ -216,7 +216,6 @@ Formato detallado de Scott Ambler: identificador, nombre, descripción, ejemplo,
 
 - Scott Ambler, Detailed Business Rule Format (identificador, nombre, descripción, ejemplo, fuente y reglas relacionadas).
 - Archivos del repositorio en los que se basa: `plan/README.md`, `plan/NOTAS.md`, `plan/09-agente-y-consola.md`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/api/cognitive_router.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/infrastructure/database/repositories.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `schemas/mindos_schemas/api/v1/routine_dto.py`, `gateway/src/main.py`, `gateway/src/config.py`, `gateway/tests/test_human_only.py`, `agents/src/domain/executor/capability_executor.py`, `agents/src/api/approvals_router.py`, `agents/src/api/routines_router.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/application/assistant/system_prompt.py`, `agents/src/application/assistant/routines.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/infrastructure/adapters/pg_routine_store.py`, `telegram/src/main.py`, `telegram/src/application/services/conversation_service.py`.
-- Diagramas existentes: [`/diagrams?d=7.7`](/diagrams?d=7.7), [`/diagrams?d=8.12`](/diagrams?d=8.12).
 
 ## Uso de IA
 

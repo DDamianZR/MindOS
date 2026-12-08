@@ -20,64 +20,11 @@
 
 ## Contenido
 
-El mapa tiene tres niveles bajo el producto: capacidad, característica y subcaracterística. No sustituye al diagrama de casos de uso. Ese diagrama ya está en la consola, con la captura y la consulta: [`/diagrams?d=1.1`](/diagrams?d=1.1).
+El mapa tiene tres niveles bajo el producto: capacidad, característica y subcaracterística. No sustituye al diagrama de casos de uso. Ese diagrama ya está en la consola, con la captura y la consulta: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 Los casos de uso de ese diagrama (capturar, deduplicar, registrar procedencia, auto-enlazar, contradicciones, búsqueda, contexto, siete preguntas, explicar, metas, aprobaciones, archivar) corresponden a las ramas Captura, Memoria y Razonamiento. Telegram, la API de Claude y el planificador de rutinas no están dibujados ahí; aparecen en este mapa porque el código los tiene (`telegram/src/main.py`, `agents/src/config.py`, `agents/src/main.py`).
 
-```mermaid
-mindmap
-  root((MindOS))
-    Captura
-      Canales
-        Consola CLI y REST
-        WhatsApp con medios
-        Telegram solo texto
-        Clientes MCP
-      Pipeline
-        OCR y transcripcion
-        Deduplicacion a 0,92
-        Procedencia y evento
-    Memoria
-      Objeto versionado
-        Catalogo de tipos
-        Archivar y restaurar
-        Consulta en una fecha
-      Grafo
-        Relaciones tipadas
-        Cierre con vigencia
-        Contexto con citas
-    Razonamiento
-      Traza
-        Episodio del agente
-        Explicar un nodo
-        Tope de tres reintentos
-      Juicio
-        Contradiccion fact o hypothesis
-        Decision con evidencia
-        Patrones por mes y tipo
-    Agente
-      Conversacion
-        Herramientas de memoria
-        Investigacion web
-        Demostracion sin clave
-      Rutinas
-        Propuesta pendiente
-        Alta humana ya activa
-        Planificador cada 30 s
-      Aprobaciones
-        Pausa si es sensible
-        Resolver solo con JWT
-        Aviso por el canal
-    Acceso
-      Gateway
-        JWT o clave de servicio
-        120 peticiones por 60 s
-        Identificador de correlacion
-      Consola
-        Grafo y linea de tiempo
-        Asistente y rutinas
-        Estadisticas de uso
-```
+![Mapa de características de MindOS](../../documento-word/capturas/b-mapa-de-caracteristicas-1.png)
 
 ### Qué representa cada rama
 
@@ -100,8 +47,8 @@ Consolidación nocturna, digest de ideas dormidas, investigación que escribe un
 ## Referencias
 
 - El mapa de características de alto nivel es el artefacto que el curso pide junto al diagrama general de casos de uso.
-- Archivos del repositorio en los que se basa: `docs/uml/src/comportamiento/casos-de-uso-captura.puml`, `docs/uml/src/comportamiento/casos-de-uso-consulta.puml`, `plan/03-gateway-comunicacion.md`, `plan/04-interfaces.md`, `plan/05-automatizacion.md`, `plan/09-agente-y-consola.md`, `plan/README.md`, `whatsapp/src/index.js`, `telegram/src/main.py`, `telegram/src/application/services/conversation_service.py`, `mcp_server/mindos_mcp/server.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/api/cognitive_router.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/cognitive_queries.py`, `memory/src/infrastructure/database/repositories.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/domain/relation_type.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/api/routines_router.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/domain/planner/agent_graph.py`, `gateway/src/main.py`, `gateway/src/config.py`.
-- Diagrama existente: [`/diagrams?d=1.1`](/diagrams?d=1.1).
+- Archivos del repositorio en los que se basa: `plan/03-gateway-comunicacion.md`, `plan/04-interfaces.md`, `plan/05-automatizacion.md`, `plan/09-agente-y-consola.md`, `plan/README.md`, `whatsapp/src/index.js`, `telegram/src/main.py`, `telegram/src/application/services/conversation_service.py`, `mcp_server/mindos_mcp/server.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/api/cognitive_router.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/cognitive_queries.py`, `memory/src/infrastructure/database/repositories.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/domain/relation_type.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/api/routines_router.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/domain/planner/agent_graph.py`, `gateway/src/main.py`, `gateway/src/config.py`.
+- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 ## Uso de IA
 

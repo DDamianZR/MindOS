@@ -22,7 +22,7 @@
 
 Análisis de robustez de tres casos, con las reglas de Doug Rosenberg y Matt Stephens y del Module 10 del curso de Sun (análisis de robustez): el actor solo habla con un objeto frontera; la frontera habla con actores y con controles; el control habla con fronteras, con entidades y con otros controles; la entidad solo habla con controles. Una frontera no toca a otra frontera ni a una entidad.
 
-Los identificadores CU-01, CU-03 y CU-04 son los que pide este borrador. CU-02 y CU-05 están en el artefacto de pruebas. El diagrama de casos de uso del repositorio no los numera así: está en [/diagrams?d=1.1](/diagrams?d=1.1).
+Los identificadores CU-01, CU-03 y CU-04 son los que pide este borrador. CU-02 y CU-05 están en el artefacto de pruebas. El diagrama de casos de uso del repositorio no los numera así: está en [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
 
 [[PENDIENTE: si el catálogo de casos del equipo ya fijó otros números o nombres, cambia los títulos de estas tres secciones y no dejes los míos.]]
 
@@ -47,42 +47,7 @@ El MCP no pasa por el pipeline. `mindos_ingest` llama directo a `POST /api/v1/me
 
 La captura por canal guarda siempre `object_type: "note"` (`ingestion_pipeline.py`, `_ingest`). El detector de contradicciones no entra en este caso.
 
-```plantuml
-@startuml CU-01 Capturar
-title CU-01 Capturar — robustez
-allowmixing
-left to right direction
-skinparam linetype ortho
-
-actor "Dueño de MindOS" as dueno
-actor "WhatsApp" as wa
-
-boundary "Canal de captura\n(puente, consola, CLI o REST)" as canal
-control "IngestionPipelineService\nhandle_event" as pipe
-boundary "Blobs, OCR y STT" as media
-boundary "API de memoria\n/ingest, /search, /relation" as api
-control "ingest_knowledge\ndedup y versión" as ingest
-boundary "Puerto de embeddings" as emb
-entity "Objeto cognitivo,\nversión y fuente" as nodo
-entity "Evento de conocimiento" as evento
-control "Auto-enlace y\n¿es pregunta?" as enlace
-boundary "API de agentes\n/execute" as agentes
-
-wa --> canal
-dueno --> canal
-canal --> pipe
-pipe --> media
-pipe --> api
-pipe --> enlace
-api --> ingest
-ingest --> emb
-ingest --> nodo
-ingest --> evento
-enlace --> api
-enlace --> emb
-enlace --> agentes
-@enduml
-```
+![Diagrama de robustez de CU-01 Capturar](../../documento-word/capturas/b-modelo-de-robustez-1.png)
 
 | Objeto | Tipo | Qué hace en este caso | Dónde está |
 |---|---|---|---|
@@ -109,43 +74,7 @@ Telegram no llama a Agents en directo. `TelegramConversationService` habla con e
 
 Un segundo mensaje de la misma conversación, mientras el primero sigue en curso, no llega al modelo: `assistant_chat` responde 409 (`agents/src/api/assistant_router.py`).
 
-```plantuml
-@startuml CU-03 Preguntar al asistente
-title CU-03 Preguntar al asistente — robustez
-allowmixing
-left to right direction
-skinparam linetype ortho
-
-actor "Dueño de MindOS" as dueno
-
-boundary "Consola\n(vista Asistente)" as consola
-boundary "Chat de Telegram" as tg
-control "TelegramConversationService" as tgSvc
-boundary "Gateway HTTP" as gwHttp
-control "require_auth y\nproxy del chat" as gw
-control "assistant_chat" as chat
-entity "Conversación" as conv
-control "ClaudePersonalAgent" as agente
-boundary "API de Claude" as claude
-control "AssistantToolbox" as caja
-control "ContextBuilderService" as ctx
-entity "ContextBundle" as bundle
-
-dueno --> consola
-dueno --> tg
-consola --> gw
-tg --> tgSvc
-tgSvc --> gwHttp
-gwHttp --> chat
-gw --> chat
-chat --> conv
-chat --> agente
-agente --> claude
-agente --> caja
-caja --> ctx
-ctx --> bundle
-@enduml
-```
+![Diagrama de robustez de CU-03 Preguntar al asistente](../../documento-word/capturas/b-modelo-de-robustez-2.png)
 
 | Objeto | Tipo | Qué hace en este caso | Dónde está |
 |---|---|---|---|
@@ -172,34 +101,7 @@ El dueño abre la bandeja y aprueba o rechaza. La capacidad sensible no se ejecu
 
 Una API key no puede hacer este `POST`. `_requires_human` responde 403 y el proxy no reenvía (`gateway/src/main.py`, `_HUMAN_ONLY_ROUTES`). Hace falta el JWT de la sesión.
 
-```plantuml
-@startuml CU-04 Resolver aprobación
-title CU-04 Resolver aprobación — robustez
-allowmixing
-left to right direction
-skinparam linetype ortho
-
-actor "Dueño de MindOS" as dueno
-
-boundary "Bandeja\n/approvals" as bandeja
-control "Gateway\nrequire_auth y _requires_human" as gw
-control "resolve_approval" as resolver
-entity "ApprovalRequest" as solicitud
-control "CapabilityExecutor\nexecute_capability_by_name" as exec
-boundary "Servicio proveedor\nde la capacidad" as proveedor
-control "HttpReasoningRecorder" as traza
-entity "Episodio de razonamiento" as episodio
-
-dueno --> bandeja
-bandeja --> gw
-gw --> resolver
-resolver --> solicitud
-resolver --> exec
-exec --> proveedor
-resolver --> traza
-traza --> episodio
-@enduml
-```
+![Diagrama de robustez de CU-04 Resolver una aprobación](../../documento-word/capturas/b-modelo-de-robustez-3.png)
 
 | Objeto | Tipo | Qué hace en este caso | Dónde está |
 |---|---|---|---|
@@ -218,11 +120,11 @@ traza --> episodio
 
 La robustez dice quién existe y quién puede hablar con quién. No dice el orden. La secuencia ordena esas mismas conversaciones en el tiempo. El diagrama de comunicación conserva los enlaces y los numera, sin línea de vida.
 
-| Caso | Robustez | Secuencia en [/diagrams?d=1.3](/diagrams?d=1.3) | Qué se pliega |
+| Caso | Robustez | Secuencia en [diagrama «Secuencia del Gateway»](/diagrams?d=secuencia) | Qué se pliega |
 |---|---|---|---|
-| CU-01 | Canal, pipeline, API de memoria, entidades | «Un mensaje de WhatsApp hasta la ingesta y el auto-enlace» (`docs/uml/src/interaccion/secuencia-captura-whatsapp.puml`) | La frontera del canal se parte en WhatsApp, el puente Baileys y Comms. Redis aparece como cola. Postgres concentra las entidades. Ollama concentra el puerto de embeddings y el LLM del auto-enlace. |
-| CU-03 | Consola o Telegram, Gateway, `assistant_chat`, Claude, toolbox, contexto | La secuencia de meta (`secuencia-ejecucion-agente.puml`) es el otro camino, el de `POST /execute`. El turno del asistente está numerado en [/diagrams?d=1.12](/diagrams?d=1.12) | 1.12 funde `require_auth` y el proxy en Gateway, funde `assistant_chat` y `ClaudePersonalAgent` en Agents, y muestra el `POST /api/v1/memory/context` que en robustez es el enlace toolbox → `ContextBuilderService`. Telegram no está en 1.12: ese dibujo sale de la consola. |
-| CU-04 | Bandeja, Gateway, `resolve_approval`, solicitud, ejecutor, episodio | «Una aprobación pendiente que se resuelve desde el Dashboard» (`docs/uml/src/interaccion/secuencia-aprobacion.puml`) | La frontera de bandeja es el Dashboard. `ApprovalRequest` es el participante `ApprovalPort`. El proveedor y Memory (Thinking Graph) son las dos fronteras que el control toca al final. |
+| CU-01 | Canal, pipeline, API de memoria, entidades | «Un mensaje de WhatsApp hasta la ingesta y el auto-enlace» | La frontera del canal se parte en WhatsApp, el puente Baileys y Comms. Redis aparece como cola. Postgres concentra las entidades. Ollama concentra el puerto de embeddings y el LLM del auto-enlace. |
+| CU-03 | Consola o Telegram, Gateway, `assistant_chat`, Claude, toolbox, contexto | La secuencia de meta (`secuencia-ejecucion-agente.puml`) es el otro camino, el de `POST /execute`. El turno del asistente está numerado en [diagrama «Comunicación de un turno»](/diagrams?d=comunicacion) | 1.12 funde `require_auth` y el proxy en Gateway, funde `assistant_chat` y `ClaudePersonalAgent` en Agents, y muestra el `POST /api/v1/memory/context` que en robustez es el enlace toolbox → `ContextBuilderService`. Telegram no está en 1.12: ese dibujo sale de la consola. |
+| CU-04 | Bandeja, Gateway, `resolve_approval`, solicitud, ejecutor, episodio | «Una aprobación pendiente que se resuelve desde el Dashboard» | La frontera de bandeja es el Dashboard. `ApprovalRequest` es el participante `ApprovalPort`. El proveedor y Memory (Thinking Graph) son las dos fronteras que el control toca al final. |
 
 Regla práctica para no romper el análisis al pasar al diseño:
 
@@ -231,7 +133,7 @@ Regla práctica para no romper el análisis al pasar al diseño:
 3. La entidad no gana una flecha propia hacia una frontera. En la secuencia la toca el control que la guarda (el API de memoria escribe en PostgreSQL; `resolve_approval` escribe el episodio a través del recorder).
 4. El diagrama de comunicación 1.12 no añade objetos: numera el mismo turno de CU-03. Los doce mensajes de ese dibujo (del `POST` del chat al `done` del SSE, pasando por `search_memory` y el `ContextBundle`) son el orden que la robustez se negó a dibujar.
 
-[/diagrams?d=1.12](/diagrams?d=1.12) anota además que, si la conversación ya tiene un turno en curso, Agents responde 409. Ese rechazo es el control `assistant_chat` cortando antes de hablar con Claude. En robustez no hace falta otro objeto.
+[diagrama «Comunicación de un turno»](/diagrams?d=comunicacion) anota además que, si la conversación ya tiene un turno en curso, Agents responde 409. Ese rechazo es el control `assistant_chat` cortando antes de hablar con Claude. En robustez no hace falta otro objeto.
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? ¿Añadirías a Telegram como participante de 1.12 o lo dejarías solo en la secuencia del canal?]]
 
@@ -239,8 +141,8 @@ Regla práctica para no romper el análisis al pasar al diseño:
 
 - Rosenberg, Doug y Stephens, Matt. *Use Case Driven Object Modeling with UML: Theory and Practice*. Apress. Capítulo de robustness analysis (reglas actor–frontera–control–entidad).
 - Sun Microsystems. *Object-Oriented Analysis and Design Using UML*, Module 10: Robustness Analysis. [[PENDIENTE: completa la ficha bibliográfica con la edición que usa el PDF del curso]]
-- Diagramas ya publicados: [/diagrams?d=1.1](/diagrams?d=1.1), [/diagrams?d=1.3](/diagrams?d=1.3), [/diagrams?d=1.12](/diagrams?d=1.12).
-- Archivos del repositorio en los que se basa: `docs/uml/src/comportamiento/casos-de-uso-captura.puml`, `docs/uml/src/comportamiento/casos-de-uso-consulta.puml`, `docs/uml/src/interaccion/secuencia-captura-whatsapp.puml`, `docs/uml/src/interaccion/secuencia-aprobacion.puml`, `docs/uml/src/interaccion/secuencia-ejecucion-agente.puml`, `memory/src/application/services/ingestion_pipeline.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/context_builder.py`, `mcp_server/mindos_mcp/mindos_client.py`, `agents/src/api/assistant_router.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/api/approvals_router.py`, `agents/src/domain/executor/capability_executor.py`, `gateway/src/main.py`, `telegram/src/application/services/conversation_service.py`, `dashboard/src/content/diagrams/uml.ts`.
+- Diagramas ya publicados: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso), [diagrama «Secuencia del Gateway»](/diagrams?d=secuencia), [diagrama «Comunicación de un turno»](/diagrams?d=comunicacion).
+- Archivos del repositorio en los que se basa: `memory/src/application/services/ingestion_pipeline.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/context_builder.py`, `mcp_server/mindos_mcp/mindos_client.py`, `agents/src/api/assistant_router.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/api/approvals_router.py`, `agents/src/domain/executor/capability_executor.py`, `gateway/src/main.py`, `telegram/src/application/services/conversation_service.py`.
 
 ## Uso de IA
 

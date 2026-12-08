@@ -24,11 +24,9 @@ Zoom de código del modelo C4: tres trozos del sistema, con el archivo, las clas
 
 | Vista | Dónde verla |
 |---|---|
-| Clases de dominio, hexágono de Memory y agentes | [/diagrams?d=1.2](/diagrams?d=1.2) |
-| Mismo juego, leído del código (ingeniería inversa) y publicado como C4 de código | [/diagrams?d=3.4](/diagrams?d=3.4) |
-| Fuentes que pyreverse y tplant regeneran | `docs/uml/generated/python/classes_memory.puml`, `classes_agents.puml`, `classes_gateway.puml`, `classes_comms.puml`, `classes_mcp_server.puml`, `classes_common.puml`, `classes_schemas.puml`, `docs/uml/generated/typescript/dashboard.puml` |
+| Clases de dominio, hexágono de Memory y agentes | [diagrama «Modelo de dominio»](/diagrams?d=clases) |
 
-Esos `.puml` de `generated/` no se editan a mano: `python docs/uml/generate.py` los sobrescribe (`docs/uml/README.md`). Los tres diagramas de abajo son un recorte legible de esas clases, no un sustituto del catálogo.
+Los tres diagramas de abajo son un recorte legible de esas clases: solo las que participan en cada flujo.
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? Elige tú los tres trozos si estos no te parecen los más elegantes, y di por qué los tuyos enseñan mejor el sistema.]]
 
@@ -50,51 +48,9 @@ Esos `.puml` de `generated/` no se editan a mano: `python docs/uml/generate.py` 
 | `DatabasePort.save_relation` | Solo en modo `link`, tipo `DUPLICATE_OF`, metadata `similarity`. |
 | `IngestKnowledgeResponse` | Devuelve `node_id`, `version`, `duplicate_of` y `duplicate_score`. |
 
-```mermaid
-classDiagram
-    class IngestKnowledgeRequest {
-        +object_type
-        +content
-        +node_id
-        +on_duplicate
-        +source
-    }
-    class Settings {
-        +DEDUP_SIMILARITY_THRESHOLD
-    }
-    class EmbeddingPort {
-        <<puerto>>
-        +embed_query(content)
-    }
-    class VectorStorePort {
-        <<puerto>>
-        +search(vector, limit)
-        +upsert(vector_id, embedding, payload)
-    }
-    class DatabasePort {
-        <<puerto>>
-        +get_latest_node_version(node_id, include_archived)
-        +save_node(node_id, object_type)
-        +save_node_version(...)
-        +save_source(...)
-        +find_source_by_kind_uri(kind, uri)
-        +save_relation(...)
-        +save_event_log(...)
-    }
-    class IngestKnowledgeResponse {
-        +node_id
-        +version
-        +duplicate_of
-        +duplicate_score
-    }
-    IngestKnowledgeRequest --> EmbeddingPort
-    EmbeddingPort --> VectorStorePort : el mismo vector
-    Settings --> VectorStorePort : umbral 0.92
-    VectorStorePort --> DatabasePort : node_id elegido
-    DatabasePort --> IngestKnowledgeResponse
-```
+![Clases que participan en capturar: petición, puertos y respuesta](../../documento-word/capturas/b-clases-de-codigo-1.png)
 
-La orquestación es la función, no una clase del diagrama. El dibujo muestra los puertos que esa función coordina. El plano completo de Memory, con el resto de rutas, está en `docs/uml/generated/python/classes_memory.puml` y en [/diagrams?d=3.4](/diagrams?d=3.4).
+La orquestación es la función, no una clase del diagrama. El dibujo muestra los puertos que esa función coordina.
 
 **Por qué este trozo se complica.** Una captura puede crear un nodo, enlazarlo como duplicado o convertirse en la versión siguiente del nodo viejo, y las tres salidas comparten el mismo embedding y la misma escritura de versión. El padre de la versión es el `version_id` anterior. Si alguien guardara ahí el `node_id`, el viaje en el tiempo apuntaría al objeto y no a la versión. El modo `link` crea la relación después de persistir; `new_version` no la crea, porque no hay un segundo nodo.
 
@@ -130,52 +86,9 @@ La versión se numera justo después: `next_version` es 1 si no hay versión pre
 
 **Métodos.** `build_context(query, limit=5, depth=1)` y `_recency_score(created_at)`. Los pesos por defecto están en el constructor y se repiten en `memory/src/config.py`: similitud 0,50, importancia 0,20, recencia 0,15, confianza 0,15, vida media 30 días, decaimiento del grafo 0,7. La línea temporal corta a `_MAX_TIMELINE_ENTRIES = 5`.
 
-```mermaid
-classDiagram
-    class ContextBuilderService {
-        +weight_similarity
-        +weight_importance
-        +weight_recency
-        +weight_confidence
-        +recency_halflife_days
-        +graph_expansion_decay
-        +build_context(query, limit, depth) ContextBundle
-        +_recency_score(created_at) float
-    }
-    class EmbeddingPort {
-        <<puerto>>
-        +embed_query(query)
-    }
-    class VectorStorePort {
-        <<puerto>>
-        +search(vector, limit)
-    }
-    class DatabasePort {
-        <<puerto>>
-        +query_relations_recursive(seed_id, max_depth)
-        +get_latest_node_version(node_id)
-    }
-    class ContextBundle {
-        +query
-        +fragments
-        +timeline
-        +relations_summary
-    }
-    class ContextFragment {
-        +citation_label
-        +node_id
-        +version
-        +score
-        +via_graph
-    }
-    ContextBuilderService --> EmbeddingPort
-    ContextBuilderService --> VectorStorePort
-    ContextBuilderService --> DatabasePort
-    ContextBuilderService --> ContextBundle
-    ContextBundle *-- ContextFragment
-```
+![Clases del constructor de contexto](../../documento-word/capturas/b-clases-de-codigo-2.png)
 
-El contrato `ContextBundle` también sale en `docs/uml/generated/python/classes_schemas.puml`. La clase del servicio sale en `classes_memory.puml`. Ambos SVG están en [/diagrams?d=1.2](/diagrams?d=1.2) y [/diagrams?d=3.4](/diagrams?d=3.4).
+El contrato `ContextBundle` también aparece en el [diagrama «Modelo de dominio»](/diagrams?d=clases).
 
 **Por qué este trozo se complica.** Hay tres listas que no se pueden mezclar sin cuidado: las semillas del vector, los nodos que solo aparecen al caminar el grafo y los fragmentos que sobreviven al corte `limit`. Una semilla entra con `via_graph = false`. La expansión puede subir la similitud heredada de otro nodo (`similitud de la semilla × 0,7`); si el nodo ya era semilla, no le quita la marca de hallazgo directo. El nodo archivado desaparece porque `get_latest_node_version` no lo devuelve. Recién entonces se calcula el puntaje y se ordena. Las citas `n1`, `n2`, … se asignan después del corte, no antes: el número de cita es la posición final, no la de la búsqueda.
 
@@ -199,7 +112,7 @@ score = (
 
 ### 3. Bucle de turno del asistente: reintento y reversión
 
-**Archivo.** `agents/src/infrastructure/adapters/claude_personal_agent.py`, clase `ClaudePersonalAgent`, método `stream_reply`. El flujo de decisiones ya está dibujado en [/diagrams?d=4.3](/diagrams?d=4.3). Las clases del servicio, en `docs/uml/generated/python/classes_agents.puml` y en [/diagrams?d=3.4](/diagrams?d=3.4).
+**Archivo.** `agents/src/infrastructure/adapters/claude_personal_agent.py`, clase `ClaudePersonalAgent`, método `stream_reply`. El flujo de decisiones ya está dibujado en [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo).
 
 **Clases y funciones.**
 
@@ -213,41 +126,7 @@ score = (
 | `TurnRestarted` | Avisa al cliente que descarte el texto parcial y el bucle sigue, sin haber cerrado un `tool_use`. |
 | `TurnFailed` / `TurnFinished` | Cierran. `TurnFinished` recién entonces anexa la transcripción. |
 
-```mermaid
-classDiagram
-    class PersonalAgentPort {
-        <<puerto>>
-        +stream_reply(conversation, user_text)
-        +model_name
-    }
-    class ClaudePersonalAgent {
-        -_model
-        -_max_tool_rounds
-        -_toolbox
-        +stream_reply(conversation, user_text)
-        -_request_params(conversation)
-    }
-    class AssistantToolbox {
-        +specs
-        +resolve(name) ToolSpec
-        +execute(name, raw_input) ToolOutcome
-    }
-    class Conversation {
-        +id
-        +messages
-        +transcript
-        +started_at
-    }
-    class ConversationStorePort {
-        <<puerto>>
-        +get(conversation_id)
-        +save(conversation)
-    }
-    PersonalAgentPort <|.. ClaudePersonalAgent
-    ClaudePersonalAgent --> AssistantToolbox
-    ClaudePersonalAgent --> Conversation
-    ConversationStorePort --> Conversation : save al cerrar el turno
-```
+![Clases del asistente personal](../../documento-word/capturas/b-clases-de-codigo-3.png)
 
 Quien persiste es `assistant_chat`, al terminar el generador (`agents/src/api/assistant_router.py`), no el agente. Si el bucle revirtió `messages` y no llamó a `finish`, el almacén no se queda con un turno a medias.
 
@@ -287,16 +166,15 @@ El reintento acotado está en el `except ValueError` del mismo bucle: `json_retr
 
 ### Qué no entra en este zoom
 
-El grafo Planner–Executor–Reviewer (`agents/src/domain/planner/agent_graph.py`) también reintenta, con otro tope: `max_retries` 3 y vuelta a `plan_step`. Es otro bucle, el de una meta, no el del chat. Su clase ya está en el tercer SVG de [/diagrams?d=1.2](/diagrams?d=1.2). Meterlo aquí duplicaría ese dibujo.
+El grafo Planner–Executor–Reviewer (`agents/src/domain/planner/agent_graph.py`) también reintenta, con otro tope: `max_retries` 3 y vuelta a `plan_step`. Es otro bucle, el de una meta, no el del chat. Su clase ya está en el tercer SVG de [diagrama «Modelo de dominio»](/diagrams?d=clases). Meterlo aquí duplicaría ese dibujo.
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? Si tu entrega solo puede enseñar un bucle, ¿te quedas con el del asistente o con el del grafo, y qué pierde el lector con la opción que descartas?]]
 
 ## Referencias
 
 - Brown, Simon. *The C4 model for visualising software architecture*. Nivel de código. https://c4model.com/diagrams/code
-- Diagramas ya publicados: [/diagrams?d=1.2](/diagrams?d=1.2), [/diagrams?d=3.4](/diagrams?d=3.4), [/diagrams?d=4.3](/diagrams?d=4.3).
-- Ingeniería inversa: `docs/uml/generated/python/classes_memory.puml`, `docs/uml/generated/python/classes_agents.puml`, `docs/uml/generated/python/classes_schemas.puml`, `docs/uml/generated/typescript/dashboard.puml`, y el resto listado en `docs/uml/README.md`.
-- Archivos del repositorio en los que se basa: `memory/src/main.py`, `memory/src/config.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `memory/src/application/services/context_builder.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/application/ports/personal_agent.py`, `agents/src/api/assistant_router.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/config.py`, `dashboard/src/content/diagrams/uml.ts`, `dashboard/src/content/diagrams/arquitectura.ts`, `plan/NOTAS.md`.
+- Diagramas ya publicados: [diagrama «Modelo de dominio»](/diagrams?d=clases), [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo).
+- Archivos del repositorio en los que se basa: `memory/src/main.py`, `memory/src/config.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `memory/src/application/services/context_builder.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/application/ports/personal_agent.py`, `agents/src/api/assistant_router.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/config.py`, `plan/NOTAS.md`.
 
 ## Uso de IA
 
