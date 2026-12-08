@@ -3,11 +3,11 @@
     python entregables/documento-word/generar_documento.py
 
 Junta tres cosas:
-- Los artefactos de `entregables/borradores/` (la sección «Contenido» de cada uno), pasados a Word
-  con `md_a_word.py`. Sus `[[PENDIENTE]]` quedan resaltados y reunidos en el anexo A.
-- Las capturas de `capturas/`: las de la consola salen del Dashboard en local con la demo
-  cargada (`scripts/dev_stack.py` + `scripts/demo_escom.py`); las `d-*.png` son capturas de
-  draw.io con cada diagrama abierto (los archivos están en `drawio/`).
+- Los artefactos de las carpetas numeradas de `entregables/` (la sección «Contenido» de cada uno),
+  pasados a Word con `md_a_word.py`. Sus `[[PENDIENTE]]` quedan resaltados y reunidos en el anexo A.
+- Las imágenes distribuidas en las carpetas de cada artefacto: las de la consola salen del Dashboard
+  en local con la demo cargada (`scripts/dev_stack.py` + `scripts/demo_escom.py`) y las de diagramas
+  son capturas de draw.io con cada archivo editable a su lado.
 - El manual de usuario, escrito aquí mismo (sección 6).
 """
 import re
@@ -25,8 +25,7 @@ from md_a_word import Pendientes, Render, contenido
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-CAP = HERE / "capturas"
-BORR = HERE.parent / "borradores"
+ENTREGABLES = HERE.parent
 OUT = HERE / "Entregables_MindOS_AyDS.docx"
 
 PAGE_W, PAGE_H = Cm(21.59), Cm(27.94)  # carta
@@ -34,12 +33,48 @@ MARGIN_LR, MARGIN_TB = Cm(2.5), Cm(2.2)
 MAX_W_CM, MAX_H_CM = 16.0, 19.5
 LAND_W_CM, LAND_H_CM = 22.9, 14.0
 
-RESP = {
-    "aldo-requerimientos": "Aldo",
-    "diego-software": "Diego",
-    "israel-infraestructura": "Israel",
-    "jenifer-ux": "Jennifer",
-}
+
+def _indice_imagenes():
+    indice = {}
+    duplicados = {}
+    for path in ENTREGABLES.rglob("*.png"):
+        rel = path.relative_to(ENTREGABLES)
+        if rel.parts[:2] == ("7-producto-funcionando", "video"):
+            continue
+        if path.stem in indice:
+            duplicados.setdefault(path.stem, [indice[path.stem]]).append(path)
+        else:
+            indice[path.stem] = path
+    if duplicados:
+        detalle = "; ".join(
+            f"{nombre}.png: {', '.join(str(path.relative_to(ENTREGABLES)) for path in paths)}"
+            for nombre, paths in sorted(duplicados.items())
+        )
+        raise RuntimeError(f"Hay imágenes con nombres duplicados bajo entregables/: {detalle}")
+    return indice
+
+
+IMAGENES = _indice_imagenes()
+
+
+def _imagen(nombre):
+    try:
+        return IMAGENES[nombre]
+    except KeyError as exc:
+        raise FileNotFoundError(f"No se encontró una imagen llamada {nombre}.png bajo entregables/") from exc
+
+
+_RESPONSABLE = re.compile(r"^\|\s*Responsable\s*\|\s*(.*?)\s*\|\s*$", re.MULTILINE)
+_RESP_NORMALIZADO = {"Aldo": "Aldo", "Diego": "Diego", "Israel": "Israel", "Jenifer": "Jennifer",
+                     "Jennifer": "Jennifer"}
+
+
+def _responsable(path):
+    match = _RESPONSABLE.search(path.read_text(encoding="utf-8"))
+    if not match:
+        raise ValueError(f"Falta el campo '| Responsable | X |' en {path.relative_to(ENTREGABLES)}")
+    nombre = match.group(1).split("(", 1)[0].strip()
+    return _RESP_NORMALIZADO.get(nombre, nombre)
 
 doc = Document()
 pend = Pendientes()
@@ -242,7 +277,7 @@ def _orient(landscape):
 
 def img(name, caption, max_h=MAX_H_CM, max_w=MAX_W_CM):
     global fig_n
-    path = CAP / f"{name}.png"
+    path = _imagen(name)
     w, h = Image.open(path).size
     width = max_w
     if width * h / w > max_h:
@@ -300,7 +335,7 @@ DIAG_BORRADOR = {
 
 
 def _diagrama_de(stem):
-    def poner(n):
+    def poner(n, _caption=None, _target=None, _intro=None):
         clave = f"b-{stem}-{n}"
         dato = DIAG_BORRADOR.get(clave)
         if dato is None:
@@ -308,12 +343,31 @@ def _diagrama_de(stem):
         name, cap = dato if isinstance(dato, tuple) else (clave, dato)
         if _SKIP or (not COMPLETO and not _con_diagramas):
             return
-        w, h = Image.open(CAP / f"{name}.png").size
+        w, h = Image.open(_imagen(name)).size
         if h / w > 0.9:
             img(name, cap + " Captura de draw.io.", max_h=17 if COMPLETO else 12)
         else:
             diagrama(name, cap)
     return poner
+
+
+def _diagrama_markdown(_n, caption, target, intro):
+    name = Path(target).stem
+    if name == "d-algoritmo":
+        if COMPLETO:
+            _orient(False)
+        img(name, caption, max_h=21 if COMPLETO else 15)
+        return
+    if not COMPLETO:
+        if intro:
+            p(intro)
+        img(name, caption, max_h=11.5)
+        return
+    _orient(True)
+    if intro:
+        p(intro)
+    img(name, caption, max_h=LAND_H_CM if intro else 15.5, max_w=LAND_W_CM)
+    _orient(False)
 
 
 _con_diagramas = True
@@ -356,22 +410,26 @@ def recortar(md, partes=None, preambulo=True, max_filas=None):
     return md
 
 
-def artefacto(ruta, titulo, nivel=2, intro=None, partes=None, preambulo=True, max_filas=None, diagramas=True):
-    """Un borrador de `borradores/` con la persona a cargo. En la versión corta, solo `partes`."""
+def artefacto(ruta, titulo, nombre_anterior, nivel=2, intro=None, partes=None, preambulo=True, max_filas=None,
+              diagramas=True, diagramas_markdown=False, mostrar_responsable=True):
+    """Un artefacto con la persona a cargo. En la versión corta, solo `partes`."""
     global _con_diagramas
-    path = BORR / ruta
-    resp = RESP[path.parent.name]
-    R.diagrama = _diagrama_de(path.stem)
+    path = ENTREGABLES / ruta
+    resp = _responsable(path)
+    R.diagrama = _diagrama_markdown if diagramas_markdown else _diagrama_de(nombre_anterior)
     _con_diagramas = diagramas
     doc.add_heading(_num(titulo), level=nivel)
-    meta = doc.add_paragraph()
-    texto = f"Responsable: {resp}" if not COMPLETO else f"Responsable: {resp}  ·  Archivo: entregables/borradores/{ruta}"
-    r = meta.add_run(texto)
-    r.font.size = Pt(10)
-    r.italic = True
+    if mostrar_responsable:
+        meta = doc.add_paragraph()
+        texto = f"Responsable: {resp}" if not COMPLETO else f"Responsable: {resp}  ·  Archivo: entregables/{ruta}"
+        r = meta.add_run(texto)
+        r.font.size = Pt(10)
+        r.italic = True
     if intro:
         p(intro)
     md = contenido(path)
+    solo_corto = re.compile(r"<!-- SOLO_CORTO_INICIO -->(.*?)<!-- SOLO_CORTO_FIN -->", re.S)
+    md = solo_corto.sub("" if COMPLETO else lambda match: match.group(1), md)
     if not COMPLETO:
         # Lo que falta escribir se queda en el borrador y en la versión completa; aquí no estorba.
         md = recortar(_PEND_MD.sub("", md), partes, preambulo, max_filas)
@@ -567,7 +625,7 @@ bullets([
                     "diagrama abierto; el archivo editable está en el anexo B."),
 ] if COMPLETO else [
     ("Diagramas: ", "cada uno es una captura de draw.io con el diagrama abierto. Esta es la versión corta del "
-                    "documento: cada artefacto completo está en el repositorio, en entregables/borradores/."),
+                    "documento: cada artefacto completo está en su carpeta numerada bajo entregables/."),
 ]))
 page_break()
 
@@ -581,24 +639,24 @@ p(
     "830 reducido, requerimientos no funcionales con la taxonomía de Sommerville y reglas de negocio con el "
     "formato detallado de Scott Ambler."
 )
-artefacto("aldo-requerimientos/vision-del-producto.md", "2.1 Visión del producto",
+artefacto("2-requerimientos/2.01-vision-del-producto/README.md", "2.1 Visión del producto", "vision-del-producto",
           partes=["Enunciado de visión", "Design the Product Box"], preambulo=False)
-artefacto("aldo-requerimientos/stakeholders.md", "2.2 Definición de stakeholders", partes=["Registro"], preambulo=False,
+artefacto("2-requerimientos/2.02-stakeholders/README.md", "2.2 Definición de stakeholders", "stakeholders", partes=["Registro"], preambulo=False,
           max_filas=6)
-artefacto("aldo-requerimientos/actores.md", "2.3 Definición de actores", partes=["Tabla de actores"],
+artefacto("2-requerimientos/2.03-actores/README.md", "2.3 Definición de actores", "actores", partes=["Tabla de actores"],
           preambulo=False, diagramas=False)
-artefacto("aldo-requerimientos/srs.md", "2.4 Especificación de requerimientos de software (SRS)",
+artefacto("2-requerimientos/2.04-srs/README.md", "2.4 Especificación de requerimientos de software (SRS)", "srs",
           partes=["1. Propósito", "2. Alcance", "4.4 Restricciones"])
 if not COMPLETO:
     p("Los 30 requerimientos funcionales y los 22 no funcionales, cada uno con su avance, están en la tabla de "
       "la sección 2.8.")
-artefacto("aldo-requerimientos/reglas-de-negocio.md", "2.5 Reglas de negocio", partes=["RN-01", "RN-07"])
+artefacto("2-requerimientos/2.05-reglas-de-negocio/README.md", "2.5 Reglas de negocio", "reglas-de-negocio", partes=["RN-01", "RN-07"])
 if not COMPLETO:
-    _rn = re.findall(r"^### (RN-\d+) (.+)$", contenido(BORR / "aldo-requerimientos/reglas-de-negocio.md"), re.M)
+    _rn = re.findall(r"^### (RN-\d+) (.+)$", contenido(ENTREGABLES / "2-requerimientos/2.05-reglas-de-negocio/README.md"), re.M)
     table(["Id", "Regla"], [[i, t] for i, t in _rn], widths=[1.8, 14.2], caption="Las 18 reglas de negocio")
-artefacto("aldo-requerimientos/mapa-de-caracteristicas.md", "2.6 Características de alto nivel: mapa de características",
+artefacto("2-requerimientos/2.06-mapa-de-caracteristicas/README.md", "2.6 Características de alto nivel: mapa de características", "mapa-de-caracteristicas",
           partes=[])
-artefacto("aldo-requerimientos/backlog-y-tablero.md", "2.7 Gestión del proyecto: backlog y tablero",
+artefacto("2-requerimientos/2.07-backlog-y-tablero/README.md", "2.7 Gestión del proyecto: backlog y tablero", "backlog-y-tablero",
           partes=["Tablero de requerimientos"])
 
 # --- 2.8 Estado de los requerimientos ---------------------------------------------------------
@@ -706,33 +764,16 @@ p(
     "mismas capturas se ven en la sección Diagramas de la consola."
 )
 
-artefacto("israel-infraestructura/modelo-de-ambiente.md", "3.1 Modelo de ambiente",
+artefacto("3-analisis/3.01-modelo-de-ambiente/README.md", "3.1 Modelo de ambiente", "modelo-de-ambiente",
           partes=["1. La persona", "3. System Landscape"], preambulo=False)
 
-h2("3.2 Modelo de contexto")
-p(
-    "Usamos el diagrama de contexto de C4 (Simon Brown). En el centro está MindOS, a la izquierda el "
-    "usuario y alrededor los sistemas externos con los que habla: WhatsApp, la API de Claude, Ollama y "
-    "los asistentes externos que se conectan por MCP."
-)
-diagrama("d-contexto-c4", "Diagrama de contexto C4 de MindOS.",
-         "Cómo se lee: cada caja es un sistema completo, no un servicio. Las flechas dicen qué se pide y por "
-         "qué medio (entre corchetes). El usuario captura y consulta por la consola y por REST; Ollama da los "
-         "embeddings; la API de Claude responde; los asistentes externos buscan y capturan por MCP.")
-
-h2("3.3 Características de alto nivel: casos de uso")
-p(
-    "Para las características de alto nivel, además del mapa de la sección 2.6, hicimos el diagrama general "
-    "de casos de uso. Lo dividimos en dos: captura y consulta. Este es el de captura."
-)
-diagrama("d-casos-de-uso", "Diagrama de casos de uso de captura de conocimiento.",
-         "Cómo se lee: el dueño de MindOS y el asistente por MCP inician «Capturar conocimiento». Las "
-         "relaciones «include» son pasos que siempre ocurren (registrar procedencia, deduplicar, autoenlazar); "
-         "las «extend» solo ocurren con una condición (extraer texto si trae adjunto, detectar contradicciones "
-         "si es un hecho o hipótesis). WhatsApp y Ollama son actores de sistema.")
+artefacto("3-analisis/3.02-modelo-de-contexto/README.md", "3.2 Modelo de contexto", "modelo-de-contexto",
+          diagramas_markdown=True, mostrar_responsable=False)
+artefacto("3-analisis/3.03-casos-de-uso/README.md", "3.3 Características de alto nivel: casos de uso",
+          "casos-de-uso", diagramas_markdown=True, mostrar_responsable=False)
 
 # Tarjetas CRC en el formato clásico: nombre de la clase arriba, responsabilidades a la izquierda y
-# colaboradores a la derecha. El borrador largo, con el código de cada una, sigue en borradores/.
+# colaboradores a la derecha. El artefacto largo, con el código de cada una, sigue en su carpeta numerada.
 TARJETAS_CRC = [
     ("ObjetoCognitivo",
      ["Saber qué es: nota, tarea, decisión, hecho…", "Saber cuál es su versión actual",
@@ -820,67 +861,35 @@ for _nombre_crc, _resp_crc, _colab_crc in TARJETAS_CRC:
     if not _SKIP:
         tarjeta_crc(_nombre_crc, _resp_crc, _colab_crc)
 
-h2("3.5 Modelo de dominio")
-p(
-    "El modelo de dominio tiene dos partes. El Knowledge Graph guarda lo que se sabe: objetos, versiones, "
-    "relaciones y fuentes. El Thinking Graph guarda cómo se llegó a algo: episodios de razonamiento y sus "
-    "pasos. La clase que más nos costó definir fue VersionDelObjeto, porque de ella depende que nada se borre."
-)
-diagrama("d-clases", "Diagrama de clases del modelo de dominio.",
-         "Cómo se lee: ObjetoCognitivo es la nota que no cambia de identidad; cada cambio crea una "
-         "VersionDelObjeto. Fuente guarda de dónde vino cada versión y Relacion une dos objetos con un tipo "
-         "(apoya, contradice…). A la derecha, EpisodioDeRazonamiento y sus pasos guardan cómo pensó el agente.")
+artefacto("3-analisis/3.05-modelo-de-dominio/README.md", "3.5 Modelo de dominio", "modelo-de-dominio",
+          diagramas_markdown=True, mostrar_responsable=False)
 
-artefacto("aldo-requerimientos/diccionario-de-datos.md", "3.6 Diccionario de datos",
+artefacto("3-analisis/3.06-diccionario-de-datos/README.md", "3.6 Diccionario de datos", "diccionario-de-datos",
           partes=["3. Memory"], preambulo=False)
 corto_omite()
 diagrama("d-diccionario", "Diagrama del diccionario de datos.")
 corto_omite(False)
 
-h2("3.7 Especificación de requerimientos de los casos de uso")
-p(
-    "El curso marca esta parte como muy importante. Especificamos cinco casos de uso. Cada uno trae su "
-    "texto de caso de uso, las historias de usuario que lo parten, sus pruebas de aceptación, el diseño de "
-    "la pantalla y los datos que usa. Las pantallas están en el manual (sección 6)."
-)
-if not COMPLETO:
-    p("En esta versión va completo el texto de especificación de CU-01, el caso que más usa el sistema. Los otros "
-      "cuatro (CU-02 Buscar, CU-03 Preguntar al asistente, CU-04 Resolver una aprobación y CU-05 Programar una "
-      "rutina) siguen el mismo formato y están completos en el repositorio.")
-artefacto("aldo-requerimientos/especificacion-cu-01-capturar.md", "CU-01 Capturar conocimiento", nivel=3,
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/README.md",
+          "3.7 Especificación de requerimientos de los casos de uso", "especificacion-de-casos-de-uso",
+          mostrar_responsable=False)
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-01-capturar.md", "CU-01 Capturar conocimiento", "especificacion-cu-01-capturar", nivel=3,
           partes=["Flujo básico", "Flujos de excepción"], preambulo=False)
 corto_omite()
-artefacto("aldo-requerimientos/especificacion-cu-02-buscar.md", "CU-02 Buscar", nivel=3)
-artefacto("aldo-requerimientos/especificacion-cu-03-preguntar-asistente.md", "CU-03 Preguntar al asistente", nivel=3)
-artefacto("aldo-requerimientos/especificacion-cu-04-resolver-aprobacion.md", "CU-04 Resolver una aprobación", nivel=3)
-artefacto("aldo-requerimientos/especificacion-cu-05-programar-rutina.md", "CU-05 Programar una rutina", nivel=3)
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-02-buscar.md", "CU-02 Buscar", "especificacion-cu-02-buscar", nivel=3)
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-03-preguntar-asistente.md", "CU-03 Preguntar al asistente", "especificacion-cu-03-preguntar-asistente", nivel=3)
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-04-resolver-aprobacion.md", "CU-04 Resolver una aprobación", "especificacion-cu-04-resolver-aprobacion", nivel=3)
+artefacto("3-analisis/3.07-especificacion-de-casos-de-uso/cu-05-programar-rutina.md", "CU-05 Programar una rutina", "especificacion-cu-05-programar-rutina", nivel=3)
 corto_omite(False)
 
-h2("3.8 Modelo de comportamiento")
-p(
-    "Para el comportamiento hicimos diagramas de actividades de los escenarios de los casos de uso y una "
-    "máquina de estados del ciclo de vida de un objeto. Un objeto empieza vigente y puede pasar a "
-    "reemplazado por una versión nueva o a archivado, pero ningún estado lo elimina."
-)
-diagrama("d-estados", "Máquina de estados del ciclo de vida de un objeto cognitivo.",
-         "Cómo se lee: el estado «Vigente» agrupa los estados de cada versión (activo, borrador, hipótesis, "
-         "hecho…). Cuando llega una versión nueva la nota sigue vigente. «Archivado» la esconde de las "
-         "búsquedas, pero se puede restaurar. No hay un estado de borrado.")
+artefacto("3-analisis/3.08-modelo-de-comportamiento/README.md", "3.8 Modelo de comportamiento",
+          "modelo-de-comportamiento", diagramas_markdown=True, mostrar_responsable=False)
+artefacto("3-analisis/3.09-algoritmos/README.md", "3.9 Algoritmos", "algoritmos", diagramas_markdown=True,
+          mostrar_responsable=False)
 
-h2("3.9 Algoritmos")
-p(
-    "Elegimos diagrama de flujo (ISO 5807) para el turno del asistente, que es el algoritmo más difícil del "
-    "sistema: el modelo puede pedir herramientas varias veces antes de responder, y hay que cortar si se "
-    "pasa de las rondas permitidas, si la respuesta se corta o si la API falla. Los círculos «A» y «E» son "
-    "conectores: «A» regresa a pedir otra respuesta y «E» lleva a revertir el turno."
-)
-if COMPLETO:
-    _orient(False)
-img("d-algoritmo", "Diagrama de flujo del turno del asistente. Captura de draw.io.", max_h=21 if COMPLETO else 15)
-
-artefacto("jenifer-ux/flujo-de-navegacion.md", "3.10 Flujo de navegación", partes=["2. Máquina de estados"],
+artefacto("3-analisis/3.10-flujo-de-navegacion/README.md", "3.10 Flujo de navegación", "flujo-de-navegacion", partes=["2. Máquina de estados"],
           preambulo=False)
-artefacto("jenifer-ux/storyboard.md", "3.11 Storyboard", partes=[])
+artefacto("3-analisis/3.11-storyboard/README.md", "3.11 Storyboard", "storyboard", partes=[])
 diagrama("d-storyboard", "Storyboard: capturar y recuperar.")
 page_break()
 
@@ -888,48 +897,35 @@ page_break()
 # 4. DISEÑO
 # ======================================================================
 h1("4. Modelo de diseño")
-artefacto("israel-infraestructura/estilo-arquitectonico.md", "4.1 Estilo arquitectónico",
+artefacto("4-diseno/4.01-estilo-arquitectonico/README.md", "4.1 Estilo arquitectónico", "estilo-arquitectonico",
           partes=["1. El estilo que tiene", "2. El estilo de Bruegge"], preambulo=False)
 diagrama("d-arquitectura", "Diagrama de microservicios (estilo arquitectónico).",
          "Cómo se lee: Traefik es la única entrada (puertos 80 y 443) y pasa todo al Gateway, que autentica y "
          "reparte a Memory, Agents, Comms y el servidor MCP. PostgreSQL y Redis solo los ven los servicios.")
 
 corto_omite()
-h2("4.2 Modelo de objetos")
-p(
-    "El diagrama de objetos muestra un caso concreto: una decisión con dos versiones, su fuente y la "
-    "evidencia que la respalda. Nos sirvió para revisar que el modelo de clases sí aguantaba el caso real."
-)
-diagrama("d-objetos", "Diagrama de objetos de una decisión con versiones.")
+artefacto("4-diseno/4.02-modelo-de-objetos/README.md", "4.2 Modelo de objetos", "modelo-de-objetos",
+          diagramas_markdown=True, mostrar_responsable=False)
 corto_omite(False)
 
-artefacto("diego-software/modelo-de-robustez.md", "4.3 Modelo de robustez", partes=["CU-01 Capturar"],
+artefacto("4-diseno/4.03-modelo-de-robustez/README.md", "4.3 Modelo de robustez", "modelo-de-robustez", partes=["CU-01 Capturar"],
           preambulo=False)
 
-h2("4.4 Modelo de interacción y dinámico")
-p(
-    "Del análisis de robustez sacamos los diagramas de secuencia y de comunicación. El de secuencia "
-    "muestra cómo el Gateway autentica, limita peticiones y reenvía al servicio interno; el de "
-    "comunicación, un turno del asistente desde la consola hasta la API de Claude y Memory."
-)
-diagrama("d-secuencia", "Diagrama de secuencia de autenticación y proxy en el Gateway.")
-diagrama("d-comunicacion", "Diagrama de comunicación de un turno del asistente.",
-         "Cómo se lee: los números dan el orden de los mensajes. La consola abre el turno (1), el Gateway lo "
-         "pasa a Agents (2), Agents le pide la respuesta a Claude (3) y, cuando el modelo pide herramientas, "
-         "consulta Memory (5 a 9). Las respuestas regresan como eventos SSE (10 a 12).")
+artefacto("4-diseno/4.04-modelo-de-interaccion/README.md", "4.4 Modelo de interacción y dinámico",
+          "modelo-de-interaccion", diagramas_markdown=True, mostrar_responsable=False)
 
-artefacto("israel-infraestructura/componentes.md", "4.5 Componentes de software",
+artefacto("4-diseno/4.05-componentes/README.md", "4.5 Componentes de software", "componentes",
           partes=["1. Componentes por servicio"], preambulo=False)
 corto_omite()
 diagrama("d-componentes-c4", "Diagrama de componentes C4 del servicio Memory.")
 corto_omite(False)
 diagrama("d-componentes", "Diagrama de componentes UML del sistema.")
 
-artefacto("israel-infraestructura/modelo-de-despliegue.md", "4.6 Modelo de despliegue",
+artefacto("4-diseno/4.06-modelo-de-despliegue/README.md", "4.6 Modelo de despliegue", "modelo-de-despliegue",
           partes=["1. Despliegue de las presentaciones"], preambulo=False)
 diagrama("d-despliegue", "Diagrama de despliegue.")
 
-artefacto("jenifer-ux/diseno-de-gui.md", "4.7 Diseño de la interfaz (GUI)",
+artefacto("4-diseno/4.07-diseno-de-gui/README.md", "4.7 Diseño de la interfaz (GUI)", "diseno-de-gui",
           partes=["/assistant"], preambulo=False)
 page_break()
 
@@ -937,8 +933,8 @@ page_break()
 # 5. IMPLEMENTACIÓN Y PRUEBAS
 # ======================================================================
 h1("5. Implementación y pruebas")
-artefacto("diego-software/clases-de-codigo.md", "5.1 Código", partes=["1. Deduplicación"])
-artefacto("diego-software/pruebas.md", "5.2 Pruebas", partes=["Cuántas hay"])
+artefacto("5-implementacion-y-pruebas/5.01-codigo/README.md", "5.1 Código", "clases-de-codigo", partes=["1. Deduplicación"])
+artefacto("5-implementacion-y-pruebas/5.02-pruebas/README.md", "5.2 Pruebas", "pruebas", partes=["Cuántas hay"])
 
 h3("Corrida del 03/12/2026")
 p(
@@ -973,13 +969,8 @@ table(
     caption="Pruebas de aceptación",
 )
 
-h2("5.3 Repositorio de versiones")
-p(
-    "El código está en GitHub: https://github.com/DDamianZR/MindOS. Cada integrante trabaja en su rama "
-    "y los cambios entran por pull request revisado por otra persona del equipo. El CI de GitHub Actions "
-    "corre las pruebas de la sección 5.2 en cada pull request. Le damos acceso a la profesora solo para "
-    "revisión."
-)
+artefacto("5-implementacion-y-pruebas/5.03-repositorio-de-versiones/README.md", "5.3 Repositorio de versiones",
+          "repositorio-de-versiones", mostrar_responsable=False)
 page_break()
 
 # ======================================================================
@@ -1546,7 +1537,7 @@ page_break()
 # ======================================================================
 h1("7. El producto funcionando")
 corto_omite()
-artefacto("jenifer-ux/capturas-y-diapositivas.md", "7.1 Plan de capturas y diapositivas")
+artefacto("7-producto-funcionando/7.01-capturas-y-diapositivas/README.md", "7.1 Plan de capturas y diapositivas", "capturas-y-diapositivas")
 corto_omite(False)
 h2("7.2 Las capturas")
 p(
@@ -1588,8 +1579,8 @@ bullets([
     ("Como parte del producto: ", "el asistente de MindOS usa la API de Claude para responder, investigar en la "
                                    "web y ejecutar rutinas. Es una decisión de diseño documentada en la arquitectura."),
     ("Como herramienta de trabajo: ", "usamos Claude Code para apoyarnos en la programación; para generar los "
-                                       "primeros borradores de los artefactos a partir del código (los de "
-                                       "`entregables/borradores/`, que así lo dicen en su encabezado); para pasar el "
+                                       "primeros borradores de los artefactos a partir del código (los de las "
+                                       "carpetas numeradas de `entregables/`, que así lo dicen en su encabezado); para pasar el "
                                        "código de los diagramas a draw.io y capturarlos; para sacar las capturas de la "
                                        "consola; y para armar este documento, incluido el manual de usuario."),
 ])
@@ -1648,10 +1639,11 @@ for resp in ("Aldo", "Diego", "Israel", "Jennifer"):
 # ======================================================================
 h1("Anexo B. Archivos de draw.io")
 p(
-    "Cada diagrama de este documento tiene su archivo en `entregables/documento-word/drawio/`. Para editarlo: "
+    "Cada diagrama de este documento tiene su archivo en la subcarpeta `diagramas/` de la carpeta de su "
+    "artefacto bajo `entregables/`. Para editarlo: "
     "abre https://app.diagrams.net (o draw.io de escritorio), elige **Archivo → Abrir desde → Dispositivo** y "
-    "escoge el archivo. Al terminar, vuelve a capturar la ventana y reemplaza la imagen de `capturas/` con el "
-    "mismo nombre."
+    "escoge el archivo. Al terminar, vuelve a capturar la ventana y reemplaza la imagen de esa misma subcarpeta "
+    "`diagramas/` con el mismo nombre."
 )
 table(
     ["Archivo", "Diagrama", "Sección"],
