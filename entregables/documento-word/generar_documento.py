@@ -10,7 +10,6 @@ Junta tres cosas:
   draw.io con cada diagrama abierto (los archivos están en `drawio/`).
 - El manual de usuario, escrito aquí mismo (sección 6).
 """
-import os
 import re
 import sys
 from pathlib import Path
@@ -22,9 +21,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
-from PIL import Image
-
 from md_a_word import Pendientes, Render, contenido
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 CAP = HERE / "capturas"
@@ -435,7 +433,7 @@ enc = doc.add_table(rows=1, cols=3)
 _sin_bordes(enc)
 enc.alignment = WD_TABLE_ALIGNMENT.CENTER
 enc.autofit = False
-for cell, w in zip(enc.rows[0].cells, (3.2, 10.0, 3.2)):
+for cell, w in zip(enc.rows[0].cells, (3.2, 10.0, 3.2), strict=False):
     cell.width = Cm(w)
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
 enc.rows[0].cells[0].paragraphs[0].add_run().add_picture(str(LOGOS / "IPN.png"), height=Cm(3.2))
@@ -786,19 +784,19 @@ def tarjeta_crc(nombre, responsabilidades, colaboradores):
     rr.bold = True
     rr.font.size = Pt(12)
     arriba.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for celda, texto in zip(t.rows[1].cells, ("Responsabilidades", "Colaboradores")):
+    for celda, texto in zip(t.rows[1].cells, ("Responsabilidades", "Colaboradores"), strict=False):
         celda.text = ""
         rr = celda.paragraphs[0].add_run(texto)
         rr.bold = True
         rr.font.size = Pt(10)
-    for celda, lista in zip(t.rows[2].cells, (responsabilidades, colaboradores)):
+    for celda, lista in zip(t.rows[2].cells, (responsabilidades, colaboradores), strict=False):
         celda.text = ""
         for k, item in enumerate(lista):
             par = celda.paragraphs[0] if k == 0 else celda.add_paragraph()
             par.paragraph_format.space_after = Pt(1)
             par.add_run(("• " if lista is responsabilidades else "") + item).font.size = Pt(10)
     for fila in t.rows:
-        for celda, w in zip(fila.cells, (10.5, 5.5)):
+        for celda, w in zip(fila.cells, (10.5, 5.5), strict=False):
             celda.width = Cm(w)
     for fila in t.rows:
         tr_pr = fila._tr.get_or_add_trPr()
