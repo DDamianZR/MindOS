@@ -1,3 +1,0 @@
-' Tema de los diagramas del modelo de dominio: el común de docs/diagramas.
-' Se incluye desde cada .puml con:  !include ../_tema.iuml
-!include ../../diagramas/tema.iuml

@@ -20,7 +20,7 @@
 
 ## Contenido
 
-El punto en que una capacidad se detiene hasta que una persona contesta está en [diagrama human-in-the-loop](/diagrams?d=8.8). Quién puede resolverla (JWT frente a API key) está en [diagrama de autenticación](/diagrams?d=7.4). No se redibujan aquí.
+El recorrido de una aprobación, desde la bandeja hasta el ejecutor, está en [diagrama «Robustez de CU-04 Aprobar»](/diagrams?d=robustez-cu-04).
 
 ### 1. Texto de especificación
 
@@ -182,7 +182,7 @@ El cierre del episodio escribe en `reasoning_episodes` (`status`, `final_output`
 - Cockburn, Alistair. *Writing Effective Use Cases*.
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*.
 - [[PENDIENTE: página o edición del PDF del curso]]
-- Archivos del repositorio: `agents/src/api/approvals_router.py`; `agents/src/domain/executor/capability_executor.py`; `agents/src/domain/planner/agent_graph.py`; `agents/src/infrastructure/adapters/in_memory_approval_store.py`; `agents/src/main.py`; `schemas/mindos_schemas/api/v1/approval_dto.py`; `schemas/mindos_schemas/api/v1/thinking_dto.py`; `gateway/src/main.py`; `gateway/src/config.py`; `comms/src/main.py`; `dashboard/src/app/(dashboard)/approvals/page.tsx`; `dashboard/src/lib/api-client.ts`; `memory/alembic/versions/0004_thinking_graph.py`; `dashboard/src/content/diagrams/inteligencia-artificial.ts` (id 8.8); `dashboard/src/content/diagrams/seguridad.ts` (id 7.4).
+- Archivos del repositorio: `agents/src/api/approvals_router.py`; `agents/src/domain/executor/capability_executor.py`; `agents/src/domain/planner/agent_graph.py`; `agents/src/infrastructure/adapters/in_memory_approval_store.py`; `agents/src/main.py`; `schemas/mindos_schemas/api/v1/approval_dto.py`; `schemas/mindos_schemas/api/v1/thinking_dto.py`; `gateway/src/main.py`; `gateway/src/config.py`; `comms/src/main.py`; `dashboard/src/app/(dashboard)/approvals/page.tsx`; `dashboard/src/lib/api-client.ts`; `memory/alembic/versions/0004_thinking_graph.py`.
 
 ## Uso de IA
 

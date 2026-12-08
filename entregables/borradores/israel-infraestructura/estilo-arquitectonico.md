@@ -26,11 +26,11 @@ MindOS no usa un solo nombre de estilo. El sistema que está en el repositorio s
 
 Hay cuatro decisiones ya escritas, no propuestas nuevas.
 
-**Microservicios en un monorepo.** Cada capacidad corre en su proceso, con su puerto de escucha. En el compose de `infra/docker-compose.yml` son Gateway (8000), Memory (8001), Agents (8002), Comms (8003), el adaptador de WhatsApp (8004) y el servidor MCP (8005), más PostgreSQL, Redis y Traefik. El corte y los puertos están dibujados en [/diagrams?d=3.7](/diagrams?d=3.7). El Dashboard (Next.js) no entra en ese compose: lo arranca aparte (`dashboard/package.json`, script `dev`).
+**Microservicios en un monorepo.** Cada capacidad corre en su proceso, con su puerto de escucha. En el compose de `infra/docker-compose.yml` son Gateway (8000), Memory (8001), Agents (8002), Comms (8003), el adaptador de WhatsApp (8004) y el servidor MCP (8005), más PostgreSQL, Redis y Traefik. El corte y los puertos están dibujados en [diagrama «Microservicios»](/diagrams?d=arquitectura). El Dashboard (Next.js) no entra en ese compose: lo arranca aparte (`dashboard/package.json`, script `dev`).
 
-**Arquitectura hexagonal dentro de cada servicio Python.** La regla 5 de `plan/README.md` lo fija: `domain/` y `application/` no importan `infrastructure/`. Lo que el núcleo necesita de fuera se declara como un puerto (clase abstracta) y lo implementa un adaptador. `main.py` de cada servicio elige el adaptador al arrancar. Agents es el ejemplo más claro: las capas `api`, `application`, `domain` e `infrastructure` están en [/diagrams?d=3.8](/diagrams?d=3.8) y el mapa puerto–adaptador en [/diagrams?d=3.9](/diagrams?d=3.9). Memory, Gateway, Comms y Telegram siguen el mismo patrón de carpetas `application/ports/` e `infrastructure/adapters/`. WhatsApp está en Node.js (`whatsapp/src/`) y el servidor MCP en `mcp_server/mindos_mcp/`: no tienen esa carpeta de puertos.
+**Arquitectura hexagonal dentro de cada servicio Python.** La regla 5 de `plan/README.md` lo fija: `domain/` y `application/` no importan `infrastructure/`. Lo que el núcleo necesita de fuera se declara como un puerto (clase abstracta) y lo implementa un adaptador. `main.py` de cada servicio elige el adaptador al arrancar. Agents es el ejemplo más claro: tiene las capas `api`, `application`, `domain` e `infrastructure`. Memory, Gateway, Comms y Telegram siguen el mismo patrón de carpetas `application/ports/` e `infrastructure/adapters/`. WhatsApp está en Node.js (`whatsapp/src/`) y el servidor MCP en `mcp_server/mindos_mcp/`: no tienen esa carpeta de puertos.
 
-**Comunicación por eventos.** `common/mindos_common/event_bus.py` publica en Redis Streams con formato compatible con CloudEvents (campos `specversion`, `id`, `type`, `time`) y grupos de consumo. Hay tres streams, dibujados en [/diagrams?d=3.10](/diagrams?d=3.10):
+**Comunicación por eventos.** `common/mindos_common/event_bus.py` publica en Redis Streams con formato compatible con CloudEvents (campos `specversion`, `id`, `type`, `time`) y grupos de consumo. Hay tres streams:
 
 | Stream | Quién publica | Quién consume | Dónde está el nombre |
 |---|---|---|---|
@@ -52,8 +52,8 @@ El estilo del capítulo 6 que mejor nombra la descomposición de MindOS es **cli
 
 Ese nombre no cubre solo las otras dos decisiones, y conviene decirlo en la entrega:
 
-- El interior de cada servicio Python corresponde a la **arquitectura en capas cerrada** del mismo capítulo. La capa de aplicación depende de un puerto; el adaptador implementa el puerto; el dominio no llama a PostgreSQL, a Ollama ni a la API de Claude. La dependencia apunta hacia dentro. El diagrama [/diagrams?d=3.9](/diagrams?d=3.9) es esa capa cerrada en Agents.
-- El tramo de Redis Streams se acerca al estilo **par a par**: quien publica no llama al consumidor. Hoy el parecido es parcial, porque el único grupo suscrito es `memory-ingestion-pipeline` sobre `mindos.comms` ([/diagrams?d=3.10](/diagrams?d=3.10)).
+- El interior de cada servicio Python corresponde a la **arquitectura en capas cerrada** del mismo capítulo. La capa de aplicación depende de un puerto; el adaptador implementa el puerto; el dominio no llama a PostgreSQL, a Ollama ni a la API de Claude. La dependencia apunta hacia dentro.
+- El tramo de Redis Streams se acerca al estilo **par a par**: quien publica no llama al consumidor. Hoy el parecido es parcial, porque el único grupo suscrito es `memory-ingestion-pipeline` sobre `mindos.comms`.
 - El pipeline de captura (`IngestionPipelineService` en `memory/src/application/services/ingestion_pipeline.py`) se parece a una **tubería y filtro** local: el mensaje entra, se procesa y sale conocimiento. No es el estilo de todo el sistema: el chat del asistente es una petición síncrona Gateway → Agents → API de Claude, con búsqueda a Memory cuando la herramienta lo pide.
 - La consola, los servicios y PostgreSQL también se pueden leer como **tres capas** (presentación, lógica, almacenamiento). Ese corte es más grueso: esconde que Memory, Agents y Comms son servidores distintos y que Agents también escribe sus tablas `agent_*` en la misma base (`agents/src/infrastructure/database/models.py`).
 
@@ -65,49 +65,9 @@ Ese nombre no cubre solo las otras dos decisiones, y conviene decirlo en la entr
 
 Los cuatro diagramas del catálogo ya cubren cada faceta. Este dibujo los junta en una sola vista del estilo: clientes, un servidor de ingreso, servicios con núcleo y adaptadores, y el bus.
 
-- Microservicios y puertos: [/diagrams?d=3.7](/diagrams?d=3.7)
-- Capas de Agents: [/diagrams?d=3.8](/diagrams?d=3.8)
-- Puertos y adaptadores: [/diagrams?d=3.9](/diagrams?d=3.9)
-- Eventos: [/diagrams?d=3.10](/diagrams?d=3.10)
+- Microservicios y puertos: [diagrama «Microservicios»](/diagrams?d=arquitectura)
 
-```mermaid
-flowchart TB
-  subgraph clientes ["Clientes del servidor público"]
-    navegador["Navegador y consola"]
-    telegram["Canal Telegram"]
-    mcp["Asistentes vía MCP"]
-    whatsapp["WhatsApp, por el adaptador"]
-  end
-  gateway["Gateway<br/>servidor único: auth, cupo, correlation-id"]
-  subgraph servicios ["Microservicios: cada uno, capas cerradas"]
-    direction LR
-    memory["Memory<br/>núcleo + puertos"]
-    agents["Agents<br/>núcleo + puertos"]
-    comms["Comms<br/>núcleo + puertos"]
-  end
-  bus[("Redis Streams<br/>mindos.comms y mindos.memory")]
-  subgraph adaptadores ["Adaptadores hacia afuera del núcleo"]
-    direction LR
-    claude["API de Claude"]
-    ollama["Ollama"]
-    postgres[("PostgreSQL")]
-  end
-  navegador --> gateway
-  telegram --> gateway
-  mcp --> gateway
-  whatsapp --> comms
-  gateway --> memory
-  gateway --> agents
-  gateway --> comms
-  comms -->|"publica message.received"| bus
-  bus -->|"grupo memory-ingestion-pipeline"| memory
-  memory -->|"publica; hoy sin suscriptor"| bus
-  agents --> memory
-  agents --> claude
-  memory --> ollama
-  memory --> postgres
-  agents --> postgres
-```
+![Estilo arquitectónico: clientes, Gateway, microservicios y adaptadores](../../documento-word/capturas/b-estilo-arquitectonico-1.png)
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
@@ -118,7 +78,7 @@ Estas consecuencias salen del código. La valoración —si al equipo le convien
 - Un cliente nuevo (la consola, Telegram, un asistente MCP) habla con la misma API del Gateway y no elige el puerto interno del servicio.
 - Cambiar el proveedor se hace en el adaptador. Memory elige embeddings con `EMBEDDING_PROVIDER` (`ollama`, `lexical` o mock) en `memory/src/main.py`. Agents, con `LLM_PROVIDER=auto`, usa Claude si hay credencial y, si no, Ollama en producción o un mock en desarrollo (`agents/src/main.py`, `resolve_llm_provider`).
 - El bus no es el camino de todas las llamadas. Agents consulta Memory por HTTP (`HttpMemoryGateway`) y avisa a Comms por HTTP. Dos de los tres streams no tienen suscriptor (F8-T14, todavía abierta en `plan/09-agente-y-consola.md`).
-- Parte del estado no está detrás de un adaptador durable. Las aprobaciones usan `InMemoryApprovalStore` y el registro de capacidades `InMemoryCapabilityRegistry`. El diagrama [/diagrams?d=6.7](/diagrams?d=6.7) marca que ese estado se pierde con el proceso.
+- Parte del estado no está detrás de un adaptador durable. Las aprobaciones usan `InMemoryApprovalStore` y el registro de capacidades `InMemoryCapabilityRegistry`. Ese estado se pierde con el proceso.
 - En la presentación no hay Docker ni Redis: `scripts/dev_stack.py` levanta Memory, Agents, Comms y Gateway en memoria. El estilo se mantiene (los mismos puertos, otros adaptadores: Comms entrega las capturas a Memory por HTTP en lugar del bus) y la persistencia no.
 
 [[PENDIENTE: ventajas y desventajas que vivimos con este estilo]]
@@ -128,7 +88,7 @@ Estas consecuencias salen del código. La valoración —si al equipo le convien
 ## Referencias
 
 - Bruegge, B. y Dutoit, A. H. *Object-Oriented Software Engineering: Using UML, Patterns, and Java*. Capítulo 6, «System Design: Decomposing the System»: subsistemas e interfaces, acoplamiento y cohesión, capas abiertas y cerradas, y estilos (repositorio, modelo-vista-controlador, cliente-servidor, par a par, tres capas, cuatro capas, tubería y filtro). [[PENDIENTE: edición, año y páginas que pide el PDF del curso]]
-- Diagramas del catálogo: [/diagrams?d=3.7](/diagrams?d=3.7), [/diagrams?d=3.8](/diagrams?d=3.8), [/diagrams?d=3.9](/diagrams?d=3.9), [/diagrams?d=3.10](/diagrams?d=3.10). Definiciones en `dashboard/src/content/diagrams/arquitectura.ts`.
+- Diagramas del catálogo: [diagrama «Microservicios»](/diagrams?d=arquitectura).
 - Archivos del repositorio: `plan/README.md` (reglas 5 y 8, decisiones de arquitectura, sección 3), `plan/NOTAS.md`, `plan/09-agente-y-consola.md`, `common/mindos_common/event_bus.py`, `gateway/src/main.py`, `gateway/src/config.py`, `memory/src/main.py`, `memory/src/application/services/ingestion_pipeline.py`, `comms/src/config.py`, `comms/src/main.py`, `agents/src/main.py`, `infra/docker-compose.yml`, `scripts/dev_stack.py`.
 
 ## Uso de IA

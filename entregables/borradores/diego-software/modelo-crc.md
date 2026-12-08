@@ -22,7 +22,7 @@
 
 Doce tarjetas en el formato de Scott Ambler (Agile Modeling): una clase o unidad cohesiva, sus responsabilidades y los colaboradores con los que cumple esas responsabilidades. Cada dato sale del código citado. Donde el código no usa una clase (una función de ruta o un módulo de funciones), la tarjeta lo dice.
 
-El catálogo de clases del dominio y de los servicios ya está dibujado en [/diagrams?d=1.2](/diagrams?d=1.2). Estas tarjetas no lo repiten: bajan a las unidades que ejecutan la captura, la contradicción, el contexto, la explicación, el asistente y la aprobación.
+El catálogo de clases del dominio y de los servicios ya está dibujado en [diagrama «Modelo de dominio»](/diagrams?d=clases). Estas tarjetas no lo repiten: bajan a las unidades que ejecutan la captura, la contradicción, el contexto, la explicación, el asistente y la aprobación.
 
 [[PENDIENTE: ¿qué clases quitarías de este juego de doce y cuáles del diagrama 1.2 meterías en su lugar?]]
 
@@ -62,7 +62,7 @@ Fuente: `memory/src/application/services/contradiction_detector.py`. Lo dispara 
 |---|---|---|
 | `ContextBuilderService` | Armar el `ContextBundle` que cita nodos. Tomar las semillas vectoriales (`limit` por defecto 5). Expandir el grafo hasta `depth` (por defecto 1) heredando la similitud multiplicada por `graph_expansion_decay` (0,7). Una semilla hallada por vector sigue con `via_graph = false` aunque el grafo también la toque. Reordenar con la suma `0,50·similitud + 0,20·importance + 0,15·recencia + 0,15·confidence`. La recencia vale 1,0 al crearse y 0,5 a los 30 días. Excluir el nodo cuya versión vigente no aparece (archivado). Etiquetar citas `n1`, `n2`, … Truncar la línea temporal a 5 hitos. Resumir solo las aristas con un extremo entre los fragmentos finales. | `VectorStorePort`; `DatabasePort` (`query_relations_recursive`, `get_latest_node_version`); `EmbeddingPort`; `ContextBundle`; `ContextFragment`; `ContextTimelineEntry` |
 
-Fuente: `memory/src/application/services/context_builder.py`. Los pesos por defecto también están en `memory/src/config.py` (`CONTEXT_WEIGHT_*`). El recorrido de negocio está en [/diagrams?d=1.4](/diagrams?d=1.4) (actividad A5).
+Fuente: `memory/src/application/services/context_builder.py`. Los pesos por defecto también están en `memory/src/config.py` (`CONTEXT_WEIGHT_*`).
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? Los cuatro pesos suman 1,0 y el código no lo valida. ¿Los dejarías así o le darías más peso a la recencia o a la confianza?]]
 
@@ -82,7 +82,7 @@ Fuente: `memory/src/application/services/explainability.py`. Rutas: `GET /api/v1
 |---|---|---|
 | `ClaudePersonalAgent` | Implementar `PersonalAgentPort`. Abrir un turno con `beta.messages.stream` (modelo por defecto `claude-sonnet-5-5`), pensamiento adaptativo y el prompt de sistema. Anunciar herramientas del servidor `web_search` y `web_fetch` (máximo 5 usos cada una) sin ejecutarlas en el toolbox. Ejecutar las herramientas locales en paralelo, en un solo mensaje `tool_result`. Reintentar hasta 2 veces (`_MAX_JSON_RETRIES = 2`) un JSON de herramienta que el SDK no pudo leer. Ante error de API, rechazo (`refusal`), `tool_use` cortado por `max_tokens`, demasiadas rondas (`ASSISTANT_MAX_TOOL_ROUNDS`, por defecto 10) o un generador que se cierra a medias, borrar los mensajes añadidos desde el checkpoint. `pause_turn` continúa sin cerrar el turno. | `AssistantToolbox`; `Conversation`; cliente Anthropic; `BASE_SYSTEM_PROMPT`; eventos `TextDelta`, `ThinkingDelta`, `ToolStarted`, `ToolFinished`, `TurnRestarted`, `TurnFailed`, `TurnFinished` |
 
-Fuente: `agents/src/infrastructure/adapters/claude_personal_agent.py` (constantes al inicio; `stream_reply` desde la línea 315). Tope de rondas: `agents/src/config.py`, `ASSISTANT_MAX_TOOL_ROUNDS = 10`. El flujo ya está en [/diagrams?d=4.3](/diagrams?d=4.3).
+Fuente: `agents/src/infrastructure/adapters/claude_personal_agent.py` (constantes al inicio; `stream_reply` desde la línea 315). Tope de rondas: `agents/src/config.py`, `ASSISTANT_MAX_TOOL_ROUNDS = 10`. El flujo ya está en [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo).
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? Revertir el turno entero borra también lo que el modelo ya había acertado. ¿Preferirías conservar las rondas buenas?]]
 
@@ -102,7 +102,7 @@ Fuente: `agents/src/application/assistant/toolbox.py` (`TOOL_SPECS` desde la lí
 |---|---|---|
 | `CapabilityExecutor` | Despachar el paso del plan según el registro de capacidades. Si no hay nombre de capacidad, o no está registrada, devolver `failed`. Si `requires_approval`, crear un `ApprovalRequest` y devolver `pending_approval` sin llamar al servicio. Si hay `reply_to` y `comms_url`, avisar por `POST /api/v1/comms/outbound`; si el aviso falla, la aprobación sigue creada. `execute_capability_by_name` despacha después, sin volver a pedir aprobación. Un handler de prueba tiene prioridad. Sin URL del servicio, simula y responde `completed`. Con URL, hace `POST` con los inputs en query string y propaga `X-Correlation-Id`. | `CapabilityRegistryPort`; `ApprovalPort` (por defecto `InMemoryApprovalStore`); `httpx.AsyncClient`; `ExecutionResult`; `Capability` |
 
-Fuente: `agents/src/domain/executor/capability_executor.py`. El grafo se detiene en `pending_approval` (`agents/src/domain/planner/agent_graph.py`, `_after_execute`). El carril de la bandeja está en [/diagrams?d=4.4](/diagrams?d=4.4).
+Fuente: `agents/src/domain/executor/capability_executor.py`. El grafo se detiene en `pending_approval` (`agents/src/domain/planner/agent_graph.py`, `_after_execute`).
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? La simulación cuando falta la URL responde como si hubiera ejecutado. ¿Eso debe seguir ocurriendo fuera de las pruebas?]]
 
@@ -112,9 +112,9 @@ Fuente: `agents/src/domain/executor/capability_executor.py`. El grafo se detiene
 |---|---|---|
 | `PlannerExecutorReviewerGraph` | Compilar el grafo `plan_step → execute_step → review_step`. Abrir el episodio en el primer plan. Si el ejecutor deja el paso en `pending_approval`, terminar. Si el revisor aprueba y quedan pasos, seguir; si aprueba el último, guardar `final_output`. Si rechaza o la revisión lanza, contar un reintento. Con `retries` menor que `max_retries` (el estado usa 3 si no trae otro valor), volver a planificar con el feedback. Al llegar al máximo, cerrar con error y `final_output` que explica el tope. Registrar cada paso en el `ReasoningRecorderPort` (por defecto el que no hace nada). | `Planner`; `Executor`; `Reviewer`; `ReasoningRecorderPort`; `AgentState`; LangGraph (`StateGraph`) |
 
-Fuente: `agents/src/domain/planner/agent_graph.py` (`_retry_or_giveup` hacia la línea 256). Quien arma el grafo de una meta pasa `max_retries=3` (`agents/src/main.py`, hacia la línea 373). La actividad está en [/diagrams?d=1.4](/diagrams?d=1.4).
+Fuente: `agents/src/domain/planner/agent_graph.py` (`_retry_or_giveup` hacia la línea 256). Quien arma el grafo de una meta pasa `max_retries=3` (`agents/src/main.py`, hacia la línea 373).
 
-El propio modelo de dominio anota un hueco: no hay arista condicional después de `plan_step`. Si planificar falla y `steps` queda vacío, `execute_step` indexa un paso que no existe y la petición puede terminar en HTTP 500 (`docs/modelo-dominio/README.md`).
+El propio modelo de dominio anota un hueco: no hay arista condicional después de `plan_step`. Si planificar falla y `steps` queda vacío, `execute_step` indexa un paso que no existe y la petición puede terminar en HTTP 500.
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión? ¿Pararías el grafo cuando el plan viene vacío, o lo dejas fallar para no ocultar el error del planificador?]]
 
@@ -156,8 +156,8 @@ Fuente: `telegram/src/application/services/conversation_service.py`.
 ## Referencias
 
 - Ambler, Scott W. «CRC Model». *Agile Modeling*. https://agilemodeling.com/artifacts/crcModel.htm
-- Diagramas ya publicados: [/diagrams?d=1.2](/diagrams?d=1.2), [/diagrams?d=1.4](/diagrams?d=1.4), [/diagrams?d=4.3](/diagrams?d=4.3), [/diagrams?d=4.4](/diagrams?d=4.4).
-- Archivos del repositorio en los que se basa: `memory/src/application/services/ingestion_pipeline.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/context_builder.py`, `memory/src/application/services/explainability.py`, `memory/src/api/thinking_router.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/domain/executor/capability_executor.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/main.py`, `agents/src/api/assistant_router.py`, `agents/src/application/ports/conversation_store.py`, `agents/src/infrastructure/adapters/pg_conversation_store.py`, `agents/src/infrastructure/adapters/in_memory_conversation_store.py`, `agents/src/config.py`, `gateway/src/application/services/security.py`, `gateway/src/main.py`, `gateway/src/config.py`, `telegram/src/application/services/conversation_service.py`, `docs/modelo-dominio/README.md`, `plan/README.md`.
+- Diagramas ya publicados: [diagrama «Modelo de dominio»](/diagrams?d=clases), [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo).
+- Archivos del repositorio en los que se basa: `memory/src/application/services/ingestion_pipeline.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/context_builder.py`, `memory/src/application/services/explainability.py`, `memory/src/api/thinking_router.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/domain/executor/capability_executor.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/main.py`, `agents/src/api/assistant_router.py`, `agents/src/application/ports/conversation_store.py`, `agents/src/infrastructure/adapters/pg_conversation_store.py`, `agents/src/infrastructure/adapters/in_memory_conversation_store.py`, `agents/src/config.py`, `gateway/src/application/services/security.py`, `gateway/src/main.py`, `gateway/src/config.py`, `telegram/src/application/services/conversation_service.py`, `plan/README.md`.
 
 ## Uso de IA
 

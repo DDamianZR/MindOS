@@ -48,29 +48,29 @@ Contenido de esta carpeta:
 
 | Artefacto | Estado | Dónde está o estará | Responsable | Prioridad | Esfuerzo |
 |---|---|---|---|---|---|
-| Modelo de ambiente (C4 System Landscape) | 🟡 | Hay contexto C4 (`/diagrams?d=3.1`, `docs/c4/`); falta el landscape: `borradores/israel-infraestructura/modelo-de-ambiente.md` | Israel | Media | 2 h |
-| Modelo de contexto | ✅ | C4 contexto `/diagrams?d=3.1` y casos de uso `/diagrams?d=1.1` | Israel | Baja | 0,5 h |
-| Características de alto nivel | 🟡 | Casos de uso `/diagrams?d=1.1`; falta el mapa: `borradores/aldo-requerimientos/mapa-de-caracteristicas.md` | Aldo | Media | 1,5 h |
+| Modelo de ambiente (C4 System Landscape) | 🟡 | Hay contexto C4 (`/diagrams?d=contexto-c4`); falta el landscape: `borradores/israel-infraestructura/modelo-de-ambiente.md` | Israel | Media | 2 h |
+| Modelo de contexto | ✅ | C4 contexto `/diagrams?d=contexto-c4` y casos de uso `/diagrams?d=casos-de-uso` | Israel | Baja | 0,5 h |
+| Características de alto nivel | 🟡 | Casos de uso `/diagrams?d=casos-de-uso`; falta el mapa: `borradores/aldo-requerimientos/mapa-de-caracteristicas.md` | Aldo | Media | 1,5 h |
 | Modelo CRC | ❌ | `borradores/diego-software/modelo-crc.md` | Diego | Media | 3 h |
-| Modelo de dominio (clases UML) | ✅ | `docs/modelo-dominio/` (00 a 04), `/diagrams?d=1.2` | Diego | Baja | 1 h |
-| Diccionario de datos (Wiegers) | 🟡 | Diagrama `/diagrams?d=2.6`; falta en formato de tabla: `borradores/aldo-requerimientos/diccionario-de-datos.md` | Aldo | Media | 2 h |
+| Modelo de dominio (clases UML) | ✅ | `/diagrams?d=clases` | Diego | Baja | 1 h |
+| Diccionario de datos (Wiegers) | 🟡 | Diagrama `/diagrams?d=diccionario`; falta en formato de tabla: `borradores/aldo-requerimientos/diccionario-de-datos.md` | Aldo | Media | 2 h |
 | **Especificación de requerimientos** (CU + HU + pruebas de aceptación + GUI + datos) · **MUY IMPORTANTE** | ❌ | `borradores/aldo-requerimientos/especificacion-cu-0*.md` (5 casos de uso) | Aldo, con Jenifer en la GUI y Diego en las pruebas | **Muy alta** | 10 h |
 | RNF: definición y forma de medición | ❌ | Dentro de `srs.md` | Aldo | Alta | incluido en SRS |
-| Modelo de comportamiento (actividades y estados) | ✅ | Actividades A1 a A8 en `docs/modelo-dominio/`; estados `/diagrams?d=1.5` | Diego | Baja | 1 h |
-| Algoritmos | ✅ | Actividades A2 a A5 y A8; flujo `/diagrams?d=4.3` | Diego | Baja | 0,5 h |
-| Flujo de navegación (máquina de estados y storyboard) | 🟡 | `/diagrams?d=5.6` y `5.7`; faltan como documento: `borradores/jenifer-ux/flujo-de-navegacion.md` y `storyboard.md` | Jenifer | Alta | 4 h |
+| Modelo de comportamiento (actividades y estados) | ✅ | Estados `/diagrams?d=estados` | Diego | Baja | 1 h |
+| Algoritmos | ✅ | Flujo `/diagrams?d=algoritmo` | Diego | Baja | 0,5 h |
+| Flujo de navegación (máquina de estados y storyboard) | 🟡 | `/diagrams?d=storyboard` y `/diagrams?d=navegacion`; faltan como documento: `borradores/jenifer-ux/flujo-de-navegacion.md` y `storyboard.md` | Jenifer | Alta | 4 h |
 
 ### Diseño (20 %)
 
 | Artefacto | Estado | Dónde está o estará | Responsable | Prioridad | Esfuerzo |
 |---|---|---|---|---|---|
-| Estilo arquitectónico y su diagrama | 🟡 | Diagramas `/diagrams?d=3.7` a `3.10`; falta la definición escrita con estilo de referencia: `borradores/israel-infraestructura/estilo-arquitectonico.md` | Israel | Alta | 3 h |
-| Modelo de objetos | ✅ | `/diagrams?d=1.8` | Diego | Baja | 0,5 h |
+| Estilo arquitectónico y su diagrama | 🟡 | Diagramas `/diagrams?d=arquitectura` y `/diagrams?d=estilo-arquitectonico`; falta la definición escrita con estilo de referencia: `borradores/israel-infraestructura/estilo-arquitectonico.md` | Israel | Alta | 3 h |
+| Modelo de objetos | ✅ | `/diagrams?d=objetos` | Diego | Baja | 0,5 h |
 | Modelo de robustez | ❌ | `borradores/diego-software/modelo-de-robustez.md` | Diego | Alta | 4 h |
-| Modelo de interacción y dinámico | ✅ | Secuencia `/diagrams?d=1.3`, comunicación `1.12`, estados `1.5` | Diego | Baja | 1 h |
-| Clases de software | ✅ | `/diagrams?d=1.2`, ingeniería inversa en `docs/uml/generated/` | Diego | Baja | 1 h |
-| Componentes de software | 🟡 | `/diagrams?d=1.6` y `3.3`; falta la tabla de puertos y adaptadores: `borradores/israel-infraestructura/componentes.md` | Israel | Media | 2 h |
-| Modelo de despliegue | 🟡 | `/diagrams?d=1.7`, `6.1`, `6.6` y `/produccion`; falta el despliegue real de la demo: `borradores/israel-infraestructura/modelo-de-despliegue.md` | Israel | Alta | 3 h |
+| Modelo de interacción y dinámico | ✅ | Secuencia `/diagrams?d=secuencia`, comunicación `/diagrams?d=comunicacion`, estados `/diagrams?d=estados` | Diego | Baja | 1 h |
+| Clases de software | ✅ | `/diagrams?d=clases` y `/diagrams?d=clases-capturar` (y las otras dos de clases de código) | Diego | Baja | 1 h |
+| Componentes de software | 🟡 | `/diagrams?d=componentes` y `/diagrams?d=componentes-c4`; falta la tabla de puertos y adaptadores: `borradores/israel-infraestructura/componentes.md` | Israel | Media | 2 h |
+| Modelo de despliegue | 🟡 | `/diagrams?d=despliegue`, `/diagrams?d=despliegue-nodos` y `/produccion`; falta el despliegue real de la demo: `borradores/israel-infraestructura/modelo-de-despliegue.md` | Israel | Alta | 3 h |
 | Diseño de la GUI (parte de la especificación) | ❌ | `borradores/jenifer-ux/diseno-de-gui.md` | Jenifer | Alta | 4 h |
 
 ### Implementación y pruebas (10 %)

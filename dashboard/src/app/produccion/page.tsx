@@ -1,14 +1,9 @@
 "use client";
 
 import { Constellation } from "@/components/Constellation";
-import { MermaidDiagram } from "@/components/diagrams/MermaidDiagram";
 import { BrandLogo } from "@/components/TopNav";
 import { Badge, ButtonLink, Card, Container, type Tone } from "@/components/ui";
-import {
-  PRODUCTION_DIAGRAMS,
-  PRODUCTION_STAGES,
-  type ProductionState,
-} from "@/content/produccion";
+import { PRODUCTION_STAGES, type ProductionState } from "@/content/produccion";
 
 const STATE_LABEL: Record<ProductionState, string> = {
   hecho: "Hecho",
@@ -57,8 +52,7 @@ export default function ProduccionPage() {
               De tu PC a tu servidor.
             </h1>
             <p className="void-body mt-7 max-w-[32rem] text-silver">
-              Cómo va a vivir MindOS cuando esté en producción, en qué orden se llega y qué falta. Los diagramas
-              dibujan el estado objetivo; cada uno dice si ya está hecho.
+              Cómo va a vivir MindOS cuando esté en producción, en qué orden se llega y qué falta.
             </p>
             <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
               <div>
@@ -68,10 +62,6 @@ export default function ProduccionPage() {
               <div>
                 <dt className="mono-label text-ash">Pendientes</dt>
                 <dd className="void-display mt-1 text-[44px] text-paper tabular-nums">{pending}</dd>
-              </div>
-              <div>
-                <dt className="mono-label text-ash">Diagramas</dt>
-                <dd className="void-display mt-1 text-[44px] text-paper tabular-nums">{PRODUCTION_DIAGRAMS.length}</dd>
               </div>
             </dl>
           </div>
@@ -102,55 +92,6 @@ export default function ProduccionPage() {
               </li>
             ))}
           </ol>
-        </Container>
-      </section>
-
-      <section className="bg-fog py-20 md:py-24">
-        <Container>
-          <h2 className="serif-title text-[28px] leading-tight tracking-[-0.4px] text-obsidian md:text-heading-sm">
-            Diagramas
-          </h2>
-          <nav aria-label="Diagramas de producción" className="mt-6">
-            <ul className="flex flex-wrap gap-2">
-              {PRODUCTION_DIAGRAMS.map((diagram) => (
-                <li key={diagram.slug}>
-                  <a
-                    href={`#${diagram.slug}`}
-                    className="inline-flex min-h-10 items-center rounded-full bg-paper px-4 text-caption text-slate transition-colors hover:text-obsidian"
-                  >
-                    {diagram.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="mt-12 space-y-16 md:space-y-20">
-            {PRODUCTION_DIAGRAMS.map((diagram, index) => (
-              <article key={diagram.slug} id={diagram.slug} className="scroll-mt-8">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="mono-label text-muted tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                  <StateBadge state={diagram.state} />
-                </div>
-                <h3 className="serif-title mt-3 text-[30px] leading-tight tracking-[-0.45px] text-obsidian md:text-[36px]">
-                  {diagram.title}
-                </h3>
-                <p className="mt-3 max-w-[44rem] text-body text-slate">{diagram.description}</p>
-                <div className="mt-8 overflow-x-auto rounded-3xl bg-paper p-4 shadow-float md:p-8">
-                  <MermaidDiagram code={diagram.mermaid} label={diagram.title} />
-                </div>
-                <p className="mt-4 text-caption text-muted">
-                  Basado en{" "}
-                  {diagram.basedOn.map((path, i) => (
-                    <span key={path}>
-                      <code className="font-mono text-mono-sm text-slate">{path}</code>
-                      {i < diagram.basedOn.length - 1 ? ", " : ""}
-                    </span>
-                  ))}
-                </p>
-              </article>
-            ))}
-          </div>
         </Container>
       </section>
 

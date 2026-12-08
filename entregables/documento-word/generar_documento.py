@@ -10,7 +10,6 @@ Junta tres cosas:
   draw.io con cada diagrama abierto (los archivos están en `drawio/`).
 - El manual de usuario, escrito aquí mismo (sección 6).
 """
-import os
 import re
 import sys
 from pathlib import Path
@@ -22,9 +21,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
-from PIL import Image
-
 from md_a_word import Pendientes, Render, contenido
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 CAP = HERE / "capturas"
@@ -435,7 +433,7 @@ enc = doc.add_table(rows=1, cols=3)
 _sin_bordes(enc)
 enc.alignment = WD_TABLE_ALIGNMENT.CENTER
 enc.autofit = False
-for cell, w in zip(enc.rows[0].cells, (3.2, 10.0, 3.2)):
+for cell, w in zip(enc.rows[0].cells, (3.2, 10.0, 3.2), strict=False):
     cell.width = Cm(w)
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
 enc.rows[0].cells[0].paragraphs[0].add_run().add_picture(str(LOGOS / "IPN.png"), height=Cm(3.2))
@@ -703,10 +701,9 @@ page_break()
 # ======================================================================
 h1("3. Modelo de análisis")
 p(
-    "Los diagramas los escribimos primero como código (PlantUML y Mermaid), para que estén en la sección "
-    "Diagramas de la consola y cambien junto con el sistema. Para este documento importamos cada uno en "
-    "draw.io (diagrams.net), que los convierte en figuras editables, y los acomodamos ahí. Las imágenes "
-    "son capturas de draw.io con el diagrama abierto; los archivos están en el anexo B."
+    "Los diagramas están hechos en draw.io (diagrams.net), que los deja como figuras editables. Las "
+    "imágenes son capturas de draw.io con el diagrama abierto; los archivos están en el anexo B. Las "
+    "mismas capturas se ven en la sección Diagramas de la consola."
 )
 
 artefacto("israel-infraestructura/modelo-de-ambiente.md", "3.1 Modelo de ambiente",
@@ -787,19 +784,19 @@ def tarjeta_crc(nombre, responsabilidades, colaboradores):
     rr.bold = True
     rr.font.size = Pt(12)
     arriba.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for celda, texto in zip(t.rows[1].cells, ("Responsabilidades", "Colaboradores")):
+    for celda, texto in zip(t.rows[1].cells, ("Responsabilidades", "Colaboradores"), strict=False):
         celda.text = ""
         rr = celda.paragraphs[0].add_run(texto)
         rr.bold = True
         rr.font.size = Pt(10)
-    for celda, lista in zip(t.rows[2].cells, (responsabilidades, colaboradores)):
+    for celda, lista in zip(t.rows[2].cells, (responsabilidades, colaboradores), strict=False):
         celda.text = ""
         for k, item in enumerate(lista):
             par = celda.paragraphs[0] if k == 0 else celda.add_paragraph()
             par.paragraph_format.space_after = Pt(1)
             par.add_run(("• " if lista is responsabilidades else "") + item).font.size = Pt(10)
     for fila in t.rows:
-        for celda, w in zip(fila.cells, (10.5, 5.5)):
+        for celda, w in zip(fila.cells, (10.5, 5.5), strict=False):
             celda.width = Cm(w)
     for fila in t.rows:
         tr_pr = fila._tr.get_or_add_trPr()
@@ -953,7 +950,6 @@ table(
     [
         ["Python (todos los servicios)", "`python -m pytest -m \"not integration\" -q`", "342 pasaron, 2 omitidas, 21 deseleccionadas (1 min 38 s)"],
         ["Puente de WhatsApp", "`npm test` dentro de `whatsapp/`", "14 pasaron, 0 fallaron"],
-        ["Catálogo de diagramas", "`node scripts/check-diagrams.mjs` dentro de `dashboard/`", "64 generados, 11 existentes, 3 no aplican. Sin problemas."],
     ],
     widths=[3.8, 6.4, 5.8],
     caption="Resultado de las pruebas automáticas",
@@ -1078,7 +1074,7 @@ table(
         ["Memoria", "Buscar · Grafo · Línea de tiempo · Capturar", "Encontrar, ver conexiones, ver versiones y guardar."],
         ["Pensamiento", "Razonamiento · Siete preguntas · Contradicciones", "Ver por qué se decidió algo y dónde te contradices."],
         ["Agentes", "Rutinas · Aprobaciones", "Lo que el agente hace solo y lo que espera tu visto bueno."],
-        ["Diagramas", "—", "El catálogo de diagramas del sistema."],
+        ["Diagramas", "—", "Los diagramas de este documento, por fase."],
     ],
     widths=[2.8, 6.2, 7],
     caption="Menú de la consola",
@@ -1088,11 +1084,10 @@ p(
     "las iniciales del usuario: ahí está **Cerrar sesión**. En el celular el menú se abre con el botón de "
     "la esquina y se cierra con **Cerrar menú** o con la tecla Escape."
 )
-img("16-diagramas", "Diagramas: el catálogo con sus filtros por categoría.", max_h=10)
+img("16-diagramas", "Diagramas: los de este documento, con sus filtros por fase.", max_h=10)
 p(
     "La página **Producción** (http://localhost:3000/produccion, también pública en Vercel) explica cómo "
-    "quedaría MindOS en un servidor: las etapas, cuáles están en curso o pendientes y los diagramas del "
-    "despliegue objetivo. El botón **Entrar** lleva a la pantalla de inicio de sesión."
+    "quedaría MindOS en un servidor: las etapas y cuáles están en curso o pendientes. El botón **Entrar** lleva a la pantalla de inicio de sesión."
 )
 img("17-produccion", "Producción: el camino de la PC al servidor.", max_h=10)
 
@@ -1513,7 +1508,6 @@ h3("D.8 Correr las pruebas")
 pasos([
     "Pruebas de Python: `python -m pytest -m \"not integration\" -q` en la raíz.",
     "Pruebas del puente de WhatsApp: `npm test` dentro de `whatsapp/`.",
-    "Revisión del catálogo de diagramas: `node scripts/check-diagrams.mjs` dentro de `dashboard/`.",
     "Los resultados del 03/12/2026 están en la sección 5.2.",
 ])
 
@@ -1526,7 +1520,6 @@ table(
         ["El asistente contesta en «modo demostración»", "No hay `ANTHROPIC_API_KEY` en el `.env`", "Agrega la clave y reinicia la terminal 1."],
         ["El servicio de agentes no arranca", "Copiaste `.env.example` como `.env`", "Deja en el `.env` solo las variables de la tabla de D.3."],
         ["La búsqueda no encuentra algo", "La búsqueda local es por palabras", "Usa palabras de la nota (`baches`, `beca`, `parcial`)."],
-        ["Diagramas o Producción dan error por `mermaid`", "Faltan dependencias de la consola", "`npm --prefix dashboard install` y reinicia la terminal 2."],
         ["Un puerto está ocupado", "Otra copia sigue corriendo", "Ciérrala o reinicia la laptop."],
         ["Cada captura tarda unos segundos", "El arranque local no tiene Redis", "Es normal en local; con Docker Compose no pasa."],
         ["La guía dice «No encontré…»", "La demo no está cargada", "Corre `demo_escom.py` y vuelve a pulsar **Siguiente**."],

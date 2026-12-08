@@ -20,7 +20,7 @@
 
 ## Contenido
 
-Versión 1 del diccionario, en el formato de Wiegers y Beatty (capítulo 13, figura 13-4): elemento, descripción, composición o tipo, longitud y valores permitidos. El dibujo de las mismas columnas está en [diagrama de diccionario de datos](/diagrams?d=2.6). No se redibuja.
+Versión 1 del diccionario, en el formato de Wiegers y Beatty (capítulo 13, figura 13-4): elemento, descripción, composición o tipo, longitud y valores permitidos. El dibujo de las mismas columnas está en [diagrama de diccionario de datos](/diagrams?d=diccionario). No se redibuja.
 
 Alcance de esta versión: las tablas que crean las migraciones de Memory (`memory/alembic/versions/0001` a `0004`) y de Agents (`agents/alembic/versions/0001_agent_tables.py` y `0002_usage_routine.py`), más los elementos de DTO que no tienen columna (`schemas/mindos_schemas/api/v1/`). Las aprobaciones no están en ninguna migración.
 
@@ -286,7 +286,7 @@ Chat del asistente, `AssistantChatRequest`: `message` texto de 1 a 50 000 caract
 
 - Wiegers, Karl y Beatty, Joy. *Software Requirements*, capítulo 13, figura 13-4. El diccionario de esta versión usa sus cinco columnas: elemento, descripción, composición o tipo, longitud y valores permitidos.
 - [[PENDIENTE: edición y páginas del PDF del curso]]
-- Archivos del repositorio: `memory/alembic/versions/0001_initial_schema.py`; `memory/alembic/versions/0002_cognitive_fields.py`; `memory/alembic/versions/0003_provenance.py`; `memory/alembic/versions/0004_thinking_graph.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `memory/src/infrastructure/database/models.py`; `memory/src/config.py`; `schemas/mindos_schemas/domain/object_type.py`; `schemas/mindos_schemas/domain/source.py`; `schemas/mindos_schemas/domain/relation_type.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/api/v1/thinking_dto.py`; `schemas/mindos_schemas/api/v1/approval_dto.py`; `schemas/mindos_schemas/api/v1/assistant_dto.py`; `schemas/mindos_schemas/api/v1/routine_dto.py`; `comms/src/main.py`; `agents/src/infrastructure/adapters/in_memory_approval_store.py`; `dashboard/src/content/diagrams/bases-de-datos.ts` (id 2.6).
+- Archivos del repositorio: `memory/alembic/versions/0001_initial_schema.py`; `memory/alembic/versions/0002_cognitive_fields.py`; `memory/alembic/versions/0003_provenance.py`; `memory/alembic/versions/0004_thinking_graph.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `memory/src/infrastructure/database/models.py`; `memory/src/config.py`; `schemas/mindos_schemas/domain/object_type.py`; `schemas/mindos_schemas/domain/source.py`; `schemas/mindos_schemas/domain/relation_type.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/api/v1/thinking_dto.py`; `schemas/mindos_schemas/api/v1/approval_dto.py`; `schemas/mindos_schemas/api/v1/assistant_dto.py`; `schemas/mindos_schemas/api/v1/routine_dto.py`; `comms/src/main.py`; `agents/src/infrastructure/adapters/in_memory_approval_store.py`.
 
 ## Uso de IA
 

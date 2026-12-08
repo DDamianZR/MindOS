@@ -20,7 +20,7 @@
 
 ## Contenido
 
-Tres tareas de la persona dueña de MindOS, contadas escena por escena. El storyboard ya publicado, «Capturar y recuperar» (compartir, cola, preguntar, citar, abrir `/explain`), está en [Storyboard](/diagrams?d=5.6). Este documento no lo redibuja: cubre capturar, preguntar al asistente y resolver una aprobación, con Telegram como captura alterna de la primera tarea.
+Tres tareas de la persona dueña de MindOS, contadas escena por escena. El storyboard ya publicado, «Capturar y recuperar» (compartir, cola, preguntar, citar, abrir `/explain`), está en [Storyboard](/diagrams?d=storyboard). Este documento no lo redibuja: cubre capturar, preguntar al asistente y resolver una aprobación, con Telegram como captura alterna de la primera tarea.
 
 La memoria de las escenas es la de `scripts/demo_escom.py` (estudiante ficticio de Ingeniería en IA en la ESCOM, autor `damian`). Esa carga crea notas, tres versiones del objetivo del TT, dos contradicciones, un episodio de razonamiento y dos rutinas. No crea una aprobación pendiente.
 
@@ -197,7 +197,7 @@ Errores de esta pantalla: al cargar, el `detail` (si viene) seguido de «Actuali
 ## Referencias
 
 - Scott W. Ambler, *User Interface Flow Diagram* / storyboard (Agile Modeling). [[PENDIENTE: la fuente exacta que nombra el PDF del curso, con página]]
-- Archivos del repositorio en los que se basa: `dashboard/src/content/diagrams/ux-ui.ts` (id 5.6), `dashboard/src/content/guia-demo.ts`, `docs/demo/guia-demo.md`, `scripts/demo_escom.py`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/assistant/Composer.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/lib/offline-queue.ts`, `telegram/src/application/services/conversation_service.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/api/approvals_router.py`.
+- Archivos del repositorio en los que se basa: `dashboard/src/content/guia-demo.ts`, `docs/demo/guia-demo.md`, `scripts/demo_escom.py`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/assistant/Composer.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/lib/offline-queue.ts`, `telegram/src/application/services/conversation_service.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/api/approvals_router.py`.
 
 ## Uso de IA
 
