@@ -1,22 +1,33 @@
-# Modelo de contexto
+# 3.2 Modelo de contexto
 
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
-| Disciplina | Análisis |
-| Responsable | Israel |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
+| Disciplina | Modelo de análisis |
+| Responsable | Israel Arguello Ruelas |
+| Revisó | Diego Damian Canales Zendreros |
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador asistido con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
+| 10/12/2026 | 1.1 | Versión resumida y diagramas con una plantilla común; redacción asistida con IA. | Diego Canales |
 
 ## Contenido
 
-Usamos el diagrama de contexto de C4 (Simon Brown). En el centro está MindOS, a la izquierda el usuario y alrededor los sistemas externos con los que habla: WhatsApp, la API de Claude, Ollama y los asistentes externos que se conectan por MCP.
+Es el diagrama de contexto de C4 (nivel 1), que equivale al diagrama de contexto de Wiegers: MindOS al centro y alrededor quién le manda o le pide información. Entre corchetes va el medio.
 
-Cómo se lee: cada caja es un sistema completo, no un servicio. Las flechas dicen qué se pide y por qué medio (entre corchetes). El usuario captura y consulta por la consola y por REST; Ollama da los embeddings; la API de Claude responde; los asistentes externos buscan y capturan por MCP.
+![Figura 2. Diagrama de contexto (C4, nivel 1).](diagramas/Fig.%202%20-%20Diagrama%20de%20contexto%20%28C4%20Nivel%201%29.png)
 
-![Diagrama de contexto C4 de MindOS. Captura de draw.io.](diagramas/d-contexto-c4.png)
+*Figura 2. Diagrama de contexto (C4, nivel 1).*
+
+A diferencia del ambiente, aquí no aparece GitHub Actions porque no intercambia datos con el sistema en uso. Telegram funciona al revés que WhatsApp: MindOS es quien pregunta por mensajes nuevos (long polling), por eso la flecha sale de MindOS.
+
+- Archivo editable StarUML: [Arquitectura_C4_y_Flujograma.mdj](../../ModDise%C3%B1o/diagramas-staruml/Arquitectura_C4_y_Flujograma.mdj)
+
+## Declaración de uso de IA
+
+Usamos Claude (Anthropic) en Claude Code como apoyo para redactar los borradores iniciales a partir del código y del plan del proyecto y para sintetizar esta entrega; los diagramas finales de arquitectura, análisis y diseño se modelaron manualmente en StarUML. Los datos (requerimientos, reglas, pruebas y cifras) provienen del código y del repositorio, y el equipo revisó y validó cada artefacto antes de la entrega. Debido a que los cuatro integrantes trabajaron desde la cuenta de Diego en GitHub y Claude Code, la autoría individual de cada artefacto se registra en su carátula de versiones.

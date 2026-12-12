@@ -1,22 +1,33 @@
-# Características de alto nivel: casos de uso
+# 3.3 Características de alto nivel y casos de uso
 
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
-| Disciplina | Análisis |
-| Responsable | Aldo |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
+| Disciplina | Modelo de análisis |
+| Responsable | Aldo Hermilo Zamora Gonzalez |
+| Revisó | Diego Damian Canales Zendreros |
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador asistido con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
+| 10/12/2026 | 1.1 | Versión resumida y diagramas con una plantilla común; redacción asistida con IA. | Diego Canales |
 
 ## Contenido
 
-Para las características de alto nivel, además del mapa de la sección 2.6, hicimos el diagrama general de casos de uso. Lo dividimos en dos: captura y consulta. Este es el de captura.
+De las opciones que da la guía elegimos el diagrama general de casos de uso. Antes teníamos también un mapa de características, pero decía lo mismo con otra forma y lo quitamos.
 
-Cómo se lee: el dueño de MindOS y el asistente por MCP inician «Capturar conocimiento». Las relaciones «include» son pasos que siempre ocurren (registrar procedencia, deduplicar, autoenlazar); las «extend» solo ocurren con una condición (extraer texto si trae adjunto, detectar contradicciones si es un hecho o hipótesis). WhatsApp y Ollama son actores de sistema.
+![Figura 3. Diagrama general de casos de uso.](diagramas/Fig.%203%20-%20Casos%20de%20uso%20general%20MindOS.png)
 
-![Diagrama de casos de uso de captura de conocimiento. Captura de draw.io.](diagramas/d-casos-de-uso.png)
+*Figura 3. Diagrama general de casos de uso.*
+
+Los cinco numerados (CU-01 a CU-05) son los que especificamos en 3.7 porque son los que más reglas tienen: capturar, buscar, preguntar al asistente, resolver una aprobación y programar una rutina. El asistente externo (MCP) solo llega a capturar, buscar y las siete preguntas; aprobar y activar rutinas exige la sesión del dueño (RN-08).
+
+- Archivo editable StarUML: [Casos_de_uso.mdj](../diagramas-staruml/Casos_de_uso.mdj)
+
+## Declaración de uso de IA
+
+Usamos Claude (Anthropic) en Claude Code como apoyo para redactar los borradores iniciales a partir del código y del plan del proyecto y para sintetizar esta entrega; los diagramas finales de arquitectura, análisis y diseño se modelaron manualmente en StarUML. Los datos (requerimientos, reglas, pruebas y cifras) provienen del código y del repositorio, y el equipo revisó y validó cada artefacto antes de la entrega. Debido a que los cuatro integrantes trabajaron desde la cuenta de Diego en GitHub y Claude Code, la autoría individual de cada artefacto se registra en su carátula de versiones.

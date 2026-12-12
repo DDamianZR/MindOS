@@ -3,17 +3,18 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
 | Disciplina | Implementación |
-| Responsable | Equipo |
-| Revisó | [[PENDIENTE]] |
+| Responsable | Equipo Zero Tokens (Jennifer, Diego, Aldo e Israel) |
+| Revisó | Equipo Zero Tokens |
 
 ## Carátula de versiones
 
 | Versión | Fecha | Autor | Descripción del cambio |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
-
+| 0.1 | 01/12/2026 | Equipo Zero Tokens | Primer borrador asistido con IA a partir de las pantallas y scripts del repositorio. |
+| 1.0 | 10/12/2026 | Equipo Zero Tokens | Validación de pasos y capturas contra la consola con `demo_escom.py`. |
+| 1.1 | 11/12/2026 | Israel Arguello Ruelas | Sincronización de fecha y resultados de pruebas finales de la entrega. |
 ## Contenido
 
 Este manual explica cómo usar MindOS paso a paso. Está en cuatro partes, cada una a cargo de un integrante según su rol:
@@ -477,7 +478,7 @@ MindOS puede servir de memoria a otro asistente (Claude Desktop, Claude Code o c
 
 1. Pruebas de Python: `python -m pytest -m "not integration" -q` en la raíz.
 2. Pruebas del puente de WhatsApp: `npm test` dentro de `whatsapp/`.
-3. Los resultados del 03/12/2026 están en la sección 5.2.
+3. Los resultados actualizados al 11/12/2026 están en [5.2 Pruebas](../5.02-pruebas/README.md).
 
 #### D.9 Si algo falla
 
