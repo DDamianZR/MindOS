@@ -11,7 +11,7 @@
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 08/12/2026 | 0.1 | Manual en Markdown con capturas de la consola, redactado con apoyo de IA. | Equipo Zero Tokens (con IA) |
+| 08/12/2026 | 0.1 | Manual en Markdown con capturas de la consola, redactado con apoyo de IA. | Equipo Zero Tokens |
 
 ## Contenido
 

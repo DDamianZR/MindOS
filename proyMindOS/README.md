@@ -20,9 +20,9 @@ Narrativa del proyecto. Equipo Zero Tokens.
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 09/12/2026 | 0.1 | Narrativa del proyecto y organización de la entrega. | Equipo Zero Tokens (con IA) |
-| 10/12/2026 | 1.0 | Ajustada al documento reescrito con el formato de la profesora. | Equipo Zero Tokens (con IA) |
-| 11/12/2026 | 1.1 | Carátulas de cambios repartidas en 4 aportaciones por integrante. | Diego Canales (con IA) |
+| 09/12/2026 | 0.1 | Narrativa del proyecto y organización de la entrega. | Equipo Zero Tokens |
+| 10/12/2026 | 1.0 | Ajustada al documento reescrito con el formato de la profesora. | Equipo Zero Tokens |
+| 11/12/2026 | 1.1 | Carátulas de cambios repartidas en 4 aportaciones por integrante. | Diego Canales |
 
 ## Carátulas de cambios por integrante
 
@@ -61,22 +61,22 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [2.2 Stakeholders](Requerimientos/2.02-stakeholders/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [2.3 Actores](Requerimientos/2.03-actores/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 #### 🟦 A2 · SRS y reglas de negocio (aportación 2 de 4)
 
@@ -84,15 +84,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [2.5 Reglas de negocio](Requerimientos/2.05-reglas-de-negocio/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 #### 🟦 A3 · Backlog, características de alto nivel y algoritmos (aportación 3 de 4)
 
@@ -100,30 +100,30 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Aldo Zamora (con IA) |
-| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Aldo Zamora |
+| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Aldo Zamora |
 
 **Documento:** [2.6 Backlog y tablero de requerimientos](Requerimientos/2.07-backlog-y-tablero/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [3.3 Características de alto nivel](ModAnalisis/3.03-casos-de-uso/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [3.9 Algoritmos](ModAnalisis/3.09-algoritmos/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 #### 🟦 A4 · Dominio, diccionario de datos y especificación de casos de uso (aportación 4 de 4)
 
@@ -131,22 +131,22 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora |
 
 **Documento:** [3.6 Diccionario de datos](ModAnalisis/3.06-diccionario-de-datos/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda |
 
 **Documento:** [3.7 Especificación de requerimientos](ModAnalisis/3.07-especificacion-de-casos-de-uso/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda |
 
 ### 🟩 Israel Arguello
 
@@ -156,15 +156,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 **Documento:** [3.2 Modelo de contexto](ModAnalisis/3.02-modelo-de-contexto/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 #### 🟩 I2 · Estilo arquitectónico y modelo de despliegue (aportación 2 de 4)
 
@@ -172,15 +172,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 **Documento:** [4.7 Modelo de despliegue](ModDiseño/4.06-modelo-de-despliegue/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 #### 🟩 I3 · Modelo de interacción, contenedores y componentes (aportación 3 de 4)
 
@@ -188,15 +188,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 **Documento:** [4.6 Contenedores y componentes](ModDiseño/4.05-componentes/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 #### 🟩 I4 · Código, repositorio de versiones y pruebas (aportación 4 de 4)
 
@@ -204,15 +204,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 **Documento:** [5.1 Código y repositorio de versiones](Implementación/5.03-repositorio-de-versiones/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
 
 ### 🟧 Diego Canales
 
@@ -222,8 +222,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
 
 #### 🟧 D2 · Modelo de comportamiento (aportación 2 de 4)
 
@@ -231,8 +231,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
 
 #### 🟧 D3 · Modelo de objetos y modelo de robustez (aportación 3 de 4)
 
@@ -240,15 +240,15 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
 
 **Documento:** [4.3 Modelo de robustez](ModDiseño/4.03-modelo-de-robustez/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
 
 #### 🟧 D4 · Clases de software (aportación 4 de 4)
 
@@ -256,8 +256,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
 
 ### 🟪 Jennifer Rueda
 
@@ -267,8 +267,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda |
 
 #### 🟪 J2 · Especificación de casos de uso (con Aldo) (aportación 2 de 4)
 
@@ -276,8 +276,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda |
 
 #### 🟪 J3 · Flujo de navegación y storyboard (aportación 3 de 4)
 
@@ -285,17 +285,17 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Jennifer Rueda |
 
 **Documento:** [Storyboard (va dentro de 3.10)](ModAnalisis/3.11-storyboard/)
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda (con IA) |
-| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Jennifer Rueda (con IA) |
-| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora; redacción asistida con IA. | Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda |
+| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Jennifer Rueda |
+| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora; redacción asistida con IA. | Jennifer Rueda |
 
 #### 🟪 J4 · Video-demo y capturas de la interfaz (aportación 4 de 4)
 
@@ -303,8 +303,8 @@ Fuera del reparto: [Diseño de la GUI](ModDiseño/4.07-diseno-de-gui/) (Jennifer
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda (con IA) |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Jennifer Rueda (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Jennifer Rueda |
 
 
 ## Qué es MindOS

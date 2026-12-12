@@ -21,9 +21,9 @@
 
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
-| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Aldo Zamora (con IA) |
-| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Aldo Zamora (con IA) |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora |
+| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Aldo Zamora |
+| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Aldo Zamora |
 
 ## Contenido
 
