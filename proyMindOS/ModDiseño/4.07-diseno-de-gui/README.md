@@ -13,10 +13,17 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** Diseño de la GUI (no entra en el documento)  
+> **Historial de revisiones**
+>
+> ⬜ Fuera del documento: no cuenta como aportación.
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | Borrador con IA | Estructura inicial y primer contenido a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué reescribiste, corregiste o agregaste]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda (con IA) |
+| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Jennifer Rueda (con IA) |
+| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Jennifer Rueda (con IA) |
 
 ## Contenido
 
@@ -24,21 +31,22 @@ Descripción de la interfaz de la consola para la especificación de requerimien
 
 ### Casos de uso de trabajo
 
-El repositorio no numera CU-01 a CU-05. Los nombres de abajo salen del [diagrama «Casos de uso»](/diagrams?d=casos-de-uso), agrupados para que cada pantalla de la consola tenga un identificador.
+Los identificadores son los del diagrama general de casos de uso (*Funciones generales del sistema*, 3.3). Los cinco con número tienen especificación completa en 3.7; los demás son casos de uso generales sin especificación detallada.
 
-| Id | Caso (nombre en el UML) | Pantallas |
-|---|---|---|
-| CU-01 | Iniciar sesión (JWT) | `/`, `/login`; `/produccion` enlaza a Entrar y es pública |
-| CU-02 | Capturar conocimiento (CLI · REST · Dashboard · MCP), más la cola offline | `/capture` |
-| CU-03 | Buscar conocimiento (semántica) y explorar grafo, historial y viaje en el tiempo (as-of) | `/inicio`, `/search`, `/graph`, `/timeline` |
-| CU-04 | Obtener contexto con citas, hacer las 7 preguntas, explicar un nodo, revisar contradicciones | `/assistant`, `/explain`, `/cognitive`, `/contradictions` |
-| CU-05 | Resolver aprobación; las rutinas esperan activación humana | `/approvals`, `/routines` |
+| Caso de uso | Pantallas |
+|---|---|
+| CU-01 Capturar conocimiento | `/capture` |
+| CU-02 Buscar conocimiento | `/search` |
+| CU-03 Preguntar al asistente | `/assistant` |
+| CU-04 Resolver una aprobación | `/approvals` |
+| CU-05 Programar una rutina | `/routines` |
+| Iniciar sesión | `/`, `/login`; `/produccion` enlaza a Entrar y es pública |
+| Explorar el grafo y la línea de tiempo | `/inicio`, `/graph`, `/timeline` |
+| Explicar un razonamiento | `/explain` |
+| Hacer las siete preguntas | `/cognitive` |
+| Revisar contradicciones | `/contradictions` |
 
-`/diagrams` es el catálogo de 78 diagramas. No coincide con un caso de esos cinco.
-
-[[PENDIENTE: confirmar o reescribir CU-01 a CU-05 contra el documento de casos de uso del equipo. Si la numeración del equipo es otra, cambia la columna de cada pantalla.]]
-
-[[PENDIENTE: ¿qué cambiarías de meter al asistente en CU-04 junto con explicar, y no en un caso aparte?]]
+`/diagrams` es el catálogo de diagramas. No corresponde a ningún caso de uso.
 
 ### Cromo común
 
@@ -60,7 +68,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/` Raíz — CU-01
+### `/` Raíz — Iniciar sesión
 
 **Propósito.** Decidir el primer salto: con sesión a `/inicio`, sin sesión a `/login`.
 
@@ -76,7 +84,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/login` Entrar — CU-01
+### `/login` Entrar — Iniciar sesión
 
 **Propósito.** Crear la sesión JWT contra `POST /api/v1/auth/login`. Una sola persona; no hay registro (`gateway/src/main.py`).
 
@@ -100,7 +108,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/produccion` Camino a producción — CU-01 (puerta pública)
+### `/produccion` Camino a producción — Iniciar sesión (puerta pública)
 
 **Propósito.** Mostrar el plan de producción sin sesión. El comentario del archivo lo dice: página pública, fuera del grupo con sesión.
 
@@ -112,11 +120,11 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 **Accesibilidad y responsive.** Hero en una columna y, desde `md`, en dos. Stages: 1 columna, 2 desde `sm`, 4 desde `lg`.
 
-[[PENDIENTE: decisión de diseño y por qué — esta página es pública y el resto de la consola no. Confirmar si CU-01 le queda bien o queda fuera de los cinco casos.]]
+[[PENDIENTE: decisión de diseño y por qué — esta página es pública y el resto de la consola no. Confirmar si «Iniciar sesión» le queda bien o queda fuera de los casos de uso.]]
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/inicio` Inicio — CU-03
+### `/inicio` Inicio — Explorar el grafo y la línea de tiempo
 
 **Propósito.** Resumen de la memoria y del agente, y salida hacia preguntar o capturar.
 
@@ -139,9 +147,9 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/assistant` Asistente — CU-04
+### `/assistant` Asistente — CU-03
 
-**Propósito.** Un turno conversacional sobre la memoria, con herramientas y citas. También puede guardar si la persona dicta una nota («Anota esto: »); eso roza CU-02 y queda pendiente de cómo lo cuente el equipo.
+**Propósito.** Un turno conversacional sobre la memoria, con herramientas y citas. También puede guardar si la persona dicta una nota («Anota esto: »); eso roza CU-01 Capturar.
 
 **Elementos.** Vacío: «¿Qué quieres recordar?», la lista de comienzos y el compositor. Con turnos: pastilla de la pregunta, prosa, margen de fuentes desde `lg`, desplegable de fuentes por debajo, «Conversación nueva», «Detener» o «Enviar», pie con el nombre del modelo y, desde `sm`, «Enter envía, Mayús + Enter hace un salto de línea». Si una herramienta `create_routine` terminó bien: insignia «Rutina propuesta» y «Revisarla en Rutinas».
 
@@ -163,7 +171,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/search` Buscar — CU-03
+### `/search` Buscar — CU-02
 
 **Propósito.** Encontrar notas por una frase y abrir el detalle.
 
@@ -187,7 +195,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/graph` Grafo — CU-03
+### `/graph` Grafo — Explorar el grafo y la línea de tiempo
 
 **Propósito.** Ver las notas conectadas a una nota semilla.
 
@@ -210,7 +218,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/timeline` Línea de tiempo — CU-03
+### `/timeline` Línea de tiempo — Explorar el grafo y la línea de tiempo
 
 **Propósito.** Ver las versiones de una nota y el estado en un momento (as-of).
 
@@ -235,7 +243,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/explain` Razonamiento — CU-04
+### `/explain` Razonamiento — Explicar un razonamiento
 
 **Propósito.** Mostrar la evidencia y los episodios de un recuerdo, o la narrativa y los pasos de un episodio.
 
@@ -261,7 +269,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/cognitive` Siete preguntas — CU-04
+### `/cognitive` Siete preguntas — Hacer las siete preguntas
 
 **Propósito.** Consultar la memoria con las siete preguntas fijas.
 
@@ -277,7 +285,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/contradictions` Contradicciones — CU-04
+### `/contradictions` Contradicciones — Revisar contradicciones
 
 **Propósito.** Revisar lo guardado hace poco o buscar un par por tema.
 
@@ -325,7 +333,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/approvals` Aprobaciones — CU-05
+### `/approvals` Aprobaciones — CU-04
 
 **Propósito.** Confirmar o rechazar una acción que el agente dejó en `pending`.
 
@@ -349,7 +357,7 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/capture` Capturar — CU-02
+### `/capture` Capturar — CU-01
 
 **Propósito.** Guardar texto y, si viene, una imagen, un audio o un PDF. Sin red, encolar.
 
@@ -375,9 +383,9 @@ Definido en `dashboard/src/app/globals.css`, `dashboard/src/components/ui.tsx` y
 
 [[PENDIENTE: ¿qué cambiarías de esta decisión?]]
 
-### `/diagrams` Diagramas — fuera de CU-01 a CU-05
+### `/diagrams` Diagramas — sin caso de uso
 
-**Propósito.** Ver los 27 diagramas de este documento sin abrir el Word. Son las mismas capturas de draw.io, ordenadas por fase (Requerimientos, Análisis, Diseño e Implementación). Cada uno dice su sección del documento y su archivo editable.
+**Propósito.** Ver los 19 diagramas de este documento sin abrir el Word. Son las mismas imágenes del documento, ordenadas por fase (Requerimientos, Análisis, Diseño e Implementación). Cada uno dice su sección del documento y su archivo editable.
 
 **Elementos.** «Diagramas», «cómo está hecho MindOS», «Camino a producción», un contador por fase, filtros por fase, ficha del diagrama elegido (`?d=`), la imagen (al pulsarla se abre en tamaño completo), «Anterior» y «Siguiente», y las tarjetas de la fase.
 

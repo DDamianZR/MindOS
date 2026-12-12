@@ -9,10 +9,9 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 08/12/2026 | 0.1 | Manual en Markdown con capturas de la consola, redactado con apoyo de IA. | Equipo Zero Tokens (con IA) |
 
 ## Contenido
 
@@ -477,7 +476,7 @@ MindOS puede servir de memoria a otro asistente (Claude Desktop, Claude Code o c
 
 1. Pruebas de Python: `python -m pytest -m "not integration" -q` en la raíz.
 2. Pruebas del puente de WhatsApp: `npm test` dentro de `whatsapp/`.
-3. Los resultados del 03/12/2026 están en la sección 5.2.
+3. Los resultados de la corrida del 10/12/2026 están en la sección 5.2.
 
 #### D.9 Si algo falla
 

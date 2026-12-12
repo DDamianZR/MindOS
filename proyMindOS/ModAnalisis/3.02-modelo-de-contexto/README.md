@@ -8,15 +8,22 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 3.2 Modelo de contexto  
+> **Historial de revisiones**
+>
+> 🟩 **I1 · Israel Arguello** (aportación 1 de 4): Modelo de ambiente y modelo de contexto
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
 
 ## Contenido
 
-Usamos el diagrama de contexto de C4 (Simon Brown). En el centro está MindOS, a la izquierda el usuario y alrededor los sistemas externos con los que habla: WhatsApp, la API de Claude, Ollama y los asistentes externos que se conectan por MCP.
+Es el diagrama de contexto de C4 (nivel 1), que equivale al diagrama de contexto de Wiegers: MindOS al centro y alrededor quién le manda o le pide información. Entre corchetes va el medio.
 
-Cómo se lee: cada caja es un sistema completo, no un servicio. Las flechas dicen qué se pide y por qué medio (entre corchetes). El usuario captura y consulta por la consola y por REST; Ollama da los embeddings; la API de Claude responde; los asistentes externos buscan y capturan por MCP.
+![Diagrama de contexto (C4, nivel 1)](diagramas/d-contexto.png)
 
-![Diagrama de contexto C4 de MindOS. Captura de draw.io.](diagramas/d-contexto-c4.png)
+A diferencia del ambiente, aquí no aparece GitHub Actions porque no intercambia datos con el sistema en uso. Telegram funciona al revés que WhatsApp: MindOS es quien pregunta por mensajes nuevos (*long polling*), por eso la flecha sale de MindOS.
+
