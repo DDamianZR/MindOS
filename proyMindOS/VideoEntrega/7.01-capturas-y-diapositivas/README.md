@@ -18,7 +18,7 @@
 
 ## Contenido
 
-Se preparó la presentación [Capturas IU_MindOS_ZeroTokens_4BV1.pptx](../Capturas%20IU_MindOS_ZeroTokens_4BV1.pptx) con la carátula institucional del equipo **Zero Tokens** (incluidos los cuatro recuadros `[Insertar foto]` para pegar las fotografías de los integrantes antes de subirla a Teams) y exactamente **10 capturas de interfaz** tomadas sobre la consola con `scripts/demo_escom.py`.
+Se preparó la presentación [Capturas IU_MindOS_ZeroTokens_4BV1.pptx](../Capturas%20IU_MindOS_ZeroTokens_4BV1.pptx) con la carátula institucional del equipo **Zero Tokens** (nombres completos, rol y aportaciones de cada integrante) y exactamente **10 capturas de interfaz** tomadas sobre la consola con `scripts/demo_escom.py`.
 
 ### Orden de las 10 capturas en la presentación
 

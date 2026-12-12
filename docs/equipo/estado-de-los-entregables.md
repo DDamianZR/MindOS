@@ -8,7 +8,7 @@ Esta carpeta reúne la coordinación del equipo **Zero Tokens** (grupo 4BV1, ESC
 | [3. Modelo de análisis](../../proyMindOS/ModAnalisis/README.md) | Ambiente, contexto, casos de uso (Fig. 3), CRC, dominio, diccionario, especificación CU-01..CU-05, comportamiento, algoritmo, navegación y storyboard. | Completo |
 | [4. Modelo de diseño](../../proyMindOS/ModDise%C3%B1o/README.md) | Estilo arquitectónico, objetos, robustez, interacción, clases/contenedores/componentes, despliegue y diseño de GUI. | Completo |
 | [5. Implementación y pruebas](../../proyMindOS/Implementaci%C3%B3n/README.md) | Código, pruebas verificadas (`pytest` y `whatsapp`), repositorio de versiones y manual de usuario. | Completo |
-| [7. Producto funcionando](../../proyMindOS/VideoEntrega/README.md) | Presentación con 10 capturas de IU (`Capturas IU_MindOS_ZeroTokens_4BV1.pptx`) y video guía. | Parcial (pendiente video final en Teams y 4 fotos en carátula) |
+| [7. Producto funcionando](../../proyMindOS/VideoEntrega/README.md) | Presentación con 10 capturas de IU (`Capturas IU_MindOS_ZeroTokens_4BV1.pptx`) y video guía. | Parcial (presentación completa; falta grabar el video final en Teams) |
 
 Todos los diagramas definitivos de análisis y diseño están exportados en PNG desde **StarUML** en la subcarpeta `diagramas/` de cada artefacto, y los editables `.mdj` están en [`proyMindOS/ModAnalisis/diagramas-staruml/`](../../proyMindOS/ModAnalisis/diagramas-staruml/Casos_de_uso.mdj) y [`proyMindOS/ModDiseño/diagramas-staruml/`](../../proyMindOS/ModDise%C3%B1o/diagramas-staruml/MindOs.mdj).
 
@@ -68,14 +68,13 @@ Todos los diagramas definitivos de análisis y diseño están exportados en PNG 
 
 | Artefacto | Estado | Dónde está | Responsable |
 |---|---|---|---|
-| Capturas de IU (10 pantallas en diapositivas) | Completo (falta pegar 4 fotos en los recuadros de carátula) | [`Capturas IU_MindOS_ZeroTokens_4BV1.pptx`](../../proyMindOS/VideoEntrega/Capturas%20IU_MindOS_ZeroTokens_4BV1.pptx) | Jennifer Rueda |
+| Capturas de IU (10 pantallas en diapositivas) | Completo (carátula con nombres y aportaciones + 10 capturas) | [`Capturas IU_MindOS_ZeroTokens_4BV1.pptx`](../../proyMindOS/VideoEntrega/Capturas%20IU_MindOS_ZeroTokens_4BV1.pptx) | Jennifer Rueda |
 | Video ejecutivo (5 ± 2 min, cámara abierta en Teams) | **Pendiente** (corte guía listo; falta grabar la versión definitiva en Teams) | [`VideoEntrega/video/`](../../proyMindOS/VideoEntrega/video/mindos-agente-personal.mp4) y [guion-del-video.md](guion-del-video.md) | Equipo Zero Tokens |
 
 ---
 
 ## 2. Pendientes manuales del equipo antes de subir a Teams
 
-- [ ] Pegar las **4 fotografías** de los integrantes en los recuadros `[Insertar foto]` de la diapositiva 1 de `proyMindOS/VideoEntrega/Capturas IU_MindOS_ZeroTokens_4BV1.pptx` (y exportar a PDF si se entrega también en PDF).
 - [ ] Grabar el **video definitivo en Microsoft Teams** con los cuatro integrantes y cámaras abiertas (`Video_MindOS_ZeroTokens_4BV1.mp4`) siguiendo `docs/equipo/guion-del-video.md`.
 - [ ] Confirmar que `remabarca@gmail.com` tiene acceso de lectura/colaboración al repositorio `https://github.com/DDamianZR/MindOS` (rama `master`).
-- [ ] Hacer `git push` de la rama revisada hacia `master` y subir los entregables finales (`Entregables_MindOS_AyDS.docx`, `narrativaEqZeroTokens.docx`, `README_Teams.docx`, `Capturas IU_MindOS_ZeroTokens_4BV1.pptx` y el video grabado) al canal privado de Teams.
+- [ ] Subir los entregables finales (`Entregables_MindOS_AyDS.docx`, `narrativaEqZeroTokens.docx`, `README_Teams.docx`, `Capturas IU_MindOS_ZeroTokens_4BV1.pptx` y el video grabado) al canal privado de Teams.
