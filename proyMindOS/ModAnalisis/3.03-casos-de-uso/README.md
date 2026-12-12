@@ -8,15 +8,22 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 3.3 Características de alto nivel  
+> **Historial de revisiones**
+>
+> 🟦 **A3 · Aldo Zamora** (aportación 3 de 4): Backlog, características de alto nivel y algoritmos
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
 
 ## Contenido
 
-Para las características de alto nivel, además del mapa de la sección 2.6, hicimos el diagrama general de casos de uso. Lo dividimos en dos: captura y consulta. Este es el de captura.
+De las opciones que da la guía elegimos el diagrama general de casos de uso. Antes teníamos también un mapa de características, pero decía lo mismo con otra forma y lo quitamos.
 
-Cómo se lee: el dueño de MindOS y el asistente por MCP inician «Capturar conocimiento». Las relaciones «include» son pasos que siempre ocurren (registrar procedencia, deduplicar, autoenlazar); las «extend» solo ocurren con una condición (extraer texto si trae adjunto, detectar contradicciones si es un hecho o hipótesis). WhatsApp y Ollama son actores de sistema.
+![Diagrama general de casos de uso](diagramas/d-casos-de-uso-general.png)
 
-![Diagrama de casos de uso de captura de conocimiento. Captura de draw.io.](diagramas/d-casos-de-uso.png)
+Los cinco en negritas son los que especificamos en 3.7 porque son los que más reglas tienen: capturar, buscar, preguntar al asistente, resolver una aprobación y programar una rutina. El asistente externo (MCP) solo llega a capturar, buscar y las siete preguntas; aprobar y activar rutinas exige la sesión del dueño (RN-08).
+

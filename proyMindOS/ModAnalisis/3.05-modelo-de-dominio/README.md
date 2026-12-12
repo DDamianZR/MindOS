@@ -4,19 +4,26 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Análisis |
-| Responsable | Diego |
+| Responsable | Aldo |
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 3.5 Modelo de dominio  
+> **Historial de revisiones**
+>
+> 🟦 **A4 · Aldo Zamora** (aportación 4 de 4): Dominio, diccionario de datos y especificación de casos de uso
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
 
 ## Contenido
 
-El modelo de dominio tiene dos partes. El Knowledge Graph guarda lo que se sabe: objetos, versiones, relaciones y fuentes. El Thinking Graph guarda cómo se llegó a algo: episodios de razonamiento y sus pasos. La clase que más nos costó definir fue VersionDelObjeto, porque de ella depende que nada se borre.
+Diagrama de clases UML conceptual: atributos principales y asociaciones con su multiplicidad, sin métodos ni detalles de la base.
 
-Cómo se lee: ObjetoCognitivo es la nota que no cambia de identidad; cada cambio crea una VersionDelObjeto. Fuente guarda de dónde vino cada versión y Relacion une dos objetos con un tipo (apoya, contradice…). A la derecha, EpisodioDeRazonamiento y sus pasos guardan cómo pensó el agente.
+![Modelo de dominio (versión 1)](diagramas/d-dominio.png)
 
-![Diagrama de clases del modelo de dominio. Captura de draw.io.](diagramas/d-clases.png)
+Hay dos partes. Arriba está lo que se sabe: un `ObjetoCognitivo` se compone de una o más versiones, y cada versión puede venir de una `Fuente` y tener evidencias. La identidad está en el objeto y el contenido en la versión; así un cambio nunca pisa lo anterior (RN-01). Abajo está cómo se llegó a algo: un episodio del agente con sus pasos, y cada paso cita los objetos que usó. `Relacion` une dos objetos y tiene su propia vigencia, por eso es una clase y no solo una línea.
+

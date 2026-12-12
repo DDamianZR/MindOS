@@ -8,15 +8,30 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 3.8 Modelo de comportamiento  
+> **Historial de revisiones**
+>
+> 🟧 **D2 · Diego Canales** (aportación 2 de 4): Modelo de comportamiento
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales (con IA) |
 
 ## Contenido
 
-Para el comportamiento hicimos diagramas de actividades de los escenarios de los casos de uso y una máquina de estados del ciclo de vida de un objeto. Un objeto empieza vigente y puede pasar a reemplazado por una versión nueva o a archivado, pero ningún estado lo elimina.
+Hicimos diagramas de actividades para los dos escenarios con más caminos, CU-01 y CU-03, y una máquina de estados para el objeto cognitivo. La rutina también tiene máquina de estados, pero la pusimos en el modelo de interacción (4.4) porque ahí explica cómo reacciona el objeto a los eventos del planificador.
 
-Cómo se lee: el estado «Vigente» agrupa los estados de cada versión (activo, borrador, hipótesis, hecho…). Cuando llega una versión nueva la nota sigue vigente. «Archivado» la esconde de las búsquedas, pero se puede restaurar. No hay un estado de borrado.
+![Diagrama de actividades de CU-01 Capturar conocimiento](diagramas/d-actividades-capturar.png "max_h=19")
 
-![Máquina de estados del ciclo de vida de un objeto cognitivo. Captura de draw.io.](diagramas/d-estados.png)
+La barra de bifurcación después de «Recibir la captura» refleja lo que pasa en el código: Comms contesta al instante y el procesamiento sigue en otro servicio. Por eso el dueño ve «Capturado» aunque todavía no se calcule el embedding, y si después resulta que el archivo no tenía texto, la captura se descarta sin avisarle.
+
+![Diagrama de actividades de CU-03 Preguntar al asistente](diagramas/d-actividades-preguntar.png "max_h=17")
+
+El ciclo de herramientas es el centro del asistente: el modelo puede pedir buscar en la memoria, después guardar, después volver a buscar, y cada vez se le regresa el resultado. El detalle de cuándo se corta ese ciclo está en el algoritmo (3.9).
+
+![Diagrama de estados del objeto cognitivo](diagramas/d-estados-objeto.png)
+
+El estado es de la última versión. Una versión nueva no cambia de estado al objeto, solo le suma uno al número. En el catálogo existe también «reemplazado», pero ninguna parte del código lo asigna todavía, así que no lo dibujamos.
+

@@ -13,14 +13,21 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** Mapa de características (va dentro de 3.3)  
+> **Historial de revisiones**
+>
+> 🟦 **A3 · Aldo Zamora** (aportación 3 de 4): Backlog, características de alto nivel y algoritmos
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | Borrador con IA | Estructura inicial y primer contenido a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué reescribiste, corregiste o agregaste]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
+| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Aldo Zamora (con IA) |
+| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Aldo Zamora (con IA) |
 
 ## Contenido
 
-El mapa tiene tres niveles bajo el producto: capacidad, característica y subcaracterística. No sustituye al diagrama de casos de uso. Ese diagrama ya está en la consola, con la captura y la consulta: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
+El mapa tiene tres niveles bajo el producto: capacidad, característica y subcaracterística. No sustituye al diagrama de casos de uso. Ese diagrama ya está en la consola, con la captura y la consulta: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso-general).
 
 Los casos de uso de ese diagrama (capturar, deduplicar, registrar procedencia, auto-enlazar, contradicciones, búsqueda, contexto, siete preguntas, explicar, metas, aprobaciones, archivar) corresponden a las ramas Captura, Memoria y Razonamiento. Telegram, la API de Claude y el planificador de rutinas no están dibujados ahí; aparecen en este mapa porque el código los tiene (`telegram/src/main.py`, `agents/src/config.py`, `agents/src/main.py`).
 
@@ -48,7 +55,7 @@ Consolidación nocturna, digest de ideas dormidas, investigación que escribe un
 
 - El mapa de características de alto nivel es el artefacto que el curso pide junto al diagrama general de casos de uso.
 - Archivos del repositorio en los que se basa: `plan/03-gateway-comunicacion.md`, `plan/04-interfaces.md`, `plan/05-automatizacion.md`, `plan/09-agente-y-consola.md`, `plan/README.md`, `whatsapp/src/index.js`, `telegram/src/main.py`, `telegram/src/application/services/conversation_service.py`, `mcp_server/mindos_mcp/server.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/api/cognitive_router.py`, `memory/src/application/services/contradiction_detector.py`, `memory/src/application/services/cognitive_queries.py`, `memory/src/infrastructure/database/repositories.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/domain/relation_type.py`, `agents/src/main.py`, `agents/src/config.py`, `agents/src/api/routines_router.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/domain/planner/agent_graph.py`, `gateway/src/main.py`, `gateway/src/config.py`.
-- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
+- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso-general).
 
 ## Uso de IA
 

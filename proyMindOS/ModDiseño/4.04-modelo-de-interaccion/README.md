@@ -4,21 +4,34 @@
 |---|---|
 | Proyecto | MindOS |
 | Disciplina | Diseño |
-| Responsable | Diego |
+| Responsable | Israel |
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 4.4 Modelo de interacción  
+> **Historial de revisiones**
+>
+> 🟩 **I3 · Israel Arguello** (aportación 3 de 4): Modelo de interacción, contenedores y componentes
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | [[PENDIENTE: autor]] | Primera versión a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué se revisó o cambió]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Israel Arguello (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello (con IA) |
 
 ## Contenido
 
-Del análisis de robustez sacamos los diagramas de secuencia y de comunicación. El de secuencia muestra cómo el Gateway autentica, limita peticiones y reenvía al servicio interno; el de comunicación, un turno del asistente desde la consola hasta la API de Claude y Memory.
+Para la parte dinámica elegimos el diagrama de secuencia y el de comunicación (los dos salen del análisis de robustez de 4.3) y una máquina de estados de un objeto.
 
-![Diagrama de secuencia de autenticación y proxy en el Gateway. Captura de draw.io.](diagramas/d-secuencia.png)
+![Diagrama de secuencia de CU-01](diagramas/d-secuencia-capturar.png "max_h=17")
 
-Cómo se lee: los números dan el orden de los mensajes. La consola abre el turno (1), el Gateway lo pasa a Agents (2), Agents le pide la respuesta a Claude (3) y, cuando el modelo pide herramientas, consulta Memory (5 a 9). Las respuestas regresan como eventos SSE (10 a 12).
+Los nombres de los mensajes son las rutas y métodos reales. El punto clave es el 4: Comms publica el evento y contesta 201 sin esperar a Memory. Si Redis no responde, Comms devuelve 503 en vez de fingir que guardó, porque en ese momento el evento es el único registro del mensaje. Del 8 en adelante todo es asíncrono. En el 13 se busca el vecino más cercano para detectar duplicados y en el 15 se reutiliza el mismo vector, para no calcularlo dos veces.
 
-![Diagrama de comunicación de un turno del asistente. Captura de draw.io.](diagramas/d-comunicacion.png)
+![Diagrama de comunicación de CU-01](diagramas/d-comunicacion-capturar.png "max_h=12")
+
+Mostramos el mismo escenario con la misma numeración, pero ordenado por quién habla con quién. Así se ve que la consola nunca habla con PostgreSQL ni con Ollama.
+
+![Diagrama de estados de una rutina](diagramas/d-estados-rutina.png)
+
+La rutina empieza en un estado distinto según quién la crea (RN-09 y RN-10). Las dos autotransiciones no cambian el estado pero sí hacen algo: en Activa se ejecuta y se calcula la próxima hora; en Pausada solo se permite una ejecución manual. Archivada no tiene salidas.
+

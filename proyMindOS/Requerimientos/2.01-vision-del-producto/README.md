@@ -13,86 +13,56 @@
 
 ## Carátula de versiones
 
-| Versión | Fecha | Autor | Descripción del cambio |
+> **Eq Zero Tokens · MindOS**  
+> **Documento:** 2.1 Visión del producto  
+> **Historial de revisiones**
+>
+> 🟦 **A1 · Aldo Zamora** (aportación 1 de 4): Visión, stakeholders y actores
+
+| Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 0.1 | [[PENDIENTE: fecha]] | Borrador con IA | Estructura inicial y primer contenido a partir del repositorio. |
-| 1.0 | [[PENDIENTE]] | [[PENDIENTE]] | [[PENDIENTE: qué reescribiste, corregiste o agregaste]] |
+| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora (con IA) |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora (con IA) |
 
 ## Contenido
 
-El enunciado sigue la plantilla de visión de Karl Wiegers. La caja de producto recoge nombre, eslogan, beneficios y características. El alcance y los límites salen de lo que el código hace hoy y de lo que `plan/` deja explícitamente fuera o sin empezar.
+Usamos el enunciado de visión de Wiegers. Antes de escribirlo hicimos la actividad *Design the Product Box* para ponernos de acuerdo en qué vendería el producto; abajo dejamos lo que salió de ahí.
 
-### Enunciado de visión
-
-> **Para** el dueño de una memoria personal, una sola persona,
-> **que** captura lo que piensa, decide y aprende desde los canales que ya usa y necesita recuperarlo años después sin perder la versión anterior,
-> **el producto** MindOS
-> **es un** sistema de memoria personal (en el plan, un *knowledge operating system*),
-> **que** guarda cada captura como un objeto cognitivo versionado, con procedencia; detecta contradicciones entre hechos e hipótesis; y ofrece un asistente que consulta esa memoria, investiga en la web y programa rutinas, con aprobación humana en lo sensible,
-> **a diferencia de** un asistente de chat, que conserva fragmentos de conversaciones sin estructura, sin origen y sin rastro de cómo llegó a una conclusión,
-> **nuestro producto** trata la memoria como el producto y al asistente como la forma de hablar con ella: nada se borra, cada dato sabe de dónde vino, se puede preguntar qué estaba vigente en una fecha, y `/explain` reconstruye el razonamiento hasta las fuentes.
-
-La contraposición con «un asistente típico» está desarrollada en siete diferencias en `plan/09-agente-y-consola.md` (memoria estructurada, procedencia, tiempo, razonamiento auditable, contradicciones, captura en varios canales y agente con límites).
-
-[[PENDIENTE: ¿el «para» es solo el dueño, o también quien presenta el sistema en la materia? Si el curso pide un cliente distinto del usuario, reescribe el sujeto.]]
-
-[[PENDIENTE: ¿qué cambiarías de esta decisión? El plan cambió el asistente de un modelo local a la API de Claude y dejó los embeddings en Ollama (`plan/08-asistente-personal-claude.md`). ¿La visión debe prometer soberanía total o debe decir, como el código, que la conversación sale hacia Anthropic salvo que `LLM_PROVIDER=ollama` deje el chat en modo demostración?]]
-
-### Design the Product Box
-
-| Elemento | Borrador |
+<!-- word-table: caption=Enunciado de visión; widths=3.2,13.2 -->
+| Cláusula | MindOS |
 |---|---|
-| Nombre | MindOS |
-| Eslogan | «Tu memoria es el producto; el asistente es la forma de hablar con ella.» |
-| Beneficio 1 | Lo capturado se versiona. Se puede consultar el estado del conocimiento en una fecha (`GET /api/v1/memory/timetravel`, `memory/src/main.py`). |
-| Beneficio 2 | Cada pieza puede guardar su origen (`source` en la ingesta, `schemas/mindos_schemas/api/v1/memory_dto.py`). |
-| Beneficio 3 | El sistema señala cuando un hecho o una hipótesis contradice a otro, y no elige una versión en silencio (`memory/src/application/services/contradiction_detector.py`). |
-| Beneficio 4 | El asistente investiga y propone rutinas, pero no borra memoria y no activa solo lo que él mismo programó (`agents/src/application/assistant/system_prompt.py`, `agents/src/application/assistant/toolbox.py`). |
-| Característica | Captura por la consola, CLI, REST, WhatsApp, Telegram y clientes MCP. |
-| Característica | Búsqueda semántica y contexto con citas (GraphRAG). |
-| Característica | Siete preguntas cognitivas y explicación del razonamiento. |
-| Característica | Rutinas con expresión cron, visibles en la consola, sujetas a activación humana si las propone el asistente. |
+| Para | una persona que quiere conservar lo que piensa, decide y aprende, |
+| que | anota sus ideas en varios lugares (consola, WhatsApp, Telegram) y necesita encontrarlas meses después sabiendo de dónde salieron, |
+| el producto | MindOS |
+| es un | sistema de memoria personal |
+| que | guarda cada captura con sus versiones y su origen, avisa cuando dos ideas se contradicen y tiene un asistente que responde citando esa memoria. |
+| A diferencia de | una app de notas o un chat con IA, que guardan texto suelto y sin historia, |
+| nuestro producto | no borra nada, deja ver lo que se sabía en una fecha y pide permiso antes de una acción sensible. |
 
-[[PENDIENTE: reescribe el eslogan con tus palabras. La frase de arriba es la del plan (`plan/09-agente-y-consola.md`), no un lema que el equipo haya elegido.]]
+<!-- word-table: caption=Caja del producto (Design the Product Box); widths=3.2,13.2 -->
+| Cara | Contenido |
+|---|---|
+| Lema | «Recuerda lo que pensaste, y por qué.» |
+| Frente | Captura desde donde ya escribes. Cada cambio crea una versión. Te avisa si una idea nueva choca con otra. Un asistente que cita tus notas. |
+| Reverso | Búsqueda por significado, grafo de ideas, línea de tiempo, siete preguntas a tu memoria, rutinas programadas y conexión con otros asistentes por MCP. |
+| Advertencias | Es para una sola persona. Lo que el asistente lee para contestar se manda a la API de Claude. WhatsApp funciona con una librería no oficial. |
 
-[[PENDIENTE: ¿qué beneficio quitarías de la caja porque no puedes demostrarlo en el video, y cuál de la lista de siete diferencias del plan pondrías en su lugar?]]
+**Alcance.** Un solo usuario con contraseña; captura desde consola, línea de comandos, WhatsApp, Telegram y clientes MCP (por WhatsApp también imagen, PDF y audio); conocimiento con tipo, versiones y origen; duplicados y contradicciones; búsqueda por significado; asistente sobre la API de Claude con búsqueda web; rutinas; consola web.
 
-### Alcance de esta visión
-
-Entra en el producto tal como está construido:
-
-- Un solo usuario. La autenticación del Gateway es mono-usuario: clave de API para servicios y JWT para la persona (`gateway/src/config.py`, `gateway/src/main.py`).
-- Objetos cognitivos con tipo, confianza, importancia, estado, evidencia y versiones. El catálogo de tipos está en `schemas/mindos_schemas/domain/object_type.py`.
-- Captura de texto y, en el pipeline de comunicaciones, de imagen, PDF y audio (OCR con Tesseract, transcripción con faster-whisper, blobs en disco o en memoria según `memory/src/config.py`). Telegram, hoy, solo acepta texto (`telegram/src/application/services/conversation_service.py`).
-- Asistente conversacional sobre Claude Sonnet 5.5 (`claude-sonnet-5-5` en `agents/src/config.py`), con herramientas de memoria, investigación web y rutinas.
-- Consola Next.js: grafo, línea de tiempo, asistente, rutinas, estadísticas y el catálogo de diagramas (`plan/04-interfaces.md`, `plan/09-agente-y-consola.md`).
-
-El diagrama general de casos de uso, captura y consulta, está en la consola: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
-
-### Límites: qué no hace
-
-- No es multiusuario. El plan deja el multiusuario como futuro (`plan/README.md`, decisión de auth).
-- No borra conocimiento. Archivar oculta la versión vigente; restaurar la devuelve (`memory/src/main.py`). El asistente no tiene herramienta de borrado ni de archivado (`plan/08-asistente-personal-claude.md`).
-- No tiene canal de correo. El objetivo de la fase 3 lo nombra; el código de `comms/` no lo implementa.
-- No conecta calendario, correo ni GitHub como herramientas del asistente. Esa tarea (`F8-T9`) está sin iniciar (`plan/09-agente-y-consola.md`).
-- No consolida la memoria por la noche, no reflota ideas dormidas, no promueve solo una hipótesis a hecho y no trae un evaluador de calidad de razonamiento. La fase 5 está sin marcar (`plan/05-automatizacion.md`). La pregunta de patrones sí tiene endpoint, pero la versión actual cuenta tipos por mes; no es ese agente de reflexión (`memory/src/application/services/cognitive_queries.py`).
-- No está cerrado como producción. El checklist de `plan/README.md` §5 (stack sano en el servidor, respaldos probados, observabilidad, CI en el remoto, runbook) sigue abierto.
-- No ofrece una app nativa. El plan fija PWA primero y React Native después (`plan/README.md`). El código de la PWA está marcado hecho; el gesto de instalar desde el sistema operativo no quedó verificado (`plan/07-runway-a-produccion.md`, Deploy Gate 4).
-
-[[PENDIENTE: ¿qué cambiarías de esta decisión? ¿Algún límite de la lista debería entrar al alcance de la entrega de la materia, aunque el plan lo deje para después?]]
+**Fuera del alcance.** Varias cuentas, borrar conocimiento, canal de correo, conexión con calendario o correo, y la consolidación automática de la memoria (queda para otra versión).
 
 ## Referencias
 
 - Wiegers, The Vision Statement. La actividad «Design the Product Box» aporta nombre, eslogan, beneficios y características.
 - Archivos del repositorio en los que se basa: `plan/README.md`, `plan/09-agente-y-consola.md`, `plan/08-asistente-personal-claude.md`, `plan/05-automatizacion.md`, `plan/07-runway-a-produccion.md`, `plan/04-interfaces.md`, `gateway/src/config.py`, `gateway/src/main.py`, `memory/src/main.py`, `memory/src/config.py`, `memory/src/application/services/cognitive_queries.py`, `schemas/mindos_schemas/domain/object_type.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `agents/src/config.py`, `agents/src/application/assistant/system_prompt.py`, `agents/src/application/assistant/toolbox.py`, `telegram/src/application/services/conversation_service.py`.
-- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso).
+- Diagrama existente: [diagrama «Casos de uso»](/diagrams?d=casos-de-uso-general).
 
 ## Uso de IA
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Qué herramienta se usó? | [[PENDIENTE: herramienta y modelo]] |
-| ¿Para qué? | Generar la estructura y un primer borrador a partir del código y la documentación del repositorio. |
+| ¿Qué herramienta se usó? | Claude (Anthropic) en Claude Code. |
+| ¿Para qué? | Generar la estructura y un primer borrador a partir del código y la documentación del repositorio. En la versión 1.0, reescribirlo con el formato que pide la profesora. |
 | ¿Qué cambió el equipo? | [[PENDIENTE: qué partes reescribiste, qué estaba mal o faltaba, qué decidiste distinto]] |
 | ¿Quién lo revisó? | [[PENDIENTE: responsable]] lo reescribió; [[PENDIENTE: otra persona]] lo revisó. |
 | ¿Qué partes son 100 % del equipo? | [[PENDIENTE]] |
