@@ -1,37 +1,29 @@
-# Diccionario de datos — versión 1
-
-> **Borrador generado con IA — pendiente de revisión y reescritura por el equipo.**
-> Este archivo es un punto de partida. Antes de entregarlo, la persona responsable lo revisa contra
-> el sistema, lo reescribe con sus palabras, completa los `[[PENDIENTE: …]]` y borra este aviso.
+# 3.6 Diccionario de datos
 
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
-| Disciplina | Requerimientos |
-| Responsable | Aldo (con Jennifer para la GUI) |
-| Revisó | [[PENDIENTE]] |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
+| Disciplina | Modelo de análisis |
+| Responsable | Aldo Hermilo Zamora Gonzalez y Jennifer Rueda Manzano |
+| Revisó | Diego Damian Canales Zendreros |
 
 ## Carátula de versiones
 
-> **Eq Zero Tokens · MindOS**  
-> **Documento:** 3.6 Diccionario de datos  
-> **Historial de revisiones**
->
-> 🟦 **A4 · Aldo Zamora** (aportación 4 de 4): Dominio, diccionario de datos y especificación de casos de uso  
-> 🟪 **J1 · Jennifer Rueda** (aportación 1 de 4): Diccionario de datos (con Aldo)
-
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
+| 01/12/2026 | 0.1 | Primer borrador asistido con IA a partir del código y del plan. | Aldo Zamora y Jennifer Rueda |
 | 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Aldo Zamora y Jennifer Rueda |
+| 10/12/2026 | 1.1 | Versión resumida y diagramas con una plantilla común; redacción asistida con IA. | Diego Canales |
 
 ## Contenido
 
-Seguimos el formato de Wiegers y Beatty (cap. 13, fig. 13-4). Es la versión 1: describe los datos como los ve el dueño, no las columnas de la base. Notación: `=` se compone de, `+` y, `{ }` repetición (mín:máx), `( )` opcional, `[ | ]` una opción.
+Seguimos el formato de Wiegers y Beatty (cap. 13, fig. 13-4). Es la versión 1: describe los datos como los ve el dueño, no las columnas de la base. Notación: = se compone de, + y, { } repetición (mín:máx), ( ) opcional, [ | ] una opción.
 
 ### Estructuras de datos
 
-<!-- word-table: caption=Estructuras de datos; widths=3.4,5.2,7.8 -->
+**Tabla 13. Estructuras de datos**
+
 | Elemento | Descripción | Composición |
 |---|---|---|
 | Objeto cognitivo | Una pieza de conocimiento del dueño que conserva su identidad aunque cambie. | Identificador + Tipo de objeto + Fecha de creación + {Versión}1:n |
@@ -49,7 +41,8 @@ Seguimos el formato de Wiegers y Beatty (cap. 13, fig. 13-4). Es la versión 1: 
 
 ### Elementos de datos
 
-<!-- word-table: caption=Elementos de datos; widths=3.0,4.0,2.6,1.9,4.9 -->
+**Tabla 14. Elementos de datos**
+
 | Elemento | Descripción | Composición o tipo | Longitud | Valores |
 |---|---|---|---|---|
 | Identificador | Clave única, ordenada en el tiempo. | UUID versión 7 | 36 caracteres | Único |
@@ -80,18 +73,6 @@ Seguimos el formato de Wiegers y Beatty (cap. 13, fig. 13-4). Es la versión 1: 
 | Texto del mensaje | Lo que escribe el dueño al asistente. | Texto | 50 000 | Obligatorio |
 | Embedding | Representación numérica del significado de una versión. | Vector de decimales | 768 | Calculado por Ollama con nomic-embed-text |
 
-## Referencias
+## Declaración de uso de IA
 
-- Wiegers, Karl y Beatty, Joy. *Software Requirements*, capítulo 13, figura 13-4. El diccionario de esta versión usa sus cinco columnas: elemento, descripción, composición o tipo, longitud y valores permitidos.
-- [[PENDIENTE: edición y páginas del PDF del curso]]
-- Archivos del repositorio: `memory/alembic/versions/0001_initial_schema.py`; `memory/alembic/versions/0002_cognitive_fields.py`; `memory/alembic/versions/0003_provenance.py`; `memory/alembic/versions/0004_thinking_graph.py`; `agents/alembic/versions/0001_agent_tables.py`; `agents/alembic/versions/0002_usage_routine.py`; `memory/src/infrastructure/database/models.py`; `memory/src/config.py`; `schemas/mindos_schemas/domain/object_type.py`; `schemas/mindos_schemas/domain/source.py`; `schemas/mindos_schemas/domain/relation_type.py`; `schemas/mindos_schemas/api/v1/memory_dto.py`; `schemas/mindos_schemas/api/v1/thinking_dto.py`; `schemas/mindos_schemas/api/v1/approval_dto.py`; `schemas/mindos_schemas/api/v1/assistant_dto.py`; `schemas/mindos_schemas/api/v1/routine_dto.py`; `comms/src/main.py`; `agents/src/infrastructure/adapters/in_memory_approval_store.py`.
-
-## Uso de IA
-
-| Pregunta | Respuesta |
-|---|---|
-| ¿Qué herramienta se usó? | Claude (Anthropic) en Claude Code. |
-| ¿Para qué? | Generar la estructura y un primer borrador a partir del código y la documentación del repositorio. En la versión 1.0, reescribirlo con el formato que pide la profesora. |
-| ¿Qué cambió el equipo? | [[PENDIENTE: qué partes reescribiste, qué estaba mal o faltaba, qué decidiste distinto]] |
-| ¿Quién lo revisó? | [[PENDIENTE: responsable]] lo reescribió; [[PENDIENTE: otra persona]] lo revisó. |
-| ¿Qué partes son 100 % del equipo? | [[PENDIENTE]] |
+Usamos Claude (Anthropic) en Claude Code como apoyo para redactar los borradores iniciales a partir del código y del plan del proyecto y para sintetizar esta entrega; los diagramas finales de arquitectura, análisis y diseño se modelaron manualmente en StarUML. Los datos (requerimientos, reglas, pruebas y cifras) provienen del código y del repositorio, y el equipo revisó y validó cada artefacto antes de la entrega. Debido a que los cuatro integrantes trabajaron desde la cuenta de Diego en GitHub y Claude Code, la autoría individual de cada artefacto se registra en su carátula de versiones.

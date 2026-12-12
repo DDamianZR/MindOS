@@ -1,10 +1,10 @@
 # 5. Implementación y pruebas
 
-Esta fase documenta las clases relevantes del código, las pruebas del sistema y el repositorio de versiones.
+Esta fase documenta la estructura del código, las pruebas automáticas y de aceptación, el repositorio de versiones y el manual de usuario.
 
-| Sección | Artefacto | Responsable | Diagramas |
-|---|---|---|---:|
-| 5.1 | [Clases de software y nivel de código](5.01-codigo/) | Diego | 3 |
-| 5.2 | [Pruebas](5.02-pruebas/) | Israel | — |
-| 5.3 | [Repositorio de versiones](5.03-repositorio-de-versiones/) | Israel | — |
-| 6 | [Manual de usuario](manual-de-usuario/) | Equipo | — |
+| Sección | Artefacto | Responsable | Estado |
+|---|---|---|---|
+| 5.1 | [Código y clases de software](5.01-codigo/README.md) | Israel Arguello y Diego Canales | Completo |
+| 5.2 | [Datos de prueba, pruebas automáticas y de aceptación](5.02-pruebas/README.md) | Israel Arguello y Diego Canales | Completo |
+| 5.3 | [Repositorio de versiones](5.03-repositorio-de-versiones/README.md) | Israel Arguello | Completo |
+| 6 | [Manual de usuario](manual-de-usuario/README.md) | Equipo Zero Tokens | Completo |

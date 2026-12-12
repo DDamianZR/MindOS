@@ -1,49 +1,49 @@
-# Clases de software y nivel de código
-
-> **Borrador generado con IA — pendiente de revisión y reescritura por el equipo.**
-> Este archivo es un punto de partida. Antes de entregarlo, la persona responsable lo revisa contra
-> el sistema, lo reescribe con sus palabras, completa los `[[PENDIENTE: …]]` y borra este aviso.
+# 5.1 Código y clases de software
 
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
-| Disciplina | Diseño |
-| Responsable | Diego |
-| Revisó | [[PENDIENTE]] |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
+| Disciplina | Implementación |
+| Responsable | Israel Arguello Ruelas y Diego Damian Canales Zendreros |
+| Revisó | Equipo Zero Tokens |
 
 ## Carátula de versiones
 
-> **Eq Zero Tokens · MindOS**  
-> **Documento:** 4.5 Clases de software  
-> **Historial de revisiones**
->
-> 🟧 **D4 · Diego Canales** (aportación 4 de 4): Clases de software
-
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Diego Canales |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Diego Canales |
+| 01/12/2026 | 0.1 | Primer borrador asistido con IA a partir del código y del plan. | Israel Arguello |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Israel Arguello |
+| 10/12/2026 | 1.1 | Versión resumida y diagramas con una plantilla común; redacción asistida con IA. | Diego Canales |
 
 ## Contenido
 
-Es el nivel 4 de C4: un zoom al componente IngestionPipelineService y a la ruta de ingesta del contenedor Memory (figura de componentes, 4.6). Elegimos esta parte porque es la más usada (todo lo que entra pasa por aquí) y la que mejor muestra los puertos. Las clases y firmas son las del código (`memory/src`).
+Repositorio público en GitHub: https://github.com/DDamianZR/MindOS (rama master). Al ser público, la profesora puede verlo sin pedir acceso.
 
-![Clases de software de la captura (C4, nivel 4)](diagramas/d-clases-captura.png)
+Historial: 167 commits entre el 21/07/2026 y el 09/12/2026, y 15 pull requests.
 
-La ruta `ingest_knowledge` solo conoce interfaces: `EmbeddingPort`, `VectorStorePort` y `DatabasePort`. En la demo esas interfaces las implementan adaptadores en memoria; en el servidor, `OllamaEmbedding` y los repositorios de Postgres. Las pruebas usan los adaptadores en memoria, por eso corren sin base de datos.
+Integración continua: GitHub Actions corre Ruff, las pruebas de Python, las de WhatsApp y el build de las imágenes Docker en cada cambio.
 
-## Referencias
+Entregables: carpeta proyMindOS/, una subcarpeta por artefacto. Cada diagrama tiene su archivo fuente editable junto a su imagen.
 
-- Brown, Simon. *The C4 model for visualising software architecture*. Nivel de código. https://c4model.com/diagrams/code
-- Diagramas ya publicados: [diagrama «Modelo de dominio»](/diagrams?d=clases-captura), [diagrama «Flujo del turno del asistente»](/diagrams?d=algoritmo-turno).
-- Archivos del repositorio en los que se basa: `memory/src/main.py`, `memory/src/config.py`, `schemas/mindos_schemas/api/v1/memory_dto.py`, `memory/src/application/services/context_builder.py`, `agents/src/infrastructure/adapters/claude_personal_agent.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/application/ports/personal_agent.py`, `agents/src/api/assistant_router.py`, `agents/src/domain/planner/agent_graph.py`, `agents/src/config.py`, `plan/NOTAS.md`.
+**Tabla 32. Carpetas del código**
 
-## Uso de IA
-
-| Pregunta | Respuesta |
+| Carpeta | Contenido |
 |---|---|
-| ¿Qué herramienta se usó? | Claude (Anthropic) en Claude Code. |
-| ¿Para qué? | Generar la estructura y un primer borrador a partir del código y la documentación del repositorio. En la versión 1.0, reescribirlo con el formato que pide la profesora. |
-| ¿Qué cambió el equipo? | [[PENDIENTE: qué partes reescribiste, qué estaba mal o faltaba, qué decidiste distinto]] |
-| ¿Quién lo revisó? | [[PENDIENTE: responsable]] lo reescribió; [[PENDIENTE: otra persona]] lo revisó. |
-| ¿Qué partes son 100 % del equipo? | [[PENDIENTE]] |
+| gateway/ | Autenticación, límite de peticiones y reenvío |
+| memory/ | Ingesta, búsqueda, contexto, contradicciones y razonamiento |
+| agents/ | Asistente, rutinas, aprobaciones y agente |
+| comms/, whatsapp/, telegram/, mcp_server/ | Canales y servidor MCP |
+| dashboard/ | Consola web (Next.js) |
+| schemas/, common/ | Contratos y utilidades compartidas |
+| infra/ | Docker Compose del despliegue objetivo |
+
+### Diagrama de clases de software de referencia (C4, nivel 4)
+
+![Figura 21. Clases de software de la captura (C4, nivel 4).](../../ModDise%C3%B1o/4.05-componentes/diagramas/Fig.%2021%20-%20Clases%20de%20software%20de%20la%20captura.png)
+
+- Archivo editable StarUML: [MindOs.mdj](../../ModDise%C3%B1o/diagramas-staruml/MindOs.mdj)
+
+## Declaración de uso de IA
+
+Usamos Claude (Anthropic) en Claude Code como apoyo para redactar los borradores iniciales a partir del código y del plan del proyecto y para sintetizar esta entrega; los diagramas finales de arquitectura, análisis y diseño se modelaron manualmente en StarUML. Los datos (requerimientos, reglas, pruebas y cifras) provienen del código y del repositorio, y el equipo revisó y validó cada artefacto antes de la entrega. Debido a que los cuatro integrantes trabajaron desde la cuenta de Diego en GitHub y Claude Code, la autoría individual de cada artefacto se registra en su carátula de versiones.

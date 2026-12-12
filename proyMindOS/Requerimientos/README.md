@@ -1,13 +1,14 @@
 # 2. Requerimientos
 
-Esta fase reúne la definición del producto, sus participantes, las reglas que lo rigen y la planificación del trabajo.
+Esta fase reúne la definición del producto, sus participantes, la especificación de requerimientos (SRS), las reglas de negocio y la planificación del trabajo del equipo **Zero Tokens**.
 
-| Sección | Artefacto | Responsable | Diagramas |
-|---|---|---|---:|
-| 2.1 | [Visión del producto](2.01-vision-del-producto/) | Aldo | — |
-| 2.2 | [Definición de stakeholders](2.02-stakeholders/) | Aldo | — |
-| 2.3 | [Definición de actores](2.03-actores/) | Aldo | 1 |
-| 2.4 | [Especificación de requerimientos de software](2.04-srs/) | Aldo | — |
-| 2.5 | [Reglas de negocio](2.05-reglas-de-negocio/) | Aldo | — |
-| 2.6 | [Mapa de características](2.06-mapa-de-caracteristicas/) | Aldo | 1 |
-| 2.7 | [Backlog del producto y tablero de requerimientos](2.07-backlog-y-tablero/) | Aldo | — |
+> En la sección 3.3 del documento final se eligió el [Diagrama general de casos de uso](../ModAnalisis/3.03-casos-de-uso/README.md) para las características de alto nivel en lugar de un mapa de características separado, por lo que `2.06-mapa-de-caracteristicas` fue retirado de la entrega.
+
+| Sección | Artefacto | Responsable | Estado |
+|---|---|---|---|
+| 2.1 | [Visión del producto](2.01-vision-del-producto/README.md) | Aldo Zamora | Completo |
+| 2.2 | [Stakeholders](2.02-stakeholders/README.md) | Aldo Zamora | Completo |
+| 2.3 | [Actores](2.03-actores/README.md) | Aldo Zamora | Completo |
+| 2.4 | [Especificación de requerimientos (SRS)](2.04-srs/README.md) | Aldo Zamora | Completo |
+| 2.5 | [Reglas de negocio](2.05-reglas-de-negocio/README.md) | Aldo Zamora | Completo |
+| 2.6 | [Backlog y tablero de requerimientos](2.07-backlog-y-tablero/README.md) | Aldo Zamora | Completo |

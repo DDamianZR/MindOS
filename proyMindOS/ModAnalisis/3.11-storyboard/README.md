@@ -1,59 +1,38 @@
-# User Interface Flow Diagram (storyboard)
-
-> **Borrador generado con IA — pendiente de revisión y reescritura por el equipo.**
-> Este archivo es un punto de partida. Antes de entregarlo, la persona responsable lo revisa contra
-> el sistema, lo reescribe con sus palabras, completa los `[[PENDIENTE: …]]` y borra este aviso.
+# 3.11 Storyboard (User Interface Flow)
 
 | Campo | Valor |
 |---|---|
 | Proyecto | MindOS |
-| Disciplina | Diseño |
-| Responsable | Jennifer |
-| Revisó | [[PENDIENTE]] |
+| Equipo | Zero Tokens (Grupo 4BV1, ESCOM-IPN) |
+| Disciplina | Modelo de análisis |
+| Responsable | Jennifer Rueda Manzano |
+| Revisó | Diego Damian Canales Zendreros |
 
 ## Carátula de versiones
 
-> **Eq Zero Tokens · MindOS**  
-> **Documento:** Storyboard (va dentro de 3.10)  
-> **Historial de revisiones**
->
-> 🟪 **J3 · Jennifer Rueda** (aportación 3 de 4): Flujo de navegación y storyboard
-
 | Fecha | Versión | Descripción | Autor(es) |
 |---|---|---|---|
-| 01/12/2026 | 0.1 | Primer borrador generado con IA a partir del código y del plan. | Jennifer Rueda |
-| 03/12/2026 | 0.2 | Contenido completo y diagramas. | Jennifer Rueda |
-| 08/12/2026 | 0.3 | Carátula y carpeta propia del artefacto. | Jennifer Rueda |
-| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora; redacción asistida con IA. | Jennifer Rueda |
+| 01/12/2026 | 0.1 | Primer borrador asistido con IA a partir del código y del plan. | Jennifer Rueda |
+| 10/12/2026 | 1.0 | Reescrito con el formato que pide la profesora. | Jennifer Rueda |
+| 10/12/2026 | 1.1 | Versión resumida y diagramas con una plantilla común; redacción asistida con IA. | Diego Canales |
 
 ## Contenido
 
-Formato: storyboard de la interfaz. Cuenta, escena por escena, cómo el dueño usa la consola para una tarea completa: capturar una idea en el momento y recuperarla semanas después con su fuente.
+Tal como se documenta en [3.10 Flujo de navegación](../3.10-flujo-de-navegacion/README.md), para el storyboard no se dibujó una figura separada: las transiciones entre vistas están modeladas en la máquina de estados ([Fig. 14](../3.10-flujo-de-navegacion/diagramas/Fig.%2014%20-%20Flujo%20de%20navegaci%C3%B3n%20de%20la%20consola.png)), las pantallas reales de los casos de uso se muestran en la especificación de [3.7 Casos de uso](../3.07-especificacion-de-casos-de-uso/README.md) (Fig. 5 a Fig. 9) y la secuencia completa de diez pantallas de la demostración está organizada en [7.1 Capturas y diapositivas](../../VideoEntrega/7.01-capturas-y-diapositivas/README.md) y en [Capturas IU_MindOS_ZeroTokens_4BV1.pptx](../../VideoEntrega/Capturas%20IU_MindOS_ZeroTokens_4BV1.pptx).
 
-![Storyboard «Capturar y recuperar»](diagramas/d-storyboard.png)
+### Recorrido visual de las pantallas principales
 
-<!-- word-table: caption=Escenas del storyboard; widths=1.4,2.6,5.6,6.4 -->
-| Escena | Pantalla | Qué hace el dueño | Qué muestra el sistema |
-|---|---|---|---|
-| 1 | Inicio | Abre la consola y pulsa «Capturar algo». | La portada con las cifras de su memoria y los accesos a Preguntar y Capturar. |
-| 2 | Capturar | Escribe «La Dra. Ríos pidió agregar una sección de trabajos relacionados con al menos 10 artículos de 2023 en adelante.» y pulsa Guardar. | «Capturado (id …). Se procesará en segundo plano.» Si no hay red, la captura espera en la cola. |
-| 3 | Buscar | Semanas después busca «trabajos relacionados artículos». | La nota aparece entre los resultados con su coincidencia, y el contexto para citar. |
-| 4 | Asistente | Pregunta «¿Qué me pidió la Dra. Ríos?». | La respuesta cita la nota por su título y muestra la fuente. |
-| 5 | Razonamiento | Abre la fuente citada. | La cadena que explica de dónde salió la nota: versión, autor, fecha y origen. |
+1. [Entrar (`/login`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/01-login.png)
+2. [Inicio (`/inicio`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/02-inicio.png)
+3. [Buscar (`/search`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/04-buscar.png)
+4. [Grafo (`/graph`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/06-grafo.png)
+5. [Línea de tiempo (`/timeline`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/07-timeline.png)
+6. [Contradicciones (`/contradictions`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/08-contradicciones.png)
+7. [Razonamiento (`/explain`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/09-razonamiento.png)
+8. [Asistente (`/assistant`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/10-asistente.png)
+9. [Capturar (`/capture`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/11-capturar.png)
+10. [Rutinas (`/routines`)](../../Implementaci%C3%B3n/manual-de-usuario/capturas/12-rutinas.png)
 
-Las pantallas de cada escena aparecen en el diseño de la interfaz de la especificación de requerimientos (CU-01, CU-02 y CU-03).
+## Declaración de uso de IA
 
-## Referencias
-
-- Scott W. Ambler, *User Interface Flow Diagram* / storyboard (Agile Modeling). [[PENDIENTE: la fuente exacta que nombra el PDF del curso, con página]]
-- Archivos del repositorio en los que se basa: `dashboard/src/content/guia-demo.ts`, `docs/demo/guia-demo.md`, `scripts/demo_escom.py`, `dashboard/src/app/(dashboard)/capture/page.tsx`, `dashboard/src/app/(dashboard)/search/page.tsx`, `dashboard/src/app/(dashboard)/assistant/page.tsx`, `dashboard/src/app/(dashboard)/explain/page.tsx`, `dashboard/src/app/(dashboard)/approvals/page.tsx`, `dashboard/src/components/TopNav.tsx`, `dashboard/src/components/assistant/Composer.tsx`, `dashboard/src/components/assistant/AnswerProse.tsx`, `dashboard/src/components/assistant/Marginalia.tsx`, `dashboard/src/lib/offline-queue.ts`, `telegram/src/application/services/conversation_service.py`, `agents/src/application/assistant/toolbox.py`, `agents/src/api/approvals_router.py`.
-
-## Uso de IA
-
-| Pregunta | Respuesta |
-|---|---|
-| ¿Qué herramienta se usó? | Claude (Anthropic) en Claude Code. |
-| ¿Para qué? | Generar la estructura y un primer borrador a partir del código y la documentación del repositorio. En la versión 1.0, reescribirlo con el formato que pide la profesora. |
-| ¿Qué cambió el equipo? | [[PENDIENTE: qué partes reescribiste, qué estaba mal o faltaba, qué decidiste distinto]] |
-| ¿Quién lo revisó? | [[PENDIENTE: responsable]] lo reescribió; [[PENDIENTE: otra persona]] lo revisó. |
-| ¿Qué partes son 100 % del equipo? | [[PENDIENTE]] |
+Usamos Claude (Anthropic) en Claude Code como apoyo para redactar los borradores iniciales a partir del código y del plan del proyecto y para sintetizar esta entrega; los diagramas finales de arquitectura, análisis y diseño se modelaron manualmente en StarUML. Los datos (requerimientos, reglas, pruebas y cifras) provienen del código y del repositorio, y el equipo revisó y validó cada artefacto antes de la entrega. Debido a que los cuatro integrantes trabajaron desde la cuenta de Diego en GitHub y Claude Code, la autoría individual de cada artefacto se registra en su carátula de versiones.

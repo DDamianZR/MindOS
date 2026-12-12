@@ -56,7 +56,7 @@ class InMemoryConversationStore(ConversationStorePort):
 
     async def list_recent(self, limit: int = 20, channel: str | None = None) -> list[Conversation]:
         matching = [
-            c for c in self._conversations.values() if channel is None or c.channel == channel
+            c for c in reversed(self._conversations.values()) if channel is None or c.channel == channel
         ]
         epoch = datetime.min.replace(tzinfo=timezone.utc)
         matching.sort(key=lambda c: c.updated_at or epoch, reverse=True)
